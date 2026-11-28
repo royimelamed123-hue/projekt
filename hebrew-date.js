@@ -51,11 +51,25 @@
                 const option = document.createElement('option');
                 option.value = habit.id;
                 option.innerText = habit.title;
-                if (habit.id === selectedHabitIdForView) {
-                    option.selected = true;
-                }
+                if (habit.id === selectedHabitIdForView) option.selected = true;
                 dropdown.appendChild(option);
             });
+
+            const archivedHabits = habits.filter(h => h.archived);
+            if (archivedHabits.length > 0) {
+                const separator = document.createElement('option');
+                separator.disabled = true;
+                separator.innerText = '── בארכיון ──';
+                dropdown.appendChild(separator);
+
+                archivedHabits.forEach(habit => {
+                    const option = document.createElement('option');
+                    option.value = habit.id;
+                    option.innerText = habit.title;
+                    if (habit.id === selectedHabitIdForView) option.selected = true;
+                    dropdown.appendChild(option);
+                });
+            }
 
             renderHabitDescriptionInView();
         }
