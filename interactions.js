@@ -342,6 +342,7 @@
                 card.style.opacity = '0.85';
                 card.style.position = 'relative';
                 card.dataset.habitId = habit.id;
+                card.onclick = () => openMonthView(habit.id);
 
                 card.innerHTML = `
                     <div id="cardMenu-${esc(habit.id)}" class="card-menu-dropdown">
