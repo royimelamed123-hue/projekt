@@ -47,7 +47,7 @@
             if (!dropdown) return;
             dropdown.innerHTML = "";
 
-            habits.forEach(habit => {
+            habits.filter(h => !h.archived).forEach(habit => {
                 const option = document.createElement('option');
                 option.value = habit.id;
                 option.innerText = habit.title;
