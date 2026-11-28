@@ -328,16 +328,13 @@
             archiveGrid.style.marginTop = '16px';
             container.appendChild(archiveGrid);
             
-            // רינדור כל הרגל בארכיון ככרטיס מלא
+            // רינדור כל הרגל בארכיון
             archivedList.forEach(habit => {
-                const currentMonthHistory = peekMonthHistory(habit, actualCurrentMonthKey);
-                const todayStatus = currentMonthHistory[currentHebrewDayIndex];
-                const target = getTargetForDay(habit, currentDayOfWeek);
                 const mStats = calculateStatsForMonth(habit, actualCurrentMonthKey);
-
-                if (!habit.notesLog) habit.notesLog = [];
-                const dayNoteObj = habit.notesLog.find(n => n.dateStr === currentLetterDayOnly && n.monthKey === actualCurrentMonthKey);
-                const currentDayTextVal = dayNoteObj ? dayNoteObj.text : "";
+                const firstDayDate = getFirstHebrewDayDate(mainScreenDatePointer);
+                const wStats = getWeeklyStatsForWeekByDate(habit, getSundayOfWeek(firstDayDate));
+                const totalText = calculateTotalHabitAvg(habit);
+                const totalPct = parseInt(totalText, 10);
 
                 const card = document.createElement('div');
                 card.className = 'habit-card';
@@ -345,72 +342,40 @@
                 card.style.opacity = '0.85';
                 card.style.position = 'relative';
                 card.dataset.habitId = habit.id;
-                setupCardDragAndDrop(card, habit.id);
-                card.onclick = () => openMonthView(habit.id);
 
-                // לוגיקה לפי סוג הרגל (יומי/שבועי)
-                if (habit.type === 'weekly') {
-                    const dayTarget = (habit.weeklyDayTargets && habit.weeklyDayTargets[currentDayOfWeek]) || 1;
-                    
-                    let wText = dayTarget === 1 ? "הצלחה" : `${dayTarget}`;
-                    let wStyle = "";
-                    let isWActive = false;
-                    let isNActive = false;
-                    let isNHarmful = false;
-
-                    const doneSoFarA = typeof todayStatus === 'number' ? todayStatus : 0;
-                    isWActive = doneSoFarA >= dayTarget;
-                    if (isWActive) {
-                        wText = "הצלחה"; wStyle = getStatusProgressStyle(100);
-                    } else if (doneSoFarA > 0) {
-                        wText = `${dayTarget - doneSoFarA}`; wStyle = getStatusProgressStyle(Math.round((doneSoFarA / dayTarget) * 100));
-                    } else {
-                        wText = dayTarget === 1 ? "הצלחה" : `${dayTarget}`; wStyle = "";
-                    }
-
-                    const isZActive = (todayStatus === 'Z');
-                    isNActive = (todayStatus === 'N');
-                    const firstDayDate = getFirstHebrewDayDate(mainScreenDatePointer);
-                    isNHarmful = isWeeklyNHarmful(habit, actualCurrentMonthKey, currentHebrewDayIndex, firstDayDate.getDay(), firstDayDate, calculateDaysInBrowsingMonth(mainScreenDatePointer));
-
-                    card.innerHTML = `
-                        <div id="cardMenu-${esc(habit.id)}" class="card-menu-dropdown">
-                            <div class="card-menu-item" onclick="editHabitFromHome('${esc(habit.id)}', event); closeAllCardMenus();">ערוך הרגל</div>
-                            <div class="card-menu-item" onclick="duplicateHabit('${esc(habit.id)}', event); closeAllCardMenus();">שכפל הרגל</div>
-                            <div class="card-menu-item" onclick="toggleHabitArchive('${esc(habit.id)}', event); closeAllCardMenus();">הסר מארכיון</div>
-                            <div class="card-menu-item danger" onclick="deleteHabit('${esc(habit.id)}', event); closeAllCardMenus();">מחק הרגל</div>
+                card.innerHTML = `
+                    <div id="cardMenu-${esc(habit.id)}" class="card-menu-dropdown">
+                        <div class="card-menu-item" onclick="editHabitFromHome('${esc(habit.id)}', event); closeAllCardMenus();">ערוך הרגל</div>
+                        <div class="card-menu-item" onclick="duplicateHabit('${esc(habit.id)}', event); closeAllCardMenus();">שכפל הרגל</div>
+                        <div class="card-menu-item" onclick="toggleHabitArchive('${esc(habit.id)}', event); closeAllCardMenus();">הסר מארכיון</div>
+                        <div class="card-menu-item danger" onclick="deleteHabit('${esc(habit.id)}', event); closeAllCardMenus();">מחק הרגל</div>
+                    </div>
+                    <div class="habit-header">
+                        <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                            <button class="btn-card-menu" onclick="toggleCardMenu('${esc(habit.id)}', event)" style="position:static; margin:0;">⋮</button>
+                            <span class="btn-drag-handle" style="flex:1; text-align:center; margin-left:80px; cursor:default;">⠿⠿</span>
                         </div>
-                        <div class="habit-header">
-                            <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
-                                <button class="btn-card-menu" onclick="toggleCardMenu('${esc(habit.id)}', event)" style="position:static; margin:0;">⋮</button>
-                                <span class="habit-stats-summary" style="margin:0;">חודשי: <span style="color: ${getScoreColor(mStats.pct, habit, mStats.text)}; padding: 1px 6px; border-radius: 4px; font-weight: 700;">${esc(mStats.text)}</span></span>
-                            </div>
-                            <div style="width:100%; margin-top:4px;">
-                                <span class="habit-title" data-habit-title style="display:block; width:100%;"></span>
-                            </div>
+                        <div style="width:100%; margin-top:4px;">
+                            <span class="habit-title" data-habit-title style="display:block; width:100%;"></span>
                         </div>
-                        <div class="controls-row">
-                            <div class="status-buttons-group">
-                                <div class="action-toggle btn-w-skip ${isZActive ? 'active' : ''} ${isNHarmful ? 'harmful' : ''}" onclick="setStatus('${esc(habit.id)}', 'Z', event)">
-                                    <span>אונס</span>
-                                </div>
-                                <div class="action-toggle btn-w-skip ${isNActive ? 'active' : ''}" onclick="setStatus('${esc(habit.id)}', 'N', event)">
-                                    <span>פספוס</span>
-                                </div>
-                                <div class="action-toggle btn-w-done ${isWActive ? 'active' : ''}" style="${wStyle}" onclick="setStatus('${esc(habit.id)}', 'W', event)">
-                                    <span>${esc(wText)}</span>
-                                </div>
-                            </div>
+                    </div>
+                    <div style="display:flex; gap:8px; margin-top:10px; justify-content:center;">
+                        <div class="stat-card" style="flex:1; text-align:center;">
+                            <div class="label">ציון שבועי</div>
+                            <div class="value" style="color:${getScoreColor(wStats ? wStats.pct : null, habit, wStats ? wStats.text : '-')};">${esc(wStats ? wStats.text : '-')}</div>
                         </div>
-                        <div class="card-notes-container" onclick="event.stopPropagation();">
-                            <textarea id="noteText-${esc(habit.id)}" class="card-notes-textarea" placeholder="רשום הערה ליום זה..."></textarea>
-                            <button class="btn-card-notes-save" onclick="saveCardNote('${esc(habit.id)}', event)">שמור</button>
+                        <div class="stat-card" style="flex:1; text-align:center;">
+                            <div class="label">ציון חודשי</div>
+                            <div class="value" style="color:${getScoreColor(mStats.pct, habit, mStats.text)};">${esc(mStats.text)}</div>
                         </div>
-                    `;
-                }
+                        <div class="stat-card" style="flex:1; text-align:center;">
+                            <div class="label">ציון כולל</div>
+                            <div class="value" style="color:${getScoreColor(totalPct, habit, totalText)};">${esc(totalText)}</div>
+                        </div>
+                    </div>
+                `;
 
                 card.querySelector('[data-habit-title]').textContent = habit.title;
-                card.querySelector(`#noteText-${CSS.escape(habit.id)}`).value = currentDayTextVal;
                 archiveGrid.appendChild(card);
             });
         }
