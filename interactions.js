@@ -65,7 +65,7 @@
                             totalForce += 1;
                             hasUserAction = true;
                         }
-                        // יום לא פעיל + Z — מתעלמים
+                        // יום לא פעיל + Z — מתעלמים (לא משפיע על המכנה)
                     } else if (typeof status === 'number') {
                         totalDone += Math.min(status / target, 1);
                         if (status < target) totalMiss += (target - status) / target;
@@ -76,6 +76,7 @@
                     }
                     // ריק — לא נכנס לחישוב
                 }
+
 
                 if (!hasUserAction) return { pct: null, text: "-" };
                 if (totalDone === 0 && totalMiss === 0) return { pct: null, text: "-" };
@@ -117,11 +118,10 @@
 
                 if (status === 'Z') {
                     if (isActiveDay) {
-                        // יום פעיל + אונס — יוצא מהמכנה
                         totalForce += 1;
                         hasUserAction = true;
                     }
-                    // יום לא פעיל + Z — מתעלמים (כמו ריק)
+                    // יום לא פעיל + Z — מתעלמים (לא משפיע על המכנה)
                 } else if (typeof status === 'number') {
                     totalDone += Math.min(status / target, 1);
                     if (status < target) totalMiss += (target - status) / target;
