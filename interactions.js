@@ -278,7 +278,7 @@
             const btn = document.getElementById('btnShowArchive');
             if (!btn) return;
             const archivedCount = habits.filter(h => h.archived).length;
-            const countSuffix = archivedCount ? ` (${archivedCount});
+            const countSuffix = archivedCount ? ` (${archivedCount})` : '';
             habit.archived = !habit.archived;
             saveToStorage();
         }
