@@ -61,11 +61,8 @@
                     const target = getTargetForDay(habit, cellDayOfWeek);
 
                     if (status === 'Z') {
-                        if (isActiveDay) {
-                            totalForce += 1;
-                            hasUserAction = true;
-                        }
-                        // יום לא פעיל + Z — מתעלמים (לא משפיע על המכנה)
+                        totalForce += 1;
+                        hasUserAction = true;
                     } else if (typeof status === 'number') {
                         totalDone += Math.min(status / target, 1);
                         if (status < target) totalMiss += (target - status) / target;
@@ -76,7 +73,6 @@
                     }
                     // ריק — לא נכנס לחישוב
                 }
-
 
                 if (!hasUserAction) return { pct: null, text: "-" };
                 if (totalDone === 0 && totalMiss === 0) return { pct: null, text: "-" };
@@ -117,11 +113,8 @@
                 const target = getTargetForDay(habit, cellDayOfWeek);
 
                 if (status === 'Z') {
-                    if (isActiveDay) {
-                        totalForce += 1;
-                        hasUserAction = true;
-                    }
-                    // יום לא פעיל + Z — מתעלמים (לא משפיע על המכנה)
+                    totalForce += 1;
+                    hasUserAction = true;
                 } else if (typeof status === 'number') {
                     totalDone += Math.min(status / target, 1);
                     if (status < target) totalMiss += (target - status) / target;
