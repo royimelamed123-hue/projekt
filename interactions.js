@@ -52,7 +52,6 @@
                 let totalDone = 0;
                 let totalMiss = 0;
                 let totalForce = 0;
-                let totalEmpty = 0;
                 let hasUserAction = false;
 
                 for (let i = 0; i < totalDaysInMonth; i++) {
@@ -60,9 +59,7 @@
                     const cellDayOfWeek = (startDayOfWeek + i) % 7;
                     const target = getTargetForDay(habit, cellDayOfWeek);
 
-                    if (status === '' || status === undefined || status === null) {
-                        totalEmpty += 1;
-                    } else if (status === 'Z') {
+                    if (status === 'Z') {
                         totalForce += 1;
                         hasUserAction = true;
                     } else if (typeof status === 'number') {
@@ -73,12 +70,13 @@
                         totalMiss += 1;
                         hasUserAction = true;
                     }
+                    // ריק — לא נכנס לחישוב
                 }
 
                 if (!hasUserAction) return { pct: null, text: "-" };
                 if (totalDone === 0 && totalMiss === 0) return { pct: null, text: "-" };
 
-                const daysMinusForce = totalDaysInMonth - totalForce - totalEmpty;
+                const daysMinusForce = totalDaysInMonth - totalForce;
                 if (daysMinusForce <= 0) return { pct: null, text: "-" };
 
                 let pct;
@@ -104,18 +102,17 @@
 
             let totalDone = 0;   // סכום בוצע (כולל חלקי)
             let totalMiss = 0;   // סכום פספוס (כולל חלקי)
-            let totalForce = 0;  // סכום אונס (Z)
-            let totalEmpty = 0;  // ימים ריקים (לא נכנסים לחישוב ולא למכנה)
-            let hasUserAction = false;
+            let totalForce = 0;  // סכום אונס (ימי A)
+            let hasUserAction = false; // האם המשתמש הזין משהו (לא רק אוטו-אונס)
 
             for(let i = 0; i < totalDaysInMonth; i++) {
                 const status = history[i];
                 const cellDayOfWeek = (startDayOfWeek + i) % 7;
+                const isActiveDay = habit.workdays ? habit.workdays[cellDayOfWeek] : true;
                 const target = getTargetForDay(habit, cellDayOfWeek);
 
-                if (status === '' || status === undefined || status === null) {
-                    totalEmpty += 1;
-                } else if (status === 'Z') {
+                if (status === 'Z') {
+                    // אונס
                     totalForce += 1;
                     hasUserAction = true;
                 } else if (typeof status === 'number') {
@@ -126,13 +123,16 @@
                     totalMiss += 1;
                     hasUserAction = true;
                 }
+                // ריק — לא נכנס לחישוב
             }
 
+            // אם אין שום פעולת משתמש — ציון ריק
             if (!hasUserAction) return { pct: null, text: "-" };
+
+            // אם אין הצלחות ופספוסים (רק אונס) — ציון ריק
             if (totalDone === 0 && totalMiss === 0) return { pct: null, text: "-" };
 
-            // המכנה = ימים עם סטטוס (ללא ריקים וללא אונס)
-            const daysMinusForce = totalDaysInMonth - totalForce - totalEmpty;
+            const daysMinusForce = totalDaysInMonth - totalForce;
             if (daysMinusForce <= 0) return { pct: null, text: "-" };
 
             let pct;
@@ -271,8 +271,9 @@
             const btn = document.getElementById('btnShowArchive');
             if (!btn) return;
             const archivedCount = habits.filter(h => h.archived).length;
-            const countSuffix = archivedCount ? ` (${archivedCount})` : '';
-            btn.innerText = archiveViewOpen ? `סגור ארכיון${countSuffix}` : `פתח ארכיון${countSuffix}`;
+            const countSuffix = archivedCount ? ` (${archivedCount});
+            habit.archived = !habit.archived;
+            saveToStorage();
         }
 
         function toggleArchiveView() {
@@ -284,10 +285,6 @@
                 const archivedCount = habits.filter(h => h.archived).length;
                 const countSuffix = archivedCount ? ` (${archivedCount})` : '';
                 btn.innerText = archiveViewOpen ? `סגור ארכיון${countSuffix}` : `פתח ארכיון${countSuffix}`;
-            }
-            if (archiveViewOpen) {
-                const archivedList = habits.filter(h => h.archived);
-                renderArchiveSection(archivedList);
             }
         }
 
@@ -1025,5 +1022,4 @@
             content.innerHTML = html;
         }
         // ---- סיום מודל ממוצע הרגלים ספציפיים ----
-
 
