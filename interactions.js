@@ -332,7 +332,8 @@
             archivedList.forEach(habit => {
                 const mStats = calculateStatsForMonth(habit, actualCurrentMonthKey);
                 const firstDayDate = getFirstHebrewDayDate(mainScreenDatePointer);
-                const wStats = getWeeklyStatsForWeekByDate(habit, getSundayOfWeek(firstDayDate));
+                const todayGregorian = addDays(firstDayDate, currentHebrewDayIndex);
+                const wStats = getWeeklyStatsForWeekByDate(habit, getSundayOfWeek(todayGregorian));
                 const totalText = calculateTotalHabitAvg(habit);
                 const totalPct = parseInt(totalText, 10);
 
