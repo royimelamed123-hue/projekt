@@ -57,11 +57,15 @@
                 for (let i = 0; i < totalDaysInMonth; i++) {
                     const status = history[i];
                     const cellDayOfWeek = (startDayOfWeek + i) % 7;
+                    const isActiveDay = habit.workdays ? habit.workdays[cellDayOfWeek] : true;
                     const target = getTargetForDay(habit, cellDayOfWeek);
 
                     if (status === 'Z') {
-                        totalForce += 1;
-                        hasUserAction = true;
+                        if (isActiveDay) {
+                            totalForce += 1;
+                            hasUserAction = true;
+                        }
+                        // יום לא פעיל + Z — מתעלמים
                     } else if (typeof status === 'number') {
                         totalDone += Math.min(status / target, 1);
                         if (status < target) totalMiss += (target - status) / target;
@@ -112,9 +116,12 @@
                 const target = getTargetForDay(habit, cellDayOfWeek);
 
                 if (status === 'Z') {
-                    // אונס
-                    totalForce += 1;
-                    hasUserAction = true;
+                    if (isActiveDay) {
+                        // יום פעיל + אונס — יוצא מהמכנה
+                        totalForce += 1;
+                        hasUserAction = true;
+                    }
+                    // יום לא פעיל + Z — מתעלמים (כמו ריק)
                 } else if (typeof status === 'number') {
                     totalDone += Math.min(status / target, 1);
                     if (status < target) totalMiss += (target - status) / target;
