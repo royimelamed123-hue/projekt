@@ -259,6 +259,7 @@
         }
 
         function applyAutomaticOffDaysForMonth(habit, monthKey, oldWorkdays) {
+            if (typeof invalidateStatsCache === 'function') invalidateStatsCache(habit.id);
             if (!habit.workdays) return; 
             
             const firstHebrewDayDate = getGregorianStartForMonthKey(monthKey);
