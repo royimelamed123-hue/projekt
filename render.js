@@ -431,6 +431,8 @@
             }
             exportBtn.textContent = `ייצוא ${targetMonthComps.month} ל-CSV`;
 
+            const _debugHistory = (habit.history && habit.history[targetMonthComps.key]) || [];
+            const _debugZCount = _debugHistory.filter(s => s === 'Z').length;
             const mStats = calculateStatsForMonth(habit, targetMonthComps.key);
             const totalAvgText = calculateTotalHabitAvg(habit);
             const totalAvgPct = parseInt(totalAvgText, 10);
@@ -465,8 +467,6 @@
             }
 
             const browsingMonthEl = document.getElementById('browsingMonthAvg');
-            const _debugHistory = (habit.history && habit.history[targetMonthComps.key]) || [];
-            const _debugZCount = _debugHistory.filter(s => s === 'Z').length;
             browsingMonthEl.innerText = mStats.text + ` (Z:${_debugZCount})`;
             browsingMonthEl.style.color = getScoreColor(mStats.pct, habit, mStats.text);
             browsingMonthEl.style.background = '';
