@@ -442,13 +442,16 @@
                 weeklyScoreCard.style.display = '';
                 const firstDayDate = getFirstHebrewDayDate(browsingDatePointer);
                 const totalDaysInMonth = calculateDaysInBrowsingMonth(browsingDatePointer);
+                // תמיד מציג ציון לשבוע האמיתי (היום), לא לחודש הנצפה
+                const currentFirstDayDate = getFirstHebrewDayDate(mainScreenDatePointer);
+                const currentTotalDays = calculateDaysInBrowsingMonth(mainScreenDatePointer);
                 const weekText = calculateWeeklyPctForCurrentWeek(
                     habit,
-                    targetMonthComps.key,
+                    actualCurrentMonthKey,
                     currentHebrewDayIndex,
-                    firstDayDate.getDay(),
-                    firstDayDate,
-                    totalDaysInMonth
+                    currentFirstDayDate.getDay(),
+                    currentFirstDayDate,
+                    currentTotalDays
                 );
                 const weekPct = parseInt(weekText, 10);
                 browsingWeekEl.innerText = weekText;
@@ -462,7 +465,9 @@
             }
 
             const browsingMonthEl = document.getElementById('browsingMonthAvg');
-            browsingMonthEl.innerText = mStats.text;
+            const _debugHistory = (habit.history && habit.history[targetMonthComps.key]) || [];
+            const _debugZCount = _debugHistory.filter(s => s === 'Z').length;
+            browsingMonthEl.innerText = mStats.text + ` (Z:${_debugZCount})`;
             browsingMonthEl.style.color = getScoreColor(mStats.pct, habit, mStats.text);
             browsingMonthEl.style.background = '';
             browsingMonthEl.style.borderRadius = '';
