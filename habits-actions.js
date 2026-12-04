@@ -99,6 +99,7 @@
 
                     for (let monthKey in habit.history) {
                         applyAutomaticOffDaysForMonth(habit, monthKey, isTypeChanged ? null : oldWorkdays);
+                        console.log('DEBUG monthKey:', monthKey, 'history:', JSON.stringify(habit.history[monthKey]));
                     }
                     habit.passingScore = passingScore;
                     habit.minScore = minScore;
