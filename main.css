@@ -114,9 +114,11 @@ html, body {
         body.dark-mode .action-toggle.btn-w-skip.harmful {
             color: #fca5a5;
         }
-        body.dark-mode .action-toggle.btn-a,
-        body.dark-mode .action-toggle.btn-w-skip {
+        body.dark-mode .action-toggle.btn-a {
             color: #cbd5e1;
+        }
+        body.dark-mode .action-toggle.btn-w-skip {
+            color: #fca5a5;
         }
         body.dark-mode .action-toggle.btn-v.active,
         body.dark-mode .action-toggle.btn-w-done.active {
@@ -130,11 +132,15 @@ html, body {
             border-color: #ef4444;
             color: #fee2e2;
         }
-        body.dark-mode .action-toggle.btn-a.active,
-        body.dark-mode .action-toggle.btn-w-skip.active:not(.harmful) {
+        body.dark-mode .action-toggle.btn-a.active {
             background-color: #334155;
             border-color: #64748b;
             color: #f8fafc;
+        }
+        body.dark-mode .action-toggle.btn-w-skip.active:not(.harmful) {
+            background-color: #7f1d1d;
+            border-color: #ef4444;
+            color: #fee2e2;
         }
         body.dark-mode .m-status-V,
         body.dark-mode .m-status-X,
@@ -152,10 +158,13 @@ html, body {
             background-color: #7f1d1d !important;
             color: #fee2e2 !important;
         }
-        body.dark-mode .m-status-א,
-        body.dark-mode .m-status-N-safe {
+        body.dark-mode .m-status-א {
             background-color: #334155 !important;
             color: #e2e8f0 !important;
+        }
+        body.dark-mode .m-status-N-safe {
+            background-color: #7f1d1d !important;
+            color: #fee2e2 !important;
         }
         body.dark-mode .full-day-cell .cell-day-label {
             color: #cbd5e1;
@@ -755,14 +764,14 @@ html, body {
 
         /* כפתורי שבועי */
         .action-toggle.btn-w-done { color: #166534; font-weight: 700; }
-        .action-toggle.btn-w-skip { color: #475569; font-weight: 700; }
+        .action-toggle.btn-w-skip { color: #991b1b; font-weight: 700; }
         .action-toggle.btn-w-skip.harmful { color: #991b1b; font-weight: 700; }
         .action-toggle.btn-w-done.active { background-color: #bbf7d0; border-color: #86efac; }
-        .action-toggle.btn-w-skip.active:not(.harmful) { background-color: #e2e8f0; border-color: #cbd5e1; }
+        .action-toggle.btn-w-skip.active:not(.harmful) { background-color: #fecaca; border-color: #fca5a5; }
         .action-toggle.btn-w-skip.harmful.active { background-color: #fecaca; border-color: #fca5a5; }
 
         /* צבע m-status בלוח חודשי לשבועי */
-        .m-status-N-safe { background-color: #e2e8f0 !important; color: #475569; }
+        .m-status-N-safe { background-color: #fecaca !important; color: #991b1b; }
         .m-status-N-harmful { background-color: #fecaca !important; color: #991b1b; }
 
         .card-notes-container {
