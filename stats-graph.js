@@ -194,31 +194,6 @@
                 return `${dayLetter}' ${comps.month}`;
             } catch(e) { return ''; }
         }
-
-
-        // חישוב ממוצע שבועי עבור הרגל יומי
-        function getWeeklyStatsForDailyHabit(habit, sundayDate) {
-            let totalV = 0, totalActive = 0, anyActionTaken = false;
-            for (let d = 0; d < 7; d++) {
-                const day = addDays(sundayDate, d);
-                const comps = getHebrewDateComponents(day);
-                const history = peekMonthHistory(habit, comps.key);
-                const dayOfWeek = day.getDay();
-                const target = getTargetForDay(habit, dayOfWeek);
-                // מצא את האינדקס של היום בחודש העברי
-                const startDate = getGregorianStartForMonthKey(comps.key);
-                const dayIndex = Math.round((day - startDate) / 86400000);
-                if (dayIndex < 0 || dayIndex >= history.length) continue;
-                const status = history[dayIndex];
-                if (status === '' || status === undefined) continue;
-                anyActionTaken = true;
-                if (typeof status === 'number') { totalV += status; totalActive += target; }
-                else if (status === 'N') { totalActive += target; }
-            }
-            if (!anyActionTaken || totalActive === 0) return null;
-            return { pct: Math.round((totalV / totalActive) * 100), activeDays: totalActive, anyActionTaken };
-        }
-
         function renderComparisonView() {
             const habit = habits.find(h => h.id === selectedHabitIdForView);
             const container = document.getElementById('comparisonList');

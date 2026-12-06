@@ -564,12 +564,6 @@
             return getEffectiveTarget(habit, periodType, dates);
         }
 
-        // היעד האפקטיבי לשבוע הנוכחי (אורך 7).
-        function getEffectiveWeeklyTargetNow(habit) {
-            const dates = getPeriodDates(habit, 'weekly', new Date());
-            return getEffectiveTarget(habit, 'weekly', dates);
-        }
-
 
 
         function getGenericPeriodStats(habit, periodType, anchorDate) {
@@ -724,9 +718,5 @@
             if (pct >= passing) return '#22a84a';
             if (pct <= minimum) return '#e74c3c';
             return '#d97706';
-        }
-
-        function getScoreBgColor(pct, habit) {
-            return '';
         }
 
