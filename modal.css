@@ -51,9 +51,6 @@
         }
 
         /* ---- כפתורי סוג ---- */
-        #habitConfigModal .type-selector-group {
-            gap: 6px;
-        }
 
         #habitConfigModal .type-radio-btn {
             padding: 5px 6px;
@@ -116,21 +113,6 @@
             box-sizing: border-box;
         }
 
-        #habitConfigModal .weekly-target-row {
-            padding: 4px 8px;
-            margin-top: 4px;
-            gap: 6px;
-        }
-
-        #habitConfigModal .weekly-target-row label {
-            font-size: 13px;
-        }
-
-        #habitConfigModal .weekly-target-row input {
-            width: 50px;
-            padding: 2px 4px;
-            font-size: 14px;
-        }
 
         /* ---- סקשן ציונים ---- */
         #habitConfigModal .modal-card-inner > div:nth-last-child(1) {

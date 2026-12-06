@@ -170,10 +170,8 @@ html, body {
         }
         body.dark-mode .modal-card h4,
         body.dark-mode .modal-section-title,
-        body.dark-mode .weekly-target-row label,
         body.dark-mode .day-target-box span,
         body.dark-mode .modal-days-grid,
-        body.dark-mode .bulk-apply-row,
         body.dark-mode .type-radio-btn,
         body.dark-mode .weekday-checkbox-btn {
             color: #e2e8f0;
@@ -187,7 +185,6 @@ html, body {
         body.dark-mode #habitConfigModal .modal-textarea,
         body.dark-mode #addNoteModal .modal-textarea,
         body.dark-mode .note-edit-textarea,
-        body.dark-mode .weekly-target-row input,
         body.dark-mode .day-target-box input,
         body.dark-mode #uniformTargetInput,
         body.dark-mode #monthlyUniformTargetInput,
@@ -205,7 +202,6 @@ html, body {
         }
         body.dark-mode #habitConfigModal .targets-config-section,
         body.dark-mode #habitConfigModal .day-target-box,
-        body.dark-mode #habitConfigModal .weekly-target-row,
         body.dark-mode #habitConfigModal .modal-days-grid,
         body.dark-mode #habitConfigModal #xTimesUniformSection,
         body.dark-mode #habitConfigModal #monthlyUniformSection,
@@ -825,19 +821,6 @@ html, body {
             margin-bottom: 20px;
         }
         
-        .month-header-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            width: 100%;
-        }
-
-        .month-title-area {
-            display: flex;
-            align-items: center;
-            width: 100%;
-            justify-content: space-between;
-        }
 
         .navigation-wrapper {
             display: flex;
@@ -893,21 +876,6 @@ html, body {
             background-color: #fee2e2;
         }
 
-        .btn-month-action-pause {
-            background-color: #ffffff;
-            font-family: inherit;
-            border: 1px solid #f59e0b;
-            color: #d97706;
-            padding: 5px 9px;
-            font-size: 12px;
-            font-weight: 600;
-            border-radius: 20px;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-        .btn-month-action-pause:hover {
-            background-color: #fef3c7;
-        }
 
         .btn-month-action-archive {
             background-color: #ffffff;
@@ -925,14 +893,7 @@ html, body {
             background-color: #f1f5f9;
         }
 
-        body.dark-mode .btn-month-action-pause {
-            background-color: #1e293b;
-            border-color: #f59e0b;
-            color: #fbbf24;
-        }
-        body.dark-mode .btn-month-action-pause:hover {
-            background-color: #292524;
-        }
+
         body.dark-mode .btn-month-action-archive {
             background-color: #1e293b;
             border-color: #475569;
@@ -1273,36 +1234,7 @@ html, body {
             border-color: #2563eb;
         }
 
-        .type-selector-group {
-            display: flex;
-            gap: 10px;
-        }
 
-        .weekly-target-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-top: 6px;
-            padding: 7px 10px;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-        }
-        .weekly-target-row label {
-            font-size: 13px;
-            font-weight: 600;
-            color: #475569;
-            white-space: nowrap;
-        }
-        .weekly-target-row input {
-            width: 60px;
-            text-align: center;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            padding: 4px 6px;
-            font-size: 14px;
-            font-weight: 600;
-        }
 
         .type-radio-btn {
             flex: 1;
@@ -1354,14 +1286,6 @@ html, body {
             padding: 8px 10px;
         }
 
-        .bulk-apply-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 8px;
-            padding-bottom: 6px;
-            border-bottom: 1px dashed #cbd5e1;
-        }
 
         .days-targets-inputs-grid {
             display: grid;
