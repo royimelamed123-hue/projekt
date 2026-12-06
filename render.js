@@ -431,8 +431,6 @@
             }
             exportBtn.textContent = `ייצוא ${targetMonthComps.month} ל-CSV`;
 
-            const _debugHistory = (habit.history && habit.history[targetMonthComps.key]) || [];
-            const _debugZCount = _debugHistory.filter(s => s === 'Z').length;
             const mStats = calculateStatsForMonth(habit, targetMonthComps.key);
             const totalAvgText = calculateTotalHabitAvg(habit);
             const totalAvgPct = parseInt(totalAvgText, 10);
@@ -467,7 +465,30 @@
             }
 
             const browsingMonthEl = document.getElementById('browsingMonthAvg');
-            browsingMonthEl.innerText = mStats.text + ` (Z:${_debugZCount})`;
+            browsingMonthEl.innerText = mStats.text;
+
+            // ספירת הצלחות/אונסים/פספוסים לחודש
+            const _history = (habit.history && habit.history[targetMonthComps.key]) || [];
+            const _firstDow = getFirstHebrewDayDate(browsingDatePointer).getDay();
+            const _totalDays = calculateDaysInBrowsingMonth(browsingDatePointer);
+            let _countDone = 0, _countForce = 0, _countMiss = 0;
+            for (let i = 0; i < _totalDays; i++) {
+                const _s = _history[i];
+                const _dow = (_firstDow + i) % 7;
+                const _target = getTargetForDay(habit, _dow);
+                if (_s === 'Z') _countForce++;
+                else if (_s === 'N') _countMiss++;
+                else if (typeof _s === 'number') {
+                    if (_s >= _target) _countDone++;
+                    else _countMiss++;
+                }
+            }
+            const doneEl = document.getElementById('monthCountDone');
+            const forceEl = document.getElementById('monthCountForce');
+            const missEl = document.getElementById('monthCountMiss');
+            if (doneEl) doneEl.innerText = _countDone;
+            if (forceEl) forceEl.innerText = _countForce;
+            if (missEl) missEl.innerText = _countMiss;
             browsingMonthEl.style.color = getScoreColor(mStats.pct, habit, mStats.text);
             browsingMonthEl.style.background = '';
             browsingMonthEl.style.borderRadius = '';
