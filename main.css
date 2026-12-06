@@ -522,6 +522,7 @@ html, body {
         }
 
         .stat-card .label {
+            font-weight: 600;
             font-size: 13px;
             color: #64748b;
             margin-bottom: 4px;
@@ -1443,3 +1444,4 @@ html, body {
             box-sizing: border-box;
             text-align: right;
         }
+
