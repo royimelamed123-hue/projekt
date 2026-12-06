@@ -608,35 +608,6 @@
             return { doneScore, activeDays, remainingActive, freq, anyActionTaken };
         }
 
-        function isGenericNHarmful(habit, periodType, dayGregorian) {
-            const dates = getPeriodDates(habit, periodType, dayGregorian);
-            const dayTargets = getPeriodDayTargets(habit, periodType);
-            const freq = getPeriodFreq(habit, periodType, dates);
-
-            let doneScore = 0, openPotential = 0;
-
-            for (const d of dates) {
-                const dow = d.getDay();
-                const isActive = habit.workdays && habit.workdays[dow];
-
-                const status = getHabitStatusForGregorianDate(habit, d);
-                const target = (dayTargets && dayTargets[dow]) || 1;
-                const isEmpty = (status === "" || status === undefined);
-
-                // הציון נקבע לפי הסטטוס בלבד
-                if (isEmpty) {
-                    if (isActive) openPotential++;
-                    continue;
-                }
-
-                if (typeof status === 'number') doneScore += Math.min(status / target, 1);
-            }
-
-            return (doneScore + openPotential) < freq;
-        }
-
-
-
         function getHebrewMonthDayIndexForDate(gregorianDate) {
             const comps = getHebrewDateComponents(gregorianDate);
             const firstDayOfThatMonth = getFirstHebrewDayDate(gregorianDate);
@@ -659,14 +630,6 @@
             return d;
         }
 
-        function isWeeklyNHarmfulByDate(habit, dayGregorian) {
-            return isGenericNHarmful(habit, 'weekly', dayGregorian);
-        }
-
-        function isWeeklyNHarmful(habit, monthKey, dayIndex, startDayOfWeek, firstDayOfMonthGregorian, totalDaysInMonth) {
-            const dayGregorian = addDays(firstDayOfMonthGregorian, dayIndex);
-            return isWeeklyNHarmfulByDate(habit, dayGregorian);
-        }
 
         function getWeeklyStatsForWeekByDate(habit, sundayGregorian) {
             const s = getGenericPeriodStats(habit, 'weekly', sundayGregorian);

@@ -142,14 +142,13 @@
 
             const isZActive = (todayStatus === 'Z');
             const isNActive = (todayStatus === 'N');
-            const isNHarmful = isWeeklyNHarmful(habit, actualCurrentMonthKey, currentHebrewDayIndex, firstDayDate.getDay(), firstDayGregorian, totalDaysInMonth);
             const isTodayActive = habit.workdays && habit.workdays[currentDayOfWeek];
 
             const buttonsHTML = isTodayActive
                 ? `<div class="action-toggle btn-a ${isZActive ? 'active' : ''}" onclick="setStatus('${esc(habit.id)}', 'Z', event)">
                         <span>אונס</span>
                     </div>
-                    <div class="action-toggle btn-w-skip ${isNActive ? 'active' : ''} ${isNHarmful ? 'harmful' : ''}" onclick="setStatus('${esc(habit.id)}', 'N', event)">
+                    <div class="action-toggle btn-w-skip ${isNActive ? 'active' : ''}" onclick="setStatus('${esc(habit.id)}', 'N', event)">
                         <span>פספוס</span>
                     </div>
                     <div class="action-toggle btn-w-done ${isWActive ? 'active' : ''}" style="${wStyle}" onclick="setStatus('${esc(habit.id)}', 'W', event)">
@@ -177,7 +176,7 @@
             const taWeekly = card.querySelector(`#noteText-${CSS.escape(habit.id)}`);
             taWeekly.value = currentDayTextVal;
             initAutoResize(taWeekly);
-            return { card, wTarget, isNHarmful, todayStatus };
+            return { card, wTarget, todayStatus };
         }
 
 
@@ -218,8 +217,6 @@
 
             if (habit.type === 'weekly') {
                 const wTarget = (habit.weeklyDayTargets && habit.weeklyDayTargets[currentDayOfWeek]) || 1;
-                const firstDayDate = getFirstHebrewDayDate(mainScreenDatePointer);
-                const isNHarmful = isWeeklyNHarmful(habit, actualCurrentMonthKey, currentHebrewDayIndex, firstDayDate.getDay(), firstDayDate, calculateDaysInBrowsingMonth(mainScreenDatePointer));
                 const isZActive2 = (todayStatus === 'Z');
                 const isNActive = (todayStatus === 'N');
 
@@ -237,7 +234,7 @@
                 const btnSkipN = card.querySelector('.btn-w-skip');
                 const btnDone = card.querySelector('.btn-w-done');
                 if (btnSkipZ) { btnSkipZ.classList.toggle('active', isZActive2); }
-                if (btnSkipN) { btnSkipN.classList.toggle('active', isNActive); btnSkipN.classList.toggle('harmful', isNHarmful); }
+                if (btnSkipN) { btnSkipN.classList.toggle('active', isNActive); }
                 if (btnDone) { btnDone.classList.toggle('active', isWActive); btnDone.style.cssText = wStyle; btnDone.querySelector('span').textContent = wText; }
 
             } else {
@@ -282,8 +279,6 @@
                 const target = getTargetForDay(habit, currentDayOfWeek);
 
                 const wTarget = (habit.weeklyDayTargets && habit.weeklyDayTargets[currentDayOfWeek]) || 1;
-                const firstDayDate2 = getFirstHebrewDayDate(mainScreenDatePointer);
-                const isNHarmful2 = isWeeklyNHarmful(habit, actualCurrentMonthKey, currentHebrewDayIndex, firstDayDate2.getDay(), firstDayDate2, calculateDaysInBrowsingMonth(mainScreenDatePointer));
                 if (typeof todayStatus === 'number') { todayV += Math.min(todayStatus / wTarget, 1); todayActive += 1; }
                 else if (todayStatus === 'N') { todayActive += 1; }
             });
@@ -376,7 +371,7 @@
 
                 let card;
 
-                const { card: wCard, wTarget, isNHarmful } = createWeeklyHabitCard(habit, todayStatus, mStats, currentDayTextVal);
+                const { card: wCard, wTarget } = createWeeklyHabitCard(habit, todayStatus, mStats, currentDayTextVal);
                 card = wCard;
                 if (typeof todayStatus === 'number') { todayV += Math.min(todayStatus / wTarget, 1); todayActive += 1; }
                 else if (todayStatus === 'N') { todayActive += 1; }
