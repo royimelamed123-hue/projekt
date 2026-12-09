@@ -64,31 +64,90 @@
             storageSaveAsync(BACKUP_CONFIG_KEY, config);
         }
 
-        // ---- ייצוא (הורדת קובץ) ----
-        async function exportHabitsData() {
+        // פלטפורמה שבה רץ התוסף ('windows' / 'android' וכו') — נקבעת ב-plugin.boot (app.js)
+        let otzariaPlatform = '';
+
+        // ---- שמירת גיבוי ----
+        function buildBackupJson() {
+            return JSON.stringify({ habits: habits, exportedAt: new Date().toISOString() }, null, 2);
+        }
+
+        // כותב גיבוי דרך אוצריא: חלון "שמור בשם" של המערכת, או שמירה שקטה על קובץ קיים אם נמסר targetToken.
+        // מחזיר { status: 'saved' | 'cancelled' | 'failed', token, name }
+        async function writeBackupViaOtzaria(targetToken) {
+            const blob = new Blob([buildBackupJson()], { type: 'application/json' });
+            let writeToken = null;
             try {
+                const begin = await Otzaria.call('fs.beginBinaryWrite', { purpose: 'user-file', expectedSize: blob.size });
+                if (!begin || !begin.success) return { status: 'failed' };
+                writeToken = begin.data.writeToken;
+
+                const put = await fetch(begin.data.uploadUrl, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: blob
+                });
+                if (!put.ok) throw new Error('upload failed: ' + put.status);
+
                 const dateStr = new Date().toISOString().slice(0, 10);
-                const dataStr = JSON.stringify({ habits: habits, exportedAt: new Date().toISOString() }, null, 2);
-                const blob = new Blob([dataStr], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `גיבוי-מעקב-הרגלים-${dateStr}.json`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
+                const params = targetToken
+                    ? { writeToken, targetToken }
+                    : { writeToken, suggestedName: `גיבוי-מעקב-הרגלים-${dateStr}`, extension: 'json', title: 'שמירת גיבוי הרגלים' };
+                const res = await Otzaria.call('fs.commitUserFileWrite', params);
+                writeToken = null; // ה-commit כבר רץ — אין מה לבטל
+                if (!res || !res.success) return { status: 'failed' };
+                if (res.data && res.data.cancelled) return { status: 'cancelled' };
+                return { status: 'saved', token: (res.data && res.data.token) || null, name: (res.data && res.data.name) || '' };
+            } catch (e) {
+                if (writeToken) { try { await Otzaria.call('fs.abortBinaryWrite', { writeToken }); } catch (_) {} }
+                return { status: 'failed' };
+            }
+        }
 
-                // עדכון תאריך גיבוי אחרון
-                const config = await loadBackupConfig();
-                config.lastAutoBackup = new Date().toISOString();
-                saveBackupConfig(config);
+        // ---- ייצוא ידני ("שמור גיבוי בשם") ----
+        async function exportHabitsData() {
+            if (!HAS_OTZARIA) {
+                // דפדפן רגיל (מחוץ לאוצריא): הורדת קובץ כמו קודם
+                try {
+                    const dateStr = new Date().toISOString().slice(0, 10);
+                    const blob = new Blob([buildBackupJson()], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `גיבוי-מעקב-הרגלים-${dateStr}.json`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
 
-                return true;
-            } catch(e) {
-                alert('שגיאה בייצוא הגיבוי: ' + e.message);
+                    const config = await loadBackupConfig();
+                    config.lastAutoBackup = new Date().toISOString();
+                    saveBackupConfig(config);
+                    closeBackupModal();
+                    return true;
+                } catch(e) {
+                    alert('שגיאה בייצוא הגיבוי: ' + e.message);
+                    return false;
+                }
+            }
+
+            const result = await writeBackupViaOtzaria(null);
+            if (result.status === 'cancelled') return false;
+            if (result.status !== 'saved') {
+                otzShowMessage('שמירת הגיבוי נכשלה. נסה שוב.', 'error');
                 return false;
             }
+
+            // הגיבוי נשמר באמת — רק עכשיו מעדכנים "גיבוי אחרון".
+            // token מוחזר רק במחשב; בלעדיו (אנדרואיד) אין עדכון שקט של הקובץ.
+            const config = await loadBackupConfig();
+            config.lastAutoBackup = new Date().toISOString();
+            config.fileToken = result.token || null;
+            config.fileName = result.token ? result.name : '';
+            saveBackupConfig(config);
+            otzShowMessage(result.name ? `הגיבוי נשמר: ${result.name}` : 'הגיבוי נשמר', 'success');
+            closeBackupModal();
+            return true;
         }
 
         // ---- ייבוא (קריאת קובץ) ----
@@ -132,6 +191,8 @@
         }
 
         // ---- גיבוי אוטומטי ----
+        // במחשב: מעדכן בשקט את הקובץ שנשמר בפעם האחרונה ב"שמור גיבוי בשם".
+        // כשאי אפשר (אנדרואיד, או שאין עדיין קובץ, או שהקובץ הוזז/נמחק): מציג הודעה ולא מסמן "גיבוי בוצע".
         async function checkAutoBackup() {
             const config = await loadBackupConfig();
             if (!config.autoEnabled) return;
@@ -149,10 +210,33 @@
                 if (config.autoFreq === 'week' && diffDays >= 7) shouldBackup = true;
                 if (config.autoFreq === 'month' && diffDays >= 30) shouldBackup = true;
             }
+            if (!shouldBackup) return;
 
-            if (shouldBackup) {
+            if (!HAS_OTZARIA) {
                 exportHabitsData();
+                return;
             }
+
+            if (config.fileToken && otzariaPlatform !== 'android') {
+                const result = await writeBackupViaOtzaria(config.fileToken);
+                if (result.status === 'saved') {
+                    config.lastAutoBackup = new Date().toISOString();
+                    if (result.token) config.fileToken = result.token;
+                    saveBackupConfig(config);
+                    return;
+                }
+            }
+
+            // לא הצלחנו לשמור בשקט — מזכירים למשתמש, לכל היותר פעם ביום
+            const today = new Date().toISOString().slice(0, 10);
+            if (config.lastBackupReminderDay === today) return;
+            config.lastBackupReminderDay = today;
+            saveBackupConfig(config);
+            otzShowMessage(
+                otzariaPlatform === 'android'
+                    ? 'הגיע הזמן לשמור גיבוי. באנדרואיד אין גיבוי אוטומטי: פתח "ייבוא / ייצוא גיבוי" ולחץ "שמור גיבוי בשם".'
+                    : 'הגיבוי האוטומטי לא בוצע. פתח "ייבוא / ייצוא גיבוי" ולחץ "שמור גיבוי בשם".'
+            );
         }
 
         // ---- מודל ייבוא/ייצוא ----
@@ -164,6 +248,19 @@
             const last = config.lastAutoBackup
                 ? new Date(config.lastAutoBackup).toLocaleDateString('he-IL')
                 : 'מעולם לא';
+
+            const isAndroid = (otzariaPlatform === 'android');
+            let autoDesc;
+            if (!HAS_OTZARIA) {
+                autoDesc = 'מוריד גיבוי אוטומטית בפתיחת האפליקציה לפי התדירות שתבחר.';
+            } else if (isAndroid) {
+                autoDesc = 'באנדרואיד אי אפשר לשמור גיבוי אוטומטי. אפשר להפעיל תזכורת, והאפליקציה תציג הודעה כשהגיע הזמן לשמור גיבוי ידנית.';
+            } else if (config.fileToken) {
+                autoDesc = `מעדכן אוטומטית בפתיחת האפליקציה את הקובץ ששמרת: <strong>${esc(config.fileName || '')}</strong>, לפי התדירות שתבחר.`;
+            } else {
+                autoDesc = 'כדי להפעיל, שמור קודם גיבוי בשם. אחר כך האפליקציה תעדכן אותו אוטומטית לפי התדירות שתבחר.';
+            }
+            const autoLabel = (HAS_OTZARIA && isAndroid) ? 'הזכר לי לשמור גיבוי' : 'הפעל גיבוי אוטומטי';
 
             const freqOptions = [
                 { value: 'day', label: 'כל יום' },
@@ -181,9 +278,9 @@
                     <div style="display:flex; flex-direction:column; gap:8px;">
 
                         <div style="padding:12px 14px; background:var(--input-background-color,#f8fafc); border:1px solid var(--divider-color,#e2e8f0); border-radius:10px;">
-                            <div style="font-size:13px; font-weight:700; color:var(--text-color,#0f172a); margin-bottom:4px;">ייצוא גיבוי עכשיו</div>
-                            <div style="font-size:12px; color:#64748b; margin-bottom:10px;">מוריד קובץ JSON עם כל ההרגלים וההיסטוריה שלהם.</div>
-                            <button class="btn-modal-save" style="width:100%;" onclick="exportHabitsData(); closeBackupModal();">הורד גיבוי</button>
+                            <div style="font-size:13px; font-weight:700; color:var(--text-color,#0f172a); margin-bottom:4px;">שמירת גיבוי</div>
+                            <div style="font-size:12px; color:#64748b; margin-bottom:10px;">שומר קובץ עם כל ההרגלים וההיסטוריה שלהם, במקום שתבחר (למשל שולחן עבודה או כונן חיצוני), כדי שתוכל להעביר אותו למכשיר אחר.</div>
+                            <button class="btn-modal-save" style="width:100%;" onclick="exportHabitsData()">שמור גיבוי בשם</button>
                         </div>
 
                         <div style="padding:12px 14px; background:var(--input-background-color,#f8fafc); border:1px solid var(--divider-color,#e2e8f0); border-radius:10px;">
@@ -196,10 +293,10 @@
 
                         <div style="padding:12px 14px; background:var(--input-background-color,#f8fafc); border:1px solid var(--divider-color,#e2e8f0); border-radius:10px;">
                             <div style="font-size:13px; font-weight:700; color:var(--text-color,#0f172a); margin-bottom:4px;">גיבוי אוטומטי</div>
-                            <div style="font-size:12px; color:#64748b; margin-bottom:8px;">מוריד גיבוי אוטומטית בפתיחת האפליקציה לפי התדירות שתבחר. גיבוי אחרון: <strong>${last}</strong></div>
+                            <div style="font-size:12px; color:#64748b; margin-bottom:8px;">${autoDesc} גיבוי אחרון: <strong>${last}</strong></div>
                             <label class="access-lock-toggle-row" style="margin-bottom:8px;">
                                 <input type="checkbox" id="autoBackupEnabled" ${config.autoEnabled ? 'checked' : ''}>
-                                <span>הפעל גיבוי אוטומטי</span>
+                                <span>${autoLabel}</span>
                             </label>
                             <div style="display:flex; align-items:center; gap:8px;">
                                 <label style="font-size:12px; font-weight:600; color:#475569; white-space:nowrap;">תדירות:</label>
