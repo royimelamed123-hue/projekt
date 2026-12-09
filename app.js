@@ -63,9 +63,13 @@
 
         // ---- האזנה לאירועי אוצריא ----
         if (HAS_OTZARIA) {
-            Otzaria.on('plugin.boot', function(payload) {
-                // דלג על הרצה ב-background mode
-                if (payload && payload.app && payload.app.runMode === 'background') return;
+            Otzaria.on('plugin.boot', async function(payload) {
+                // ריצה ברקע (עליית אוצריא): רק מרעננים את תזמון התזכורות, בלי ממשק.
+                // אוצריא סוגרת את מופע הרקע לבד אחרי כשלוש דקות ללא פעילות.
+                if (payload && payload.app && payload.app.runMode === 'background') {
+                    await refreshRemindersInBackground();
+                    return;
+                }
                 if (payload && payload.theme) {
                     applyOtzariaTheme(payload.theme);
                 }

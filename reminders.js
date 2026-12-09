@@ -25,6 +25,103 @@
             storageSaveAsync(REMINDER_STORAGE_KEY, config);
         }
 
+        // ---- תזמון התראות מראש ----
+        // התראה מתוזמנת (notifications.scheduleSystem) נשלחת ע"י אוצריא גם כשהתוסף סגור.
+        // היא חד-פעמית, ולכן בכל עליית אוצריא / פתיחת התוסף / שמירה מתזמנים מחדש את הימים הקרובים.
+        const REMINDER_SCHEDULE_DAYS_AHEAD = 7;
+        const REMINDER_SCHEDULE_MAX = 60; // תקרה לכמות ההתראות המתוזמנות בו-זמנית
+        let reminderFallbackActive = false; // true = התזמון נכשל ועובדים עם שעון, רק כשהתוסף פתוח
+        let reminderSyncChain = Promise.resolve();
+
+        // מזהה קבוע לכל (תזכורת, רגע) — תזמון כפול מאותו מקור לא ייצור כפילות
+        function hashReminderSlot(str) {
+            let h = 5381;
+            for (let i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0;
+            return 500000000 + (h % 1000000000);
+        }
+
+        function getUpcomingReminderSlots(config, now) {
+            const slots = [];
+            const horizon = now.getTime() + REMINDER_SCHEDULE_DAYS_AHEAD * 24 * 60 * 60 * 1000;
+            (config.reminders || []).forEach(reminder => {
+                if (!Number.isInteger(reminder.hour) || !Number.isInteger(reminder.minute)) return;
+                const days = reminder.days || [];
+                for (let offset = 0; offset <= REMINDER_SCHEDULE_DAYS_AHEAD; offset++) {
+                    const when = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, reminder.hour, reminder.minute, 0, 0);
+                    if (when.getTime() <= now.getTime() || when.getTime() > horizon) continue;
+                    if (!days.includes(when.getDay())) continue;
+                    slots.push({ reminder, when });
+                }
+            });
+            slots.sort((a, b) => a.when - b.when);
+            return slots.slice(0, REMINDER_SCHEDULE_MAX);
+        }
+
+        // מבטל את ההתראות המתוזמנות הקודמות ומתזמן מחדש. מחזיר true אם התזמון עבד.
+        async function scheduleUpcomingReminders(configOverride) {
+            if (!HAS_OTZARIA) return false;
+            const config = configOverride || await loadRemindersConfig();
+
+            try { await Otzaria.call('notifications.cancelAll'); } catch(e) {}
+            if (!config.enabled || !config.reminders || config.reminders.length === 0) return true;
+
+            const slots = getUpcomingReminderSlots(config, new Date());
+            let okCount = 0;
+            for (const slot of slots) {
+                const r = slot.reminder;
+                const payload = {
+                    title: 'קניין הרגלים',
+                    body: (r.text && r.text.trim()) ? r.text.trim() : 'זמן לבדוק את ההרגלים שלך',
+                    scheduledTime: slot.when.toISOString()
+                };
+                const id = hashReminderSlot(`${r.id}|${slot.when.getTime()}`);
+                try {
+                    let res = await Otzaria.call('notifications.scheduleSystem', { ...payload, id });
+                    if (!res || !res.success) res = await Otzaria.call('notifications.scheduleSystem', payload);
+                    if (res && res.success) okCount++;
+                } catch(e) {}
+            }
+            return slots.length === 0 || okCount > 0;
+        }
+
+        // מריץ תזמון אחד בכל פעם (מונע ריצות חופפות באותו מופע)
+        function syncReminderSchedule(configOverride) {
+            reminderSyncChain = reminderSyncChain
+                .then(() => scheduleUpcomingReminders(configOverride))
+                .catch(() => false);
+            return reminderSyncChain;
+        }
+
+        // מתזמן מראש; אם התזמון נכשל — חוזרים לשעון הישן (עובד רק כשהתוסף פתוח)
+        async function refreshReminders(config) {
+            const ok = await syncReminderSchedule(config);
+            if (config.enabled && !ok) {
+                reminderFallbackActive = true;
+                startReminderInterval();
+            } else {
+                reminderFallbackActive = false;
+                stopReminderInterval();
+            }
+            return ok;
+        }
+
+        // נקרא ממופע הרקע שאוצריא מעירה בעליית האפליקציה
+        async function refreshRemindersInBackground() {
+            const config = await loadRemindersConfig();
+            if (config.enabled) await syncReminderSchedule(config);
+        }
+
+        async function ensureReminderNotificationPermission() {
+            try {
+                const check = await Otzaria.call('notifications.checkPermissions');
+                if (check && check.success && check.data && check.data.granted) return true;
+                const req = await Otzaria.call('notifications.requestPermissions');
+                return !!(req && req.success && req.data && req.data.granted);
+            } catch(e) {
+                return false;
+            }
+        }
+
         async function checkAndFireReminders() {
             const config = await loadRemindersConfig();
             if (!config.enabled || !config.reminders || config.reminders.length === 0) return;
@@ -172,7 +269,7 @@
                 <div class="modal-card" style="max-width: 500px;">
                     <h4>תזכורות</h4>
                     <p style="font-size: 12px; color: #64748b; margin: 0;">
-                        הגדר תזכורת אחת או יותר. האפליקציה חייבת להיות פתוחה כדי שהתזכורת תגיע.
+                        הגדר תזכורת אחת או יותר. התזכורות מתוזמנות מראש ומתחדשות בכל פעם שאוצריא נפתחת.
                     </p>
 
                     <label class="access-lock-toggle-row">
@@ -233,14 +330,23 @@
             const config = { enabled, reminders };
             saveRemindersConfig(config);
 
+            const hasPermission = (enabled && HAS_OTZARIA) ? await ensureReminderNotificationPermission() : true;
+            const scheduled = await refreshReminders(config);
+
             if (enabled) {
-                startReminderInterval();
                 if (statusMsg) {
-                    statusMsg.textContent = `נשמר — ${reminders.length} תזכורת${reminders.length !== 1 ? 'ות' : ''} פעיל${reminders.length !== 1 ? 'ות' : 'ה'}`;
-                    statusMsg.style.color = '#0f766e';
+                    if (!hasPermission) {
+                        statusMsg.textContent = 'נשמר, אבל אין הרשאת התראות — אשר אותה בהגדרות מערכת ההפעלה';
+                        statusMsg.style.color = '#b91c1c';
+                    } else if (!scheduled) {
+                        statusMsg.textContent = 'נשמר, אבל לא ניתן לתזמן התראות מראש — התזכורות יגיעו רק כשהתוסף פתוח';
+                        statusMsg.style.color = '#b45309';
+                    } else {
+                        statusMsg.textContent = `נשמר — ${reminders.length} תזכורת${reminders.length !== 1 ? 'ות' : ''} פעיל${reminders.length !== 1 ? 'ות' : 'ה'}`;
+                        statusMsg.style.color = '#0f766e';
+                    }
                 }
             } else {
-                stopReminderInterval();
                 if (statusMsg) {
                     statusMsg.textContent = 'התזכורות כובו';
                     statusMsg.style.color = '#64748b';
@@ -253,13 +359,16 @@
         async function initReminder() {
             const config = await loadRemindersConfig();
             if (config.enabled) {
-                startReminderInterval();
+                await refreshReminders(config);
             }
 
-            // תיקון באג 5: עצירה והפעלה מחדש של הטיימר עם אירועי plugin.suspended/resumed
             if (HAS_OTZARIA) {
-                window.addEventListener('plugin.suspended', () => stopReminderInterval());
-                window.addEventListener('plugin.resumed', () => startReminderInterval());
+                // בהשהיה עוצרים את שעון הגיבוי (אם הופעל); בחזרה מרעננים את התזמון
+                Otzaria.on('plugin.suspended', () => { if (reminderFallbackActive) stopReminderInterval(); });
+                Otzaria.on('plugin.resumed', async () => {
+                    const current = await loadRemindersConfig();
+                    if (current.enabled) await refreshReminders(current);
+                });
             }
 
             const actionBar = document.querySelector('.action-bar');
