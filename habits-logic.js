@@ -630,10 +630,6 @@
             return { doneScore: s.doneScore, activeDays: s.activeDays, remainingActive: s.remainingActive, weeklyFreq: s.freq, anyActionTaken: s.anyActionTaken };
         }
 
-        function getWeeklyStatsForWeek(habit, monthKey, sundayGregorian, firstDayOfMonthGregorian, totalDaysInMonth) {
-            return getWeeklyStatsForWeekByDate(habit, sundayGregorian);
-        }
-
         // מחשב ציון שבועי לשבוע נתון לפי שיטת החישוב של ההרגל.
         // מחזיר { pct: מספר, text: מחרוזת } או { pct: null, text: "-" } אם אין נתונים.
         function calcWeekScore(habit, sundayGregorian) {

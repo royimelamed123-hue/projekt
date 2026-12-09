@@ -146,19 +146,6 @@
             } catch(e) { return { passingScore: null, minScore: null }; }
         }
 
-        function readScoreFieldsFromUI() {
-            const passingRaw = document.getElementById('passingScoreInput').value.trim();
-            const minRaw = document.getElementById('minScoreInput').value.trim();
-            let passingScore = (passingRaw === '' || passingRaw === '-') ? null : parseInt(passingRaw, 10);
-            let minScore = (minRaw === '' || minRaw === '-') ? null : parseInt(minRaw, 10);
-            if (passingScore !== null && isNaN(passingScore)) passingScore = null;
-            if (minScore !== null && isNaN(minScore)) minScore = null;
-            if (passingScore !== null) passingScore = Math.max(0, Math.min(100, passingScore));
-            if (minScore !== null) minScore = Math.max(0, Math.min(100, minScore));
-            if (passingScore !== null && minScore !== null && minScore > passingScore) minScore = passingScore;
-            return { passingScore, minScore };
-        }
-
         function resetScoreToggleButtons() {
             scoreDefaultMarked = false;
             scoreApplyAllMarked = false;
