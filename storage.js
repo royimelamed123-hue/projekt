@@ -18,14 +18,6 @@
             localStorage.setItem(key, JSON.stringify(value));
         }
 
-        async function storageRemove(key) {
-            if (HAS_OTZARIA) {
-                try { await Otzaria.call('storage.remove', { key }); } catch(e) {}
-                return;
-            }
-            localStorage.removeItem(key);
-        }
-
         // Sync wrapper לשמירה (נקרא מ-saveToStorage שאינה async)
         function storageSaveAsync(key, value) {
             storageSet(key, value).catch(e => console.error('storage save error', e));
