@@ -644,7 +644,6 @@
             let totalDone = 0;         // סכום הצלחה (כולל חלקי)
             let totalMiss = 0;         // סכום פספוס (כולל חלקי)
             let totalForce = 0;        // ימי אונס (Z)
-            let inactiveWithData = 0;  // ימי לא פעיל עם ספירה (נכנסים למכנה)
             let hasUserAction = false;
 
             for (const day of days) {
