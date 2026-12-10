@@ -193,24 +193,63 @@
         // ---- גיבוי אוטומטי ----
         // במחשב: מעדכן בשקט את הקובץ שנשמר בפעם האחרונה ב"שמור גיבוי בשם".
         // כשאי אפשר (אנדרואיד, או שאין עדיין קובץ, או שהקובץ הוזז/נמחק): מציג הודעה ולא מסמן "גיבוי בוצע".
+        // ---- זמן גיבוי: לפי תאריך (לא לפי 24 שעות) ----
+        function startOfLocalDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+
+        // true אם הגיע זמן גיבוי אוטומטי. יום = התאריך השתנה מאז הגיבוי האחרון; שבוע = 7 ימים; חודש = 30 ימים.
+        // אם הוחמצו כמה ימים — מבוצע גיבוי אחד בלבד (של היום), כי הוא מחליף את הקובץ.
+        function isAutoBackupDue(config, now) {
+            if (!config.lastAutoBackup) return true;
+            const last = new Date(config.lastAutoBackup);
+            if (isNaN(last.getTime())) return true;
+            const days = Math.round((startOfLocalDay(now) - startOfLocalDay(last)) / 86400000);
+            if (config.autoFreq === 'day') return days >= 1;
+            if (config.autoFreq === 'week') return days >= 7;
+            if (config.autoFreq === 'month') return days >= 30;
+            return false;
+        }
+
+        let _autoBackupRunning = false;
         async function checkAutoBackup() {
+            if (_autoBackupRunning) return;
+            _autoBackupRunning = true;
+            try { await checkAutoBackupInner(); } finally { _autoBackupRunning = false; }
+        }
+
+        // בדיקה בכל מעבר תאריך (00:00) כשהתוסף פתוח, ובכל חזרה ללשונית (למקרה שהמחשב ישן בחצות)
+        let _midnightTimer = null;
+        let _backupResumeHooked = false;
+        function scheduleMidnightBackupCheck() {
+            if (_midnightTimer) clearTimeout(_midnightTimer);
+            const now = new Date();
+            const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+            _midnightTimer = setTimeout(async () => {
+                try { await checkAutoBackup(); } finally { scheduleMidnightBackupCheck(); }
+            }, next - now);
+            if (HAS_OTZARIA && !_backupResumeHooked) {
+                _backupResumeHooked = true;
+                Otzaria.on('plugin.resumed', () => { checkAutoBackup(); });
+            }
+        }
+
+        // מופע הרקע (עליית אוצריא) לא טוען את ההרגלים — טוענים אותם כאן רק לצורך הגיבוי
+        async function runAutoBackupInBackground() {
+            const config = await loadBackupConfig();
+            if (!config.autoEnabled) return;
+            const habitsData = await storageGet('otzarya_habits');
+            if (!Array.isArray(habitsData) || habitsData.length === 0) return;
+            habits = habitsData;
+            migrateAllHabits(habits);
+            await checkAutoBackup();
+        }
+
+        async function checkAutoBackupInner() {
             const config = await loadBackupConfig();
             if (!config.autoEnabled) return;
 
-            const now = new Date();
-            const last = config.lastAutoBackup ? new Date(config.lastAutoBackup) : null;
-
-            let shouldBackup = false;
-            if (!last) {
-                shouldBackup = true;
-            } else {
-                const diffMs = now - last;
-                const diffDays = diffMs / (1000 * 60 * 60 * 24);
-                if (config.autoFreq === 'day' && diffDays >= 1) shouldBackup = true;
-                if (config.autoFreq === 'week' && diffDays >= 7) shouldBackup = true;
-                if (config.autoFreq === 'month' && diffDays >= 30) shouldBackup = true;
-            }
-            if (!shouldBackup) return;
+            if (!isAutoBackupDue(config, new Date())) return;
+            // לא דורסים אוטומטית גיבוי תקין ברשימת הרגלים ריקה (למשל אם הטעינה מהאחסון נכשלה)
+            if (!Array.isArray(habits) || habits.length === 0) return;
 
             if (!HAS_OTZARIA) {
                 exportHabitsData();

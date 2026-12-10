@@ -69,6 +69,7 @@
                 // אוצריא סוגרת את מופע הרקע לבד אחרי כשלוש דקות ללא פעילות.
                 if (payload && payload.app && payload.app.runMode === 'background') {
                     await refreshRemindersInBackground();
+                    try { await runAutoBackupInBackground(); } catch (e) {}
                     return;
                 }
                 if (payload && payload.theme) {
@@ -264,6 +265,7 @@
             renderHabits();
             await initReminder();
             await checkAutoBackup();
+            scheduleMidnightBackupCheck();
 
             if (isAccessLockEnabled() && !isAppUnlocked) {
                 setTimeout(() => {
