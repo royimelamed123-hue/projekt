@@ -266,6 +266,8 @@
             await initReminder();
             await checkAutoBackup();
             scheduleMidnightBackupCheck();
+            _appReadyForBackupOpen = true;
+            tryOpenRequestedBackup();
 
             if (isAccessLockEnabled() && !isAppUnlocked) {
                 setTimeout(() => {

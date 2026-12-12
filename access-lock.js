@@ -90,6 +90,7 @@
             if (mainScreen) mainScreen.setAttribute('aria-hidden', locked ? 'true' : 'false');
             const monthScreen = document.getElementById('monthViewScreen');
             if (monthScreen) monthScreen.setAttribute('aria-hidden', locked ? 'true' : 'false');
+            if (!locked && typeof tryOpenRequestedBackup === 'function') tryOpenRequestedBackup();
         }
 
         function buildAccessLockUi() {

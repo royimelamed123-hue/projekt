@@ -72,6 +72,30 @@
             return JSON.stringify({ habits: habits, exportedAt: new Date().toISOString() }, null, 2);
         }
 
+        // מתרגם קוד שגיאה של אוצריא לסיבה, כדי שנוכל להסביר למשתמש מה לתקן
+        function backupFailReason(res) {
+            const code = res && res.error && res.error.code;
+            switch (code) {
+                case 'error.not_found': return 'file_missing';
+                case 'error.invalid_params': return 'file_unreachable';
+                case 'error.permission_denied': return 'no_permission';
+                case 'error.too_many_requests': return 'busy';
+                case 'error.too_large': return 'too_large';
+                default: return 'unknown';
+            }
+        }
+
+        const BACKUP_FAIL_INFO = {
+            no_file:          { text: 'עדיין לא נבחר קובץ גיבוי.', fix: 'לחץ "שמור גיבוי בשם" פעם אחת, ומאותו רגע הקובץ יתעדכן אוטומטית.' },
+            file_missing:     { text: 'קובץ הגיבוי נמחק או הוזז.', fix: 'לחץ "שמור גיבוי בשם" כדי לבחור קובץ חדש.' },
+            file_unreachable: { text: 'אי אפשר לגשת לקובץ הגיבוי (ייתכן שהוזז, או שהכונן מנותק).', fix: 'חבר את הכונן, או לחץ "שמור גיבוי בשם" כדי לבחור קובץ חדש.' },
+            no_permission:    { text: 'לתוסף אין הרשאה לשמור קבצים.', fix: 'אשר לתוסף את הרשאת שמירת הקבצים בהגדרות אוצריא.' },
+            too_large:        { text: 'קובץ הגיבוי גדול מדי.', fix: 'נסה לשמור גיבוי ידני בשם.' },
+            upload:           { text: 'הייתה תקלה זמנית בשמירה.', fix: 'הגיבוי ינסה שוב אוטומטית. אפשר גם ללחוץ "שמור גיבוי בשם".' },
+            unknown:          { text: 'הסיבה לא ידועה.', fix: 'לחץ "שמור גיבוי בשם" כדי לשמור ידנית.' },
+            android:          { title: 'הגיע זמן גיבוי', text: 'באנדרואיד אי אפשר לשמור גיבוי אוטומטי.', fix: 'לחץ "שמור גיבוי בשם" כדי לשמור גיבוי עכשיו.' }
+        };
+
         // כותב גיבוי דרך אוצריא: חלון "שמור בשם" של המערכת, או שמירה שקטה על קובץ קיים אם נמסר targetToken.
         // מחזיר { status: 'saved' | 'cancelled' | 'failed', token, name }
         async function writeBackupViaOtzaria(targetToken) {
@@ -79,7 +103,7 @@
             let writeToken = null;
             try {
                 const begin = await Otzaria.call('fs.beginBinaryWrite', { purpose: 'user-file', expectedSize: blob.size });
-                if (!begin || !begin.success) return { status: 'failed' };
+                if (!begin || !begin.success) return { status: 'failed', reason: backupFailReason(begin) };
                 writeToken = begin.data.writeToken;
 
                 const put = await fetch(begin.data.uploadUrl, {
@@ -95,12 +119,12 @@
                     : { writeToken, suggestedName: `גיבוי-מעקב-הרגלים-${dateStr}`, extension: 'json', title: 'שמירת גיבוי הרגלים' };
                 const res = await Otzaria.call('fs.commitUserFileWrite', params);
                 writeToken = null; // ה-commit כבר רץ — אין מה לבטל
-                if (!res || !res.success) return { status: 'failed' };
+                if (!res || !res.success) return { status: 'failed', reason: backupFailReason(res) };
                 if (res.data && res.data.cancelled) return { status: 'cancelled' };
                 return { status: 'saved', token: (res.data && res.data.token) || null, name: (res.data && res.data.name) || '' };
             } catch (e) {
                 if (writeToken) { try { await Otzaria.call('fs.abortBinaryWrite', { writeToken }); } catch (_) {} }
-                return { status: 'failed' };
+                return { status: 'failed', reason: 'upload' };
             }
         }
 
@@ -142,6 +166,7 @@
             // token מוחזר רק במחשב; בלעדיו (אנדרואיד) אין עדכון שקט של הקובץ.
             const config = await loadBackupConfig();
             config.lastAutoBackup = new Date().toISOString();
+            config.lastFailure = null;
             config.fileToken = result.token || null;
             config.fileName = result.token ? result.name : '';
             saveBackupConfig(config);
@@ -216,6 +241,49 @@
             try { await checkAutoBackupInner(); } finally { _autoBackupRunning = false; }
         }
 
+        // הודעה לחיצה: לחיצה עליה פותחת את התוסף ואת חלון הגיבוי (נתמך מ-0.9.97)
+        function showClickableMessage(text, payload) {
+            if (HAS_OTZARIA) {
+                try {
+                    Otzaria.call('ui.showMessage', { message: text, tapPayload: payload, tapOpenPlugin: true });
+                    return;
+                } catch (e) {}
+            }
+            otzShowMessage(text);
+        }
+
+        // כישלון גיבוי: הסיבה נשמרת ומוצגת בחלון הגיבוי; ההודעה עצמה קצרה, ומוצגת לכל היותר פעם ביום לכל סיבה
+        function notifyBackupFailed(config, reason) {
+            config.lastFailure = { reason: reason };
+            const nowD = new Date();
+            const key = `${nowD.getFullYear()}-${nowD.getMonth() + 1}-${nowD.getDate()}|${reason}`;
+            const alreadyShown = (config.lastBackupReminderKey === key);
+            config.lastBackupReminderKey = key;
+            saveBackupConfig(config);
+            if (alreadyShown) return;
+            const text = reason === 'android'
+                ? 'קניין הרגלים – הגיע זמן גיבוי'
+                : 'קניין הרגלים – הגיבוי האוטומטי נכשל';
+            showClickableMessage(text, { action: 'openBackup' });
+        }
+
+        // לחיצה על ההודעה: פותחים את חלון הגיבוי, אחרי שהאפליקציה נטענה ונפתחה (אם יש נעילה)
+        let _openBackupRequested = false;
+        let _appReadyForBackupOpen = false;
+        function tryOpenRequestedBackup() {
+            if (!_openBackupRequested || !_appReadyForBackupOpen) return;
+            if (isAccessLockEnabled() && !isAppUnlocked) return;
+            _openBackupRequested = false;
+            openBackupModal();
+        }
+        function onBackupMessageClicked(data) {
+            if (data && data.payload && data.payload.action === 'openBackup') {
+                _openBackupRequested = true;
+                tryOpenRequestedBackup();
+            }
+        }
+        if (HAS_OTZARIA) Otzaria.on('ui.messageClicked', onBackupMessageClicked);
+
         // בדיקה בכל מעבר תאריך (00:00) כשהתוסף פתוח, ובכל חזרה ללשונית (למקרה שהמחשב ישן בחצות)
         let _midnightTimer = null;
         let _backupResumeHooked = false;
@@ -256,26 +324,23 @@
                 return;
             }
 
-            if (config.fileToken && otzariaPlatform !== 'android') {
+            let reason = 'no_file';
+            if (otzariaPlatform === 'android') {
+                reason = 'android';
+            } else if (config.fileToken) {
                 const result = await writeBackupViaOtzaria(config.fileToken);
                 if (result.status === 'saved') {
                     config.lastAutoBackup = new Date().toISOString();
+                    config.lastFailure = null;
                     if (result.token) config.fileToken = result.token;
                     saveBackupConfig(config);
                     return;
                 }
+                if (result.status === 'cancelled') return;
+                reason = result.reason || 'unknown';
+                if (reason === 'busy') return; // גיבוי אחר רץ כרגע — לא מציגים הודעה
             }
-
-            // לא הצלחנו לשמור בשקט — מזכירים למשתמש, לכל היותר פעם ביום
-            const today = new Date().toISOString().slice(0, 10);
-            if (config.lastBackupReminderDay === today) return;
-            config.lastBackupReminderDay = today;
-            saveBackupConfig(config);
-            otzShowMessage(
-                otzariaPlatform === 'android'
-                    ? 'הגיע הזמן לשמור גיבוי. באנדרואיד אין גיבוי אוטומטי: פתח "ייבוא / ייצוא גיבוי" ולחץ "שמור גיבוי בשם".'
-                    : 'הגיבוי האוטומטי לא בוצע. פתח "ייבוא / ייצוא גיבוי" ולחץ "שמור גיבוי בשם".'
-            );
+            notifyBackupFailed(config, reason);
         }
 
         // ---- מודל ייבוא/ייצוא ----
@@ -301,6 +366,17 @@
             }
             const autoLabel = (HAS_OTZARIA && isAndroid) ? 'הזכר לי לשמור גיבוי' : 'הפעל גיבוי אוטומטי';
 
+            let failBlock = '';
+            if (config.lastFailure && config.lastFailure.reason) {
+                const info = BACKUP_FAIL_INFO[config.lastFailure.reason] || BACKUP_FAIL_INFO.unknown;
+                failBlock = `
+                        <div style="padding:12px 14px; background:#fee2e2; border:1px solid #fca5a5; border-radius:10px;">
+                            <div style="font-size:13px; font-weight:700; color:#991b1b; margin-bottom:4px;">${esc(info.title || 'הגיבוי האוטומטי נכשל')}</div>
+                            <div style="font-size:12px; color:#991b1b; margin-bottom:3px;"><strong>הסיבה:</strong> ${esc(info.text)}</div>
+                            <div style="font-size:12px; color:#991b1b;"><strong>מה לעשות:</strong> ${esc(info.fix)}</div>
+                        </div>`;
+            }
+
             const freqOptions = [
                 { value: 'day', label: 'כל יום' },
                 { value: 'week', label: 'כל שבוע' },
@@ -315,6 +391,7 @@
                     <h4>ייבוא / ייצוא גיבוי</h4>
 
                     <div style="display:flex; flex-direction:column; gap:8px;">
+${failBlock}
 
                         <div style="padding:12px 14px; background:var(--input-background-color,#f8fafc); border:1px solid var(--divider-color,#e2e8f0); border-radius:10px;">
                             <div style="font-size:13px; font-weight:700; color:var(--text-color,#0f172a); margin-bottom:4px;">שמירת גיבוי</div>
