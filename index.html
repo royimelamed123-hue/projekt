@@ -237,6 +237,13 @@
                     <div id="weekday-5" class="weekday-checkbox-btn active" onclick="toggleConfigWeekday(5)">שישי</div>
                     <div id="weekday-6" class="weekday-checkbox-btn active" onclick="toggleConfigWeekday(6)">שבת</div>
                 </div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:8px; font-size:var(--text-micro); font-weight:600; color:var(--color-on-surface-variant)">
+                    <span>סמן אונס אוטומטית ב:</span>
+                    <label style="display:flex; align-items:center; gap:4px; cursor:pointer"><input type="checkbox" id="autoExcuse-yomTov">ימים טובים</label>
+                    <label style="display:flex; align-items:center; gap:4px; cursor:pointer"><input type="checkbox" id="autoExcuse-cholHamoed">חול המועד</label>
+                    <label style="display:flex; align-items:center; gap:4px; cursor:pointer"><input type="checkbox" id="autoExcuse-taanit">תעניות</label>
+                    <label style="display:flex; align-items:center; gap:4px; cursor:pointer"><input type="checkbox" id="autoExcuse-special">ימים מיוחדים</label>
+                </div>
             </div>
 
 
@@ -342,6 +349,7 @@
     <script src="js/storage.js"></script>
     <script src="js/access-lock.js"></script>
     <script src="js/hebrew-date.js"></script>
+    <script src="js/holidays.js"></script>
     <script src="js/storage-io.js"></script>
     <script src="js/modals-config.js"></script>
     <script src="js/stats-graph.js"></script>

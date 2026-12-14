@@ -2,6 +2,7 @@
         function openHabitConfigModal(editMode = false) {
             try {
             isModalEditMode = editMode;
+            loadAutoExcuseUI(editMode ? habits.find(h => h.id === selectedHabitIdForView) : null);
             
             document.getElementById('configHabitTitle').value = "";
             document.getElementById('configHabitDesc').value = "";

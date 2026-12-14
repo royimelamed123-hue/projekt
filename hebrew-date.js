@@ -348,6 +348,7 @@
             // מי שדפדף בכוונה ליום אחר נשאר בו
             const wasOnToday = mainScreenDatePointer.toDateString() === _knownToday;
             _knownToday = today;
+            applyHolidayExcuses();
             if (wasOnToday) mainScreenDatePointer = new Date();
             detectCurrentHebrewDay();
             renderHabits();

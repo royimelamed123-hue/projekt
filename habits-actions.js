@@ -105,6 +105,7 @@
                     habit.theme = selectedHabitTheme;
                     habit.scoreMethod = configSelectedScoreMethod;
                     habit.schemaVersion = HABIT_SCHEMA_VERSION;
+                    setAutoExcuse(habit, readAutoExcuseUI(), JSON.stringify(oldWorkdays) !== JSON.stringify(habit.workdays));
                     pushUndoAction({ type: 'edit', habitId: habit.id, previousHabit: JSON.parse(JSON.stringify(habitSnapshot)) });
                     invalidateStatsCache(habit.id);
                     updateHabitDropdownDisplay();
@@ -117,6 +118,7 @@
                         closeHabitConfigModal();
                         saveToStorage();
                         executeScoreExtras(passingScore, minScore);
+                        applyHolidayExcuses();
                     });
                     return;
                 }
@@ -146,6 +148,7 @@
                 newHabit.history[currentMonthComps.key] = Array(30).fill("");
                 applyAutomaticOffDaysForMonth(newHabit, currentMonthComps.key);
                 
+                setAutoExcuse(newHabit, readAutoExcuseUI(), false);
                 habits.push(newHabit);
             }
             
@@ -158,6 +161,7 @@
             }
             executeScoreExtras(passingScore, minScore);
             executeScoreMethodExtras(configSelectedScoreMethod);
+            applyHolidayExcuses();
         }
 
         function editHabitFromHome(id, event) {
@@ -191,6 +195,8 @@
             newHabit.history = {};
             newHabit.notesLog = [];
             newHabit.lastTextareaVal = "";
+            newHabit.autoExcused = {};
+            if (newHabit.autoExcuse) newHabit.autoExcuseFrom = isoLocalDate(new Date());
 
             habits.push(newHabit);
             pushUndoAction({ type: 'duplicate', newHabitId: newHabit.id });

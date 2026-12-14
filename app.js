@@ -222,6 +222,7 @@
             detectCurrentHebrewDay();
             renderHabits();
             restoreViewState();
+            applyHolidayExcuses(); // בלי await — לא מעכב את העלייה
             await initReminder();
             await checkAutoBackup();
             scheduleMidnightBackupCheck();

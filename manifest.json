@@ -13,6 +13,7 @@
   "entrypoint": "index.html",
   "permissions": [
     "plugin.storage.read",
+    "calendar.read",
     "plugin.storage.write",
     "ui.feedback",
     "fs.user_files.write",
