@@ -19,7 +19,7 @@
             }
         }
         if (typeof Otzaria !== 'undefined') {
-            window.addEventListener('plugin.suspended', () => _flushSaveIfPending());
+            Otzaria.on('plugin.suspended', () => _flushSaveIfPending());
         }
 
         function saveToStorage() {

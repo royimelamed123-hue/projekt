@@ -428,7 +428,7 @@
 
         // האזנה לאירוע אוצריא plugin.suspended (מופעל כשהמשתמש עוזב את התוסף)
         if (HAS_OTZARIA) {
-            window.addEventListener('plugin.suspended', () => lockAppOnHide());
+            Otzaria.on('plugin.suspended', () => lockAppOnHide());
         }
 
         // fallback לדפדפן רגיל
