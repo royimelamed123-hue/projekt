@@ -241,10 +241,11 @@
                         sunday = addDays(sunday, -7);
                     }
                 } else {
-                    const sortedMonths = Object.keys(habit.history || {}).reverse().slice(0, 12);
+                    const sortedMonths = Object.keys(habit.history || {}).reverse();
                     for (const monthKey of sortedMonths) {
                         const stats = calculateStatsForMonth(habit, monthKey);
                         if (stats.text !== '-') rows.push({ label: monthKey, pct: stats.pct });
+                        if (rows.length === 12) break; // חודשים ריקים / אונס בלבד לא תופסים מקום
                     }
                 }
 
