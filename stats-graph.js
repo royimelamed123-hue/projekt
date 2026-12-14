@@ -72,7 +72,7 @@
             const toY = (lv) => padT + gH - ((lv - minLevel) / range) * gH;
 
             const zeroY = toY(0);
-            ctx.strokeStyle = '#e2e8f0';
+            ctx.strokeStyle = themeColor('--color-outline-variant');
             ctx.lineWidth = 1;
             ctx.setLineDash([4, 4]);
             ctx.beginPath();
@@ -81,7 +81,7 @@
             ctx.stroke();
             ctx.setLineDash([]);
 
-            ctx.fillStyle = '#94a3b8';
+            ctx.fillStyle = themeColor('--color-on-surface-variant');
             ctx.font = '11px sans-serif';
             ctx.textAlign = 'right';
             [0, Math.round(maxLevel / 2), maxLevel].forEach(lv => {
@@ -92,7 +92,7 @@
             ctx.textAlign = 'center';
             // תיקון 5: משתמשים ב-hebrewDays הגלובלי, לא מגדירים מקומי
             for (let i = 0; i < activeDaysCount; i += 5) {
-                ctx.fillStyle = '#94a3b8';
+                ctx.fillStyle = themeColor('--color-on-surface-variant');
                 ctx.fillText(hebrewDays[i], toX(i + 1), H - padB + 16);
             }
 
@@ -104,7 +104,7 @@
                 if (idx === 0) ctx.moveTo(x, y);
                 else ctx.lineTo(x, y);
             });
-            ctx.strokeStyle = '#22c55e';
+            ctx.strokeStyle = themeColor('--habit-success');
             ctx.stroke();
 
             points.forEach(p => {
@@ -113,7 +113,7 @@
                 const y = toY(p.level);
                 ctx.beginPath();
                 ctx.arc(x, y, 3.5, 0, Math.PI * 2);
-                ctx.fillStyle = p.type === 'v' ? '#16a34a' : p.type === 'partial' ? '#84cc16' : '#ef4444';
+                ctx.fillStyle = p.type === 'v' ? themeColor('--habit-success') : p.type === 'partial' ? themeColor('--surface-warning') : themeColor('--color-error');
                 ctx.fill();
             });
 
@@ -139,7 +139,7 @@
                     });
                     if (!_tooltip) {
                         _tooltip = document.createElement('div');
-                        _tooltip.style.cssText = 'position:fixed; background:#1e293b; color:#f8fafc; padding:4px 10px; border-radius:6px; font-size:12px; font-weight:600; pointer-events:none; z-index:9999; white-space:nowrap; box-shadow:0 2px 8px rgba(0,0,0,0.25);';
+                        _tooltip.style.cssText = 'position:fixed; background:var(--color-inverse-surface); color:var(--color-on-surface); padding:4px 10px; border-radius: var(--radius); font-size:var(--text-meta); font-weight:600; pointer-events:none; z-index:9999; white-space:nowrap; box-shadow:0 2px 8px color-mix(in srgb, var(--color-shadow) 25%, transparent)';
                         document.body.appendChild(_tooltip);
                         canvas._tooltip = _tooltip;
                     }
@@ -162,21 +162,21 @@
         }
         // ---- סיום תיקון 5 ----
 
+        // קנבס לא מכיר משתני CSS — קוראים את צבע הערכה הנוכחי
+        function themeColor(name) {
+            const probe = document.createElement('span');
+            probe.style.color = `var(${name})`;
+            document.body.appendChild(probe);
+            const value = getComputedStyle(probe).color;
+            probe.remove();
+            return value || 'gray';
+        }
+
+        // אדום ← כתום ← ירוק, לפי צבעי הערכה (שגיאה ← אזהרה ← ראשי)
         function getSpectrumColor(pct) {
             const clamp = Math.max(0, Math.min(100, pct));
-            const red = [231, 76, 60];
-            const orange = [217, 119, 6];
-            const green = [22, 101, 52];
-            let c1, c2, t;
-            if (clamp <= 50) {
-                c1 = red; c2 = orange; t = clamp / 50;
-            } else {
-                c1 = orange; c2 = green; t = (clamp - 50) / 50;
-            }
-            const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
-            const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
-            const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
-            return `rgb(${r},${g},${b})`;
+            if (clamp <= 50) return `color-mix(in srgb, var(--surface-warning) ${Math.round(clamp * 2)}%, var(--color-error))`;
+            return `color-mix(in srgb, var(--habit-success) ${Math.round((clamp - 50) * 2)}%, var(--surface-warning))`;
         }
 
         function getRelativeSpectrumColor(pct, minPct, maxPct) {
@@ -201,27 +201,27 @@
             container.innerHTML = '';
 
             const emptyMsg = (text) => {
-                container.innerHTML = `<div style="text-align:center; color:${getMutedTextColor()}; padding: 24px; font-size: 13px;">${text}</div>`;
+                container.innerHTML = `<div style="text-align:center; color:${getMutedTextColor()}; padding: 24px; font-size: 0.8125rem">${text}</div>`;
             };
 
             const renderRow = (label, pct, minPct, maxPct) => {
                 const row = document.createElement('div');
-                row.style.cssText = `display:flex; justify-content:space-between; align-items:center; padding:11px 16px; border-radius:8px; ${getNeutralPanelStyle()}`;
-                row.innerHTML = `<span style="font-size:13px; color:${getMutedTextColor()}; font-weight:600;">${label}</span><span style="font-size:16px; font-weight:700; color:${getRelativeSpectrumColor(pct, minPct, maxPct)};">${pct}%</span>`;
+                row.style.cssText = `display:flex; justify-content:space-between; align-items:center; padding:11px 16px; border-radius: var(--radius); ${getNeutralPanelStyle()}`;
+                row.innerHTML = `<span style="font-size:0.8125rem; color:${getMutedTextColor()}; font-weight:600">${label}</span><span style="font-size:var(--text-body); font-weight:700; color:${getRelativeSpectrumColor(pct, minPct, maxPct)}">${pct}%</span>`;
                 container.appendChild(row);
             };
 
             if (habit.type === 'weekly') {
                 const compModeW = window._comparisonModeWeekly || 'weeks';
                 const toggleBarW = document.createElement('div');
-                toggleBarW.style.cssText = 'display:flex; gap:8px; margin-bottom:12px; justify-content:center;';
+                toggleBarW.style.cssText = 'display:flex; gap:8px; margin-bottom:12px; justify-content:center';
                 const btnW = document.createElement('button');
                 btnW.textContent = 'שבועות';
-                btnW.style.cssText = `padding:4px 14px; border-radius:20px; border:1.5px solid ${compModeW==='weeks'?'#2563eb':'#cbd5e1'}; background:${compModeW==='weeks'?'#eff6ff':'transparent'}; color:${compModeW==='weeks'?'#2563eb':'#64748b'}; font-size:12px; font-weight:600; cursor:pointer;`;
+                btnW.style.cssText = `padding:4px 14px; border-radius: var(--radius); border:1.5px solid ${compModeW==='weeks'?'var(--color-primary)':'var(--color-outline-variant)'}; background:${compModeW==='weeks'?'var(--color-primary-container)':'transparent'}; color:${compModeW==='weeks'?'var(--color-primary)':'var(--color-on-surface-variant)'}; font-size:var(--text-meta); font-weight:600; cursor:pointer`;
                 btnW.onclick = () => { window._comparisonModeWeekly = 'weeks'; renderComparisonView(); };
                 const btnM = document.createElement('button');
                 btnM.textContent = 'חודשים';
-                btnM.style.cssText = `padding:4px 14px; border-radius:20px; border:1.5px solid ${compModeW==='months'?'#2563eb':'#cbd5e1'}; background:${compModeW==='months'?'#eff6ff':'transparent'}; color:${compModeW==='months'?'#2563eb':'#64748b'}; font-size:12px; font-weight:600; cursor:pointer;`;
+                btnM.style.cssText = `padding:4px 14px; border-radius: var(--radius); border:1.5px solid ${compModeW==='months'?'var(--color-primary)':'var(--color-outline-variant)'}; background:${compModeW==='months'?'var(--color-primary-container)':'transparent'}; color:${compModeW==='months'?'var(--color-primary)':'var(--color-on-surface-variant)'}; font-size:var(--text-meta); font-weight:600; cursor:pointer`;
                 btnM.onclick = () => { window._comparisonModeWeekly = 'months'; renderComparisonView(); };
                 toggleBarW.appendChild(btnW);
                 toggleBarW.appendChild(btnM);

@@ -200,29 +200,29 @@
 
             const dayButtons = REMINDER_WEEKDAY_NAMES.map((name, i) => {
                 const checked = days.includes(i) ? 'checked' : '';
-                return `<label style="display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer;">
-                    <input type="checkbox" class="r-day-cb" ${checked} style="accent-color:#2563eb; width:14px; height:14px;">
-                    <span style="font-size:10px; font-weight:600; color:var(--text-color, #334155);">${name.slice(0,2)}</span>
+                return `<label style="display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer">
+                    <input type="checkbox" class="r-day-cb" ${checked} style="accent-color:var(--color-primary); width:14px; height:14px">
+                    <span style="font-size:0.625rem; font-weight:600; color:var(--text-color, var(--color-on-surface))">${name.slice(0,2)}</span>
                 </label>`;
             }).join('');
 
             return `
-                <div class="reminder-row" data-reminder-id="${rid}" style="background: var(--input-background-color, #f8fafc); border: 1px solid var(--divider-color, #e2e8f0); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;">
-                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                        <label style="font-size: 12px; font-weight: 600; color: #475569; white-space: nowrap;">שעה:</label>
-                        <div style="display: flex; align-items: center; gap: 4px; direction: ltr;">
-                            <input type="number" class="r-hour" min="0" max="23" value="${hour}" style="width: 50px; text-align: center; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 5px; font-size: 14px; font-weight: 600; font-family: inherit; background: var(--input-background-color, #fff); color: var(--text-color, #1e293b);">
-                            <span style="font-size: 15px; font-weight: 700; color: #475569;">:</span>
-                            <input type="number" class="r-minute" min="0" max="59" value="${minute}" style="width: 50px; text-align: center; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 5px; font-size: 14px; font-weight: 600; font-family: inherit; background: var(--input-background-color, #fff); color: var(--text-color, #1e293b);">
+                <div class="reminder-row" data-reminder-id="${rid}" style="background: var(--input-background-color, var(--surface-panel)); border: 1px solid var(--divider-color, var(--color-outline-variant)); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px">
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+                        <label style="font-size: var(--text-meta); font-weight: 600; color: var(--color-on-surface-variant); white-space: nowrap">שעה:</label>
+                        <div style="display: flex; align-items: center; gap: 4px; direction: ltr">
+                            <input type="number" class="r-hour" min="0" max="23" value="${hour}" style="width: 50px; text-align: center; border: 1px solid var(--color-outline-variant); border-radius: var(--radius); padding: 4px 5px; font-size: var(--text-body-sm); font-weight: 600; font-family: var(--font-ui); background: var(--input-background-color, var(--surface-card)); color: var(--text-color, var(--color-on-surface))">
+                            <span style="font-size: 0.9375rem; font-weight: 700; color: var(--color-on-surface-variant)">:</span>
+                            <input type="number" class="r-minute" min="0" max="59" value="${minute}" style="width: 50px; text-align: center; border: 1px solid var(--color-outline-variant); border-radius: var(--radius); padding: 4px 5px; font-size: var(--text-body-sm); font-weight: 600; font-family: var(--font-ui); background: var(--input-background-color, var(--surface-card)); color: var(--text-color, var(--color-on-surface))">
                         </div>
-                        <button onclick="removeReminderRow(this)" style="margin-right: auto; background: none; border: none; color: #ef4444; font-size: 18px; cursor: pointer; line-height: 1; padding: 0 4px;" title="הסר תזכורת זו">×</button>
+                        <button onclick="removeReminderRow(this)" style="margin-right: auto; background: none; border: none; color: var(--color-error); font-size: var(--text-title); cursor: pointer; line-height: 1; padding: 0 4px" title="הסר תזכורת זו">×</button>
                     </div>
                     <div>
-                        <input type="text" class="r-text" value="${escAttr(text)}" placeholder="נוסח ההתראה (אם ריק — נוסח ברירת מחדל)" style="width: 100%; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 10px; font-size: 13px; font-family: inherit; background: var(--input-background-color, #fff); color: var(--text-color, #1e293b);">
+                        <input type="text" class="r-text" value="${escAttr(text)}" placeholder="נוסח ההתראה (אם ריק — נוסח ברירת מחדל)" style="width: 100%; box-sizing: border-box; border: 1px solid var(--color-outline-variant); border-radius: var(--radius); padding: 5px 10px; font-size: 0.8125rem; font-family: var(--font-ui); background: var(--input-background-color, var(--surface-card)); color: var(--text-color, var(--color-on-surface))">
                     </div>
-                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                        <span style="font-size: 12px; font-weight: 600; color: #475569; white-space: nowrap;">ימים:</span>
-                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
+                        <span style="font-size: var(--text-meta); font-weight: 600; color: var(--color-on-surface-variant); white-space: nowrap">ימים:</span>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap">
                             ${dayButtons}
                         </div>
                     </div>
@@ -255,20 +255,20 @@
             const enabledChecked = config.enabled ? 'checked' : '';
 
             let statusText = '';
-            let statusColor = '#64748b';
+            let statusColor = 'var(--color-on-surface-variant)';
             if (HAS_OTZARIA) {
                 statusText = config.enabled
                     ? `תזכורות פעילות (${(config.reminders || []).length})`
                     : 'תזכורות כבויות';
-                statusColor = config.enabled ? '#0f766e' : '#64748b';
+                statusColor = config.enabled ? 'var(--color-primary)' : 'var(--color-on-surface-variant)';
             }
 
             const existingRowsHTML = (config.reminders || []).map(r => buildReminderRowHTML(r)).join('');
 
             modal.innerHTML = `
-                <div class="modal-card" style="max-width: 500px;">
+                <div class="modal-card" style="max-width: 500px">
                     <h4>תזכורות</h4>
-                    <p style="font-size: 12px; color: #64748b; margin: 0;">
+                    <p style="font-size: var(--text-meta); color: var(--color-on-surface-variant); margin: 0">
                         הגדר תזכורת אחת או יותר. התזכורות מתוזמנות מראש ומתחדשות בכל פעם שאוצריא נפתחת.
                     </p>
 
@@ -277,13 +277,13 @@
                         <span>הפעל תזכורות</span>
                     </label>
 
-                    <div id="remindersContainer" style="display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow-y: auto; padding-left: 2px;">
+                    <div id="remindersContainer" style="display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow-y: auto; padding-left: 2px">
                         ${existingRowsHTML}
                     </div>
 
-                    <button onclick="addReminderRow()" style="align-self: flex-start; background: none; border: 1.5px dashed #94a3b8; color: #64748b; border-radius: 8px; padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; width: 100%;">+ הוסף תזכורת</button>
+                    <button onclick="addReminderRow()" style="align-self: flex-start; background: none; border: 1.5px dashed var(--color-outline); color: var(--color-on-surface-variant); border-radius: var(--radius); padding: 6px 14px; font-size: 0.8125rem; font-weight: 600; cursor: pointer; font-family: var(--font-ui); width: 100%">+ הוסף תזכורת</button>
 
-                    <div id="reminderStatusMsg" style="font-size: 12px; min-height: 16px; color: ${statusColor};">${esc(statusText)}</div>
+                    <div id="reminderStatusMsg" style="font-size: var(--text-meta); min-height: 16px; color: ${statusColor}">${esc(statusText)}</div>
 
                     <div class="modal-actions">
                         <button class="btn-modal-cancel" onclick="closeReminderModal()">ביטול</button>
@@ -311,7 +311,7 @@
             if (enabled && reminders.length === 0) {
                 if (statusMsg) {
                     statusMsg.textContent = 'הוסף לפחות תזכורת אחת כדי להפעיל';
-                    statusMsg.style.color = '#b91c1c';
+                    statusMsg.style.color = 'var(--color-error)';
                 }
                 return;
             }
@@ -321,7 +321,7 @@
                 if (!granted) {
                     if (statusMsg) {
                         statusMsg.textContent = 'לא ניתן לשלוח התראות — בדוק הגדרות דפדפן';
-                        statusMsg.style.color = '#b91c1c';
+                        statusMsg.style.color = 'var(--color-error)';
                     }
                     return;
                 }
@@ -337,19 +337,19 @@
                 if (statusMsg) {
                     if (!hasPermission) {
                         statusMsg.textContent = 'נשמר, אבל אין הרשאת התראות — אשר אותה בהגדרות מערכת ההפעלה';
-                        statusMsg.style.color = '#b91c1c';
+                        statusMsg.style.color = 'var(--color-error)';
                     } else if (!scheduled) {
                         statusMsg.textContent = 'נשמר, אבל לא ניתן לתזמן התראות מראש — התזכורות יגיעו רק כשהתוסף פתוח';
-                        statusMsg.style.color = '#b45309';
+                        statusMsg.style.color = 'var(--surface-warning)';
                     } else {
                         statusMsg.textContent = `נשמר — ${reminders.length} תזכורת${reminders.length !== 1 ? 'ות' : ''} פעיל${reminders.length !== 1 ? 'ות' : 'ה'}`;
-                        statusMsg.style.color = '#0f766e';
+                        statusMsg.style.color = 'var(--color-primary)';
                     }
                 }
             } else {
                 if (statusMsg) {
                     statusMsg.textContent = 'התזכורות כובו';
-                    statusMsg.style.color = '#64748b';
+                    statusMsg.style.color = 'var(--color-on-surface-variant)';
                 }
             }
 

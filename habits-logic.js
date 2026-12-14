@@ -253,7 +253,7 @@
             const dowLabels = ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'];
             dowLabels.forEach(label => {
                 const hdr = document.createElement('div');
-                hdr.style.cssText = 'text-align:center; font-size:11px; font-weight:700; color:#64748b; padding-bottom:2px;';
+                hdr.style.cssText = 'text-align:center; font-size:var(--text-micro); font-weight:700; color:var(--color-on-surface-variant); padding-bottom:2px';
                 hdr.textContent = label;
                 grid.appendChild(hdr);
             });
@@ -278,15 +278,15 @@
 
                 if (typeof status === 'number') {
                     if (status >= target) {
-                        dayBtn.style.background = '#bbf7d0'; dayBtn.style.color = '#166534';
+                        dayBtn.style.background = 'var(--habit-done-bg)'; dayBtn.style.color = 'var(--habit-done-fg)';
                     } else {
                         const pct = Math.round((status / target) * 100);
                         dayBtn.style.cssText = `${dayBtn.style.cssText}; ${getStatusProgressStyle(pct)}`;
                     }
                 } else if (status === 'N') {
-                    dayBtn.style.background = '#fecaca'; dayBtn.style.color = '#991b1b';
+                    dayBtn.style.background = 'var(--color-error-container)'; dayBtn.style.color = 'var(--color-on-error-container)';
                 } else if (status === 'Z') {
-                    dayBtn.style.background = '#e2e8f0'; dayBtn.style.color = '#475569';
+                    dayBtn.style.background = 'var(--color-surface-container-high)'; dayBtn.style.color = 'var(--color-on-surface-variant)';
                 }
 
                 if (targetMonthComps.key === actualCurrentMonthKey && i === currentHebrewDayIndex) {
@@ -705,13 +705,13 @@
 
             if (passing === null && minimum === null) return '';
             if (passing !== null && minimum === null) {
-                return pct >= passing ? '#22a84a' : '#e74c3c';
+                return pct >= passing ? 'var(--habit-success)' : 'var(--color-error)';
             }
             if (passing === null && minimum !== null) {
-                return pct <= minimum ? '#e74c3c' : '#22a84a';
+                return pct <= minimum ? 'var(--color-error)' : 'var(--habit-success)';
             }
-            if (pct >= passing) return '#22a84a';
-            if (pct <= minimum) return '#e74c3c';
-            return '#d97706';
+            if (pct >= passing) return 'var(--habit-success)';
+            if (pct <= minimum) return 'var(--color-error)';
+            return 'var(--surface-warning)';
         }
 

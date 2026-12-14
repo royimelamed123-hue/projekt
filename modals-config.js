@@ -109,19 +109,19 @@
                 if (!radio || !label) return;
                 const active = m === method;
                 radio.checked = active;
-                label.style.borderColor = active ? '#2563eb' : '#e2e8f0';
-                label.style.background = active ? '#eff6ff' : '#f8fafc';
+                label.style.borderColor = active ? 'var(--color-primary)' : 'var(--color-outline-variant)';
+                label.style.background = active ? 'var(--color-primary-container)' : 'var(--surface-panel)';
             });
         }
 
         function toggleScoreMethodDefaultMark() {
             scoreMethodDefaultMarked = !scoreMethodDefaultMarked;
-            _renderScoreToggleBtn('btnScoreMethodDefaultToggle', scoreMethodDefaultMarked, '#2563eb', '#eff6ff', '#1d4ed8');
+            _renderScoreToggleBtn('btnScoreMethodDefaultToggle', scoreMethodDefaultMarked, 'var(--color-primary)', 'var(--color-primary-container)', 'var(--color-on-primary-container)');
         }
 
         function toggleScoreMethodApplyAllMark() {
             scoreMethodApplyAllMarked = !scoreMethodApplyAllMarked;
-            _renderScoreToggleBtn('btnScoreMethodApplyAllToggle', scoreMethodApplyAllMarked, '#7c3aed', '#f5f3ff', '#6d28d9');
+            _renderScoreToggleBtn('btnScoreMethodApplyAllToggle', scoreMethodApplyAllMarked, 'var(--color-tertiary)', 'var(--color-tertiary-container)', 'var(--color-on-tertiary-container)');
         }
 
         function executeScoreMethodExtras(scoreMethod) {
@@ -135,8 +135,8 @@
             }
             scoreMethodDefaultMarked = false;
             scoreMethodApplyAllMarked = false;
-            _renderScoreToggleBtn('btnScoreMethodDefaultToggle', false, '#2563eb', '#eff6ff', '#1d4ed8');
-            _renderScoreToggleBtn('btnScoreMethodApplyAllToggle', false, '#7c3aed', '#f5f3ff', '#6d28d9');
+            _renderScoreToggleBtn('btnScoreMethodDefaultToggle', false, 'var(--color-primary)', 'var(--color-primary-container)', 'var(--color-on-primary-container)');
+            _renderScoreToggleBtn('btnScoreMethodApplyAllToggle', false, 'var(--color-tertiary)', 'var(--color-tertiary-container)', 'var(--color-on-tertiary-container)');
         }
 
         async function loadScoreDefaults() {
@@ -151,24 +151,23 @@
             scoreApplyAllMarked = false;
             scoreMethodDefaultMarked = false;
             scoreMethodApplyAllMarked = false;
-            _renderScoreToggleBtn('btnScoreDefaultToggle', false, '#2563eb', '#eff6ff', '#1d4ed8');
-            _renderScoreToggleBtn('btnScoreApplyAllToggle', false, '#7c3aed', '#f5f3ff', '#6d28d9');
-            _renderScoreToggleBtn('btnScoreMethodDefaultToggle', false, '#2563eb', '#eff6ff', '#1d4ed8');
-            _renderScoreToggleBtn('btnScoreMethodApplyAllToggle', false, '#7c3aed', '#f5f3ff', '#6d28d9');
+            _renderScoreToggleBtn('btnScoreDefaultToggle', false, 'var(--color-primary)', 'var(--color-primary-container)', 'var(--color-on-primary-container)');
+            _renderScoreToggleBtn('btnScoreApplyAllToggle', false, 'var(--color-tertiary)', 'var(--color-tertiary-container)', 'var(--color-on-tertiary-container)');
+            _renderScoreToggleBtn('btnScoreMethodDefaultToggle', false, 'var(--color-primary)', 'var(--color-primary-container)', 'var(--color-on-primary-container)');
+            _renderScoreToggleBtn('btnScoreMethodApplyAllToggle', false, 'var(--color-tertiary)', 'var(--color-tertiary-container)', 'var(--color-on-tertiary-container)');
         }
 
         function _renderScoreToggleBtn(id, active, borderColor, bgOff, colorOff) {
             const btn = document.getElementById(id);
             if (!btn) return;
-            const dark = document.body.classList.contains('dark-mode');
             if (active) {
                 btn.style.background = borderColor;
-                btn.style.color = '#ffffff';
+                btn.style.color = borderColor.includes('tertiary') ? 'var(--color-on-tertiary)' : 'var(--color-on-primary)';
                 btn.style.borderColor = borderColor;
-                btn.style.boxShadow = `0 0 0 3px ${borderColor}33`;
+                btn.style.boxShadow = `0 0 0 3px color-mix(in srgb, ${borderColor} 20%, transparent)`;
             } else {
-                btn.style.background = dark ? '#1e293b' : bgOff;
-                btn.style.color = dark ? borderColor : colorOff;
+                btn.style.background = bgOff;
+                btn.style.color = colorOff;
                 btn.style.borderColor = borderColor;
                 btn.style.boxShadow = '';
             }
@@ -176,12 +175,12 @@
 
         function toggleScoreDefaultMark() {
             scoreDefaultMarked = !scoreDefaultMarked;
-            _renderScoreToggleBtn('btnScoreDefaultToggle', scoreDefaultMarked, '#2563eb', '#eff6ff', '#1d4ed8');
+            _renderScoreToggleBtn('btnScoreDefaultToggle', scoreDefaultMarked, 'var(--color-primary)', 'var(--color-primary-container)', 'var(--color-on-primary-container)');
         }
 
         function toggleScoreApplyAllMark() {
             scoreApplyAllMarked = !scoreApplyAllMarked;
-            _renderScoreToggleBtn('btnScoreApplyAllToggle', scoreApplyAllMarked, '#7c3aed', '#f5f3ff', '#6d28d9');
+            _renderScoreToggleBtn('btnScoreApplyAllToggle', scoreApplyAllMarked, 'var(--color-tertiary)', 'var(--color-tertiary-container)', 'var(--color-on-tertiary-container)');
         }
 
         function executeScoreExtras(passingScore, minScore) {
@@ -211,11 +210,11 @@
             const allHabits = habits;
             allHabits.forEach(h => {
                 const row = document.createElement('div');
-                row.style.cssText = 'display:flex; align-items:center; gap:8px; padding:6px 4px; border-bottom:1px solid #f1f5f9;';
+                row.style.cssText = 'display:flex; align-items:center; gap:8px; padding:6px 4px; border-bottom:1px solid var(--color-outline-variant)';
                 row.innerHTML = `
-                    <input type="checkbox" id="applyScore-${esc(h.id)}" value="${esc(h.id)}" style="cursor:pointer; width:16px; height:16px;">
-                    <label for="applyScore-${esc(h.id)}" style="cursor:pointer; flex:1; font-size:13px;">
-                        ${esc(h.title)}${h.archived ? ' <span style="color:#94a3b8; font-size:11px;">(ארכיון)</span>' : ''}
+                    <input type="checkbox" id="applyScore-${esc(h.id)}" value="${esc(h.id)}" style="cursor:pointer; width:16px; height:16px">
+                    <label for="applyScore-${esc(h.id)}" style="cursor:pointer; flex:1; font-size:0.8125rem">
+                        ${esc(h.title)}${h.archived ? ' <span style="color:var(--color-on-surface-variant); font-size:var(--text-micro)">(ארכיון)</span>' : ''}
                     </label>`;
                 list.appendChild(row);
             });
@@ -293,11 +292,11 @@
             if (!container) return;
             container.innerHTML = BOOKMARK_COLORS.map(c => {
                 const label = esc(getBookmarkLabel(c));
-                const borderColor = c === selectedHabitTheme ? '#0f172a' : 'transparent';
+                const borderColor = c === selectedHabitTheme ? 'var(--color-on-surface)' : 'transparent';
                 return `
-                <div style="display:flex; flex-direction:column; align-items:center; gap:4px; width: 68px;">
-                    <div onclick="setHabitColor('${c}')" style="width: 26px; height: 26px; border-radius: 50%; background: ${c}; cursor:pointer; border: 3px solid ${borderColor}; box-shadow: 0 0 0 1px #e2e8f0;"></div>
-                    <span onclick="renameBookmark('${c}', event)" style="font-size: 10px; color: #64748b; text-align:center; line-height:1.2; cursor:pointer; text-decoration: underline dotted; text-underline-offset: 2px;" title="לחץ כדי לשנות שם">${label}</span>
+                <div style="display:flex; flex-direction:column; align-items:center; gap:4px; width: 68px">
+                    <div onclick="setHabitColor('${c}')" style="width: 26px; height: 26px; border-radius: 50%; background: ${c}; cursor:pointer; border: 3px solid ${borderColor}; box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-shadow) 20%, transparent)"></div>
+                    <span onclick="renameBookmark('${c}', event)" style="font-size: 0.625rem; color: var(--color-on-surface-variant); text-align:center; line-height:1.2; cursor:pointer; text-decoration: underline dotted; text-underline-offset: 2px" title="לחץ כדי לשנות שם">${label}</span>
                 </div>`;
             }).join('');
         }

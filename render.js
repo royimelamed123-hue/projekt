@@ -84,16 +84,16 @@
                     totalDaysInMonth
                 );
                 const weekPct = parseInt(weekText, 10);
-                weeklyScoreHTML = `שבועי: <span style="color: ${getScoreColor(weekPct, habit, weekText)}; padding: 1px 6px; border-radius: 4px; font-weight: 700;">${esc(weekText)}</span> | `;
+                weeklyScoreHTML = `שבועי: <span style="color: ${getScoreColor(weekPct, habit, weekText)}; padding: 1px 6px; border-radius: var(--radius); font-weight: 700">${esc(weekText)}</span> | `;
             }
             return `
                 <div class="habit-header">
                     <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
                         <button class="btn-card-menu" onclick="toggleCardMenu('${esc(habit.id)}', event)" style="position:static; margin:0;">⋮</button>
-                        <span class="btn-drag-handle" title="גרור לסידור מחדש" style="flex:1; text-align:center; margin-left:80px;">⠿⠿</span>
-                        <span class="habit-stats-summary" style="margin-right:8px;">${weeklyScoreHTML}חודשי: <span style="color: ${getScoreColor(mStats.pct, habit, mStats.text)}; padding: 1px 6px; border-radius: 4px; font-weight: 700;">${esc(mStats.text)}</span></span>
+                        <span class="btn-drag-handle" title="גרור לסידור מחדש" style="flex:1; text-align:center; margin-left:80px">⠿⠿</span>
+                        <span class="habit-stats-summary" style="margin-right:8px">${weeklyScoreHTML}חודשי: <span style="color: ${getScoreColor(mStats.pct, habit, mStats.text)}; padding: 1px 6px; border-radius: var(--radius); font-weight: 700">${esc(mStats.text)}</span></span>
                     </div>
-                    <div style="width:100%; margin-top:4px;">
+                    <div style="width:100%; margin-top:4px">
                         <span class="habit-title" data-habit-title style="display:block; width:100%;"></span>
                     </div>
                 </div>`;
@@ -210,9 +210,9 @@
                         totalDaysInMonth
                     );
                     const weekPct = parseInt(weekText, 10);
-                    weeklyScoreHTML = `שבועי: <span style="color: ${getScoreColor(weekPct, habit, weekText)}; padding: 1px 6px; border-radius: 4px; font-weight: 700;">${esc(weekText)}</span> | `;
+                    weeklyScoreHTML = `שבועי: <span style="color: ${getScoreColor(weekPct, habit, weekText)}; padding: 1px 6px; border-radius: var(--radius); font-weight: 700">${esc(weekText)}</span> | `;
                 }
-                summaryEl.innerHTML = `${weeklyScoreHTML}חודשי: <span style="color: ${getScoreColor(mStats.pct, habit, mStats.text)}; padding: 1px 6px; border-radius: 4px; font-weight: 700;">${esc(mStats.text)}</span>`;
+                summaryEl.innerHTML = `${weeklyScoreHTML}חודשי: <span style="color: ${getScoreColor(mStats.pct, habit, mStats.text)}; padding: 1px 6px; border-radius: var(--radius); font-weight: 700">${esc(mStats.text)}</span>`;
             }
 
             if (habit.type === 'weekly') {
@@ -563,7 +563,7 @@
             const filteredNotes = habit.notesLog.filter(n => n.monthKey === targetMonthComps.key && n.text !== "");
 
             if(filteredNotes.length === 0) {
-                listContainer.innerHTML = `<div style="color:${getMutedTextColor()}; font-size:13px; text-align:center; margin-top:20px;">אין הערות מתועדות לחודש זה.</div>`;
+                listContainer.innerHTML = `<div style="color:${getMutedTextColor()}; font-size:0.8125rem; text-align:center; margin-top:20px">אין הערות מתועדות לחודש זה.</div>`;
                 return;
             }
 
@@ -584,7 +584,7 @@
                 const svgCancel = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
 
                 item.innerHTML = `
-                    <div class="note-item-header" style="position: sticky; top: 0; background: var(--card-color, #ffffff); z-index: 1; padding-bottom: 4px;">
+                    <div class="note-item-header" style="position: sticky; top: 0; background: var(--card-color, var(--surface-card)); z-index: 1; padding-bottom: 4px">
                         <span class="logged-note-date" data-note-date></span>
                         <div class="note-actions-wrapper">
                             <button id="btnEditNote-${esc(note.id)}" class="btn-edit-note ${note.isEditing ? 'save-active' : ''}" title="${note.isEditing ? 'שמור' : 'ערוך הערה'}" onclick="toggleEditNote('${esc(note.id)}')">
@@ -627,50 +627,17 @@
             });
         }
 
-        function isDarkModeEnabled() {
-            return !!document.body && document.body.classList.contains('dark-mode');
-        }
-
+        // צבעי מצב "בוצע" נגזרים מצבעי הערכה (ראה --habit-done-* ב-CSS), ולכן עובדים בכל ערכה
         function getStatusProgressStyle(pct) {
-            const darkMode = isDarkModeEnabled();
-            const fillColor = darkMode ? '#14532d' : '#bbf7d0';
-            const baseColor = darkMode ? '#1e293b' : '#f8fafc';
-            const borderColor = darkMode ? '#22c55e' : '#86efac';
-            const textColor = darkMode ? '#dcfce7' : '';
-            return `background: linear-gradient(to top, ${fillColor} ${pct}%, ${baseColor} ${pct}%); border-color: ${borderColor};${textColor ? ` color: ${textColor};` : ''}`;
+            return `background: linear-gradient(to top, var(--habit-done-bg) ${pct}%, var(--surface-panel) ${pct}%); border-color: var(--habit-done-border);`;
         }
 
         function getNeutralPanelStyle() {
-            return isDarkModeEnabled()
-                ? 'background:#1e293b; border:1px solid #334155;'
-                : 'background:#f8fafc; border:1px solid #e2e8f0;';
+            return 'background:var(--color-surface-container); border:1px solid var(--color-outline-variant);';
         }
 
         function getMutedTextColor() {
-            return isDarkModeEnabled() ? '#cbd5e1' : '#64748b';
-        }
-
-        function toggleDarkMode() {
-            const checkbox = document.getElementById('btnDarkModeToggle');
-            const isDark = checkbox ? checkbox.checked : document.body.classList.toggle('dark-mode');
-            document.body.classList.toggle('dark-mode', isDark);
-            storageSaveAsync('otzarya_dark_mode', isDark ? 'true' : 'false');
-            if (document.getElementById('monthViewScreen')?.style.display === 'block') {
-                renderFullMonthGrid();
-                renderMonthNotesList();
-            } else {
-                renderHabits();
-            }
-        }
-
-        async function initDarkMode() {
-            // אם אוצריא מסר מצב נושא ב-boot — כבר טופל. כאן טוענים מהאחסון.
-            const saved = await storageGet('otzarya_dark_mode');
-            if (saved === 'true') {
-                document.body.classList.add('dark-mode');
-                const checkbox = document.getElementById('btnDarkModeToggle');
-                if (checkbox) checkbox.checked = true;
-            }
+            return 'var(--color-on-surface-variant)';
         }
 
 

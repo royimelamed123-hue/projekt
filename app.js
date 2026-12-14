@@ -1,46 +1,4 @@
 
-        // ---- ערכת נושא אוצריא ----
-        // קבלת הצבעים מאוצריא והחלתם על משתני CSS
-        function applyOtzariaTheme(theme) {
-            if (!theme || !theme.colorScheme) return;
-            const cs = theme.colorScheme;
-            const root = document.documentElement;
-
-            // צבעי הבסיס - Material Design 3
-            root.style.setProperty('--otz-primary',          cs.primary          || '');
-            root.style.setProperty('--otz-on-primary',       cs.onPrimary        || '');
-            root.style.setProperty('--otz-secondary',        cs.secondary        || '');
-            root.style.setProperty('--otz-on-secondary',     cs.onSecondary      || '');
-            root.style.setProperty('--otz-surface',          cs.surface          || '');
-            root.style.setProperty('--otz-on-surface',       cs.onSurface        || '');
-            root.style.setProperty('--otz-outline',          cs.outline          || '');
-            root.style.setProperty('--otz-error',            cs.error            || '');
-            root.style.setProperty('--otz-on-error',         cs.onError          || '');
-
-            // צבעים נוספים (SDK 1.1)
-            if (cs.surfaceContainerHighest) root.style.setProperty('--otz-surface-highest',  cs.surfaceContainerHighest);
-            if (cs.surfaceContainerHigh)    root.style.setProperty('--otz-surface-high',     cs.surfaceContainerHigh);
-            if (cs.surfaceContainer)        root.style.setProperty('--otz-surface-container',cs.surfaceContainer);
-            if (cs.onSurfaceVariant)        root.style.setProperty('--otz-on-surface-variant',cs.onSurfaceVariant);
-            if (cs.secondaryContainer)      root.style.setProperty('--otz-secondary-container',cs.secondaryContainer);
-            if (cs.onSecondaryContainer)    root.style.setProperty('--otz-on-secondary-container',cs.onSecondaryContainer);
-
-            // גופן
-            if (theme.typography && theme.typography.fontFamily) {
-                root.style.setProperty('--otz-font', "'" + theme.typography.fontFamily + "', 'David', serif");
-            }
-
-            // מצב כהה/בהיר — מסנכרן עם מצב אוצריא אם אין העדפה שמורה
-            // בדיקה א-סינכרונית
-            storageGet('otzarya_dark_mode').then(savedDark => {
-                if (savedDark === null || savedDark === undefined) {
-                    const isDark = theme.mode === 'dark';
-                    document.body.classList.toggle('dark-mode', isDark);
-                    const checkbox = document.getElementById('btnDarkModeToggle');
-                    if (checkbox) checkbox.checked = isDark;
-                }
-            }).catch(() => {});
-        }
 
         // ---- otzShowMessage — הצגת הודעות דרך Otzaria ui.feedback ----
         function otzShowMessage(text, type) {
@@ -73,14 +31,14 @@
                     return;
                 }
                 if (payload && payload.theme) {
-                    applyOtzariaTheme(payload.theme);
+                    applyTheme(payload.theme);
                 }
                 // האתחול הראשי רץ כאן כשאוצריא זמין
                 initializeApp();
             });
 
             Otzaria.on('theme.changed', function(theme) {
-                applyOtzariaTheme(theme);
+                applyTheme(theme);
                 // רענן UI לאחר שינוי נושא
                 if (document.getElementById('monthViewScreen')?.style.display === 'block') {
                     renderFullMonthGrid();
@@ -260,7 +218,6 @@
 
             buildAccessLockUi();
             syncAccessLockVisualState();
-            await initDarkMode();
             detectCurrentHebrewDay();
             renderHabits();
             await initReminder();

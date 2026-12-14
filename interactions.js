@@ -304,15 +304,15 @@
             _lastArchiveState = currentState;
 
             if (!archivedList || archivedList.length === 0) {
-                container.innerHTML = `<div style="text-align:center; color:${getMutedTextColor()}; font-size:13px; padding:10px;">הארכיון ריק.</div>`;
+                container.innerHTML = `<div style="text-align:center; color:${getMutedTextColor()}; font-size:0.8125rem; padding:10px">הארכיון ריק.</div>`;
                 return;
             }
 
             // כותרת ארכיון
             const headerDiv = document.createElement('div');
             headerDiv.innerHTML = `
-                <div style="display:flex; justify-content:center; align-items:center; margin-bottom:12px;">
-                    <div style="font-size:16px; color:${getMutedTextColor()}; font-weight:700; text-align:center;">ארכיון (${archivedList.length})</div>
+                <div style="display:flex; justify-content:center; align-items:center; margin-bottom:12px">
+                    <div style="font-size:var(--text-body); color:${getMutedTextColor()}; font-weight:700; text-align:center">ארכיון (${archivedList.length})</div>
                 </div>
             `;
             
@@ -351,13 +351,13 @@
                     <div class="habit-header">
                         <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
                             <button class="btn-card-menu" onclick="toggleCardMenu('${esc(habit.id)}', event)" style="position:static; margin:0;">⋮</button>
-                            <span class="btn-drag-handle" style="flex:1; text-align:center; margin-left:80px; cursor:default;">⠿⠿</span>
+                            <span class="btn-drag-handle" style="flex:1; text-align:center; margin-left:80px; cursor:default">⠿⠿</span>
                         </div>
-                        <div style="width:100%; margin-top:4px;">
+                        <div style="width:100%; margin-top:4px">
                             <span class="habit-title" data-habit-title style="display:block; width:100%;"></span>
                         </div>
                     </div>
-                    <div style="display:flex; gap:8px; margin-top:10px; justify-content:center;">
+                    <div style="display:flex; gap:8px; margin-top:10px; justify-content:center">
                         <div class="stat-card" style="flex:1; text-align:center;">
                             <div class="label">ציון שבועי</div>
                             <div class="value" style="color:${getScoreColor(wStats ? wStats.pct : null, habit, wStats ? wStats.text : '-')};">${esc(wStats ? wStats.text : '-')}</div>
@@ -395,7 +395,7 @@
             const namedBookmarks = BOOKMARK_COLORS.filter(c => bookmarkLabels[c] && bookmarkLabels[c].trim() !== '');
 
             // דלג על בנייה מחדש אם המצב לא השתנה
-            const currentState = JSON.stringify({ namedBookmarks, activeBookmarkFilter, showUnsignedOnly, dark: isDarkModeEnabled() });
+            const currentState = JSON.stringify({ namedBookmarks, activeBookmarkFilter, showUnsignedOnly });
             if (_lastBookmarkBarState === currentState && document.getElementById('bookmarkFilterBar')) return;
             _lastBookmarkBarState = currentState;
 
@@ -403,7 +403,7 @@
             if (!container) {
                 container = document.createElement('div');
                 container.id = 'bookmarkFilterBar';
-                container.style.cssText = 'display:flex; flex-direction:column; gap:6px; margin-top:14px; margin-bottom:14px; align-items:center;';
+                container.style.cssText = 'display:flex; flex-direction:column; gap:6px; margin-top:14px; margin-bottom:14px; align-items:center';
                 const searchBox = document.getElementById('habitSearchInput');
                 if (searchBox && searchBox.parentNode) {
                     searchBox.parentNode.insertBefore(container, searchBox.nextSibling);
@@ -411,19 +411,18 @@
             }
             container.innerHTML = '';
 
-            const dark = isDarkModeEnabled();
             const mutedColor = getMutedTextColor();
 
             // ---- שורה עליונה: כפתורי סימניות ----
             if (namedBookmarks.length > 0) {
                 const bookmarkRow = document.createElement('div');
-                bookmarkRow.style.cssText = 'display:flex; gap:6px; flex-wrap:wrap; align-items:center; justify-content:center; width:100%;';
+                bookmarkRow.style.cssText = 'display:flex; gap:6px; flex-wrap:wrap; align-items:center; justify-content:center; width:100%';
 
                 // כפתור "הכל"
                 const allBtn = document.createElement('button');
                 allBtn.textContent = 'הכל';
                 const allActive = activeBookmarkFilter === null;
-                allBtn.style.cssText = `font-family:inherit; font-size:12px; font-weight:600; padding:4px 12px; border-radius:20px; cursor:pointer; border:1.5px solid ${allActive ? '#2563eb' : (dark ? '#475569' : '#cbd5e1')}; background:${allActive ? '#eff6ff' : 'transparent'}; color:${allActive ? '#2563eb' : mutedColor}; transition:all 0.15s;`;
+                allBtn.style.cssText = `font-family: var(--font-ui); font-size:var(--text-meta); font-weight:600; padding:4px 12px; border-radius: var(--radius); cursor:pointer; border:1.5px solid ${allActive ? 'var(--color-primary)' : 'var(--color-outline-variant)'}; background:${allActive ? 'var(--color-primary-container)' : 'transparent'}; color:${allActive ? 'var(--color-primary)' : mutedColor}; transition:all 0.15s`;
                 allBtn.onclick = () => { activeBookmarkFilter = null; renderHabits(); };
                 bookmarkRow.appendChild(allBtn);
 
@@ -431,9 +430,9 @@
                     const label = bookmarkLabels[colorKey];
                     const isActive = activeBookmarkFilter === colorKey;
                     const btn = document.createElement('button');
-                    btn.style.cssText = `font-family:inherit; font-size:12px; font-weight:600; padding:4px 12px; border-radius:20px; cursor:pointer; border:1.5px solid ${isActive ? colorKey : (dark ? '#475569' : '#cbd5e1')}; background:${isActive ? colorKey + '22' : 'transparent'}; color:${isActive ? colorKey : mutedColor}; display:flex; align-items:center; gap:5px; transition:all 0.15s;`;
+                    btn.style.cssText = `font-family: var(--font-ui); font-size:var(--text-meta); font-weight:600; padding:4px 12px; border-radius: var(--radius); cursor:pointer; border:1.5px solid ${isActive ? colorKey : 'var(--color-outline-variant)'}; background:${isActive ? colorKey + '22' : 'transparent'}; color:${isActive ? colorKey : mutedColor}; display:flex; align-items:center; gap:5px; transition:all 0.15s`;
                     const dot = document.createElement('span');
-                    dot.style.cssText = `width:8px;height:8px;border-radius:50%;background:${colorKey};display:inline-block;flex-shrink:0;`;
+                    dot.style.cssText = `width:8px;height:8px;border-radius:50%;background:${colorKey};display:inline-block;flex-shrink:0`;
                     btn.appendChild(dot);
                     btn.appendChild(document.createTextNode(label));
                     btn.onclick = () => { activeBookmarkFilter = isActive ? null : colorKey; renderHabits(); };
@@ -446,10 +445,10 @@
 
             // ---- כפתור "לא סומן היום" ----
             const unsignedRow = document.createElement('div');
-            unsignedRow.style.cssText = 'display:flex; gap:6px; align-items:center; justify-content:center; width:100%;';
+            unsignedRow.style.cssText = 'display:flex; gap:6px; align-items:center; justify-content:center; width:100%';
 
             const unsignedBtn = document.createElement('button');
-            unsignedBtn.style.cssText = `font-family:inherit; font-size:12px; font-weight:600; padding:4px 14px; border-radius:20px; cursor:pointer; transition:all 0.15s; border:1.5px solid ${showUnsignedOnly ? '#f59e0b' : (dark ? '#475569' : '#cbd5e1')}; background:${showUnsignedOnly ? '#fef3c7' : 'transparent'}; color:${showUnsignedOnly ? '#d97706' : mutedColor};`;
+            unsignedBtn.style.cssText = `font-family: var(--font-ui); font-size:var(--text-meta); font-weight:600; padding:4px 14px; border-radius: var(--radius); cursor:pointer; transition:all 0.15s; border:1.5px solid ${showUnsignedOnly ? 'var(--surface-warning)' : 'var(--color-outline-variant)'}; background:${showUnsignedOnly ? 'var(--surface-warning-container)' : 'transparent'}; color:${showUnsignedOnly ? 'var(--surface-warning)' : mutedColor}`;
             unsignedBtn.textContent = showUnsignedOnly ? 'מציג: לא סומן היום' : 'הצג רק לא סומן היום';
             unsignedBtn.onclick = () => { showUnsignedOnly = !showUnsignedOnly; renderHabits(); };
             unsignedRow.appendChild(unsignedBtn);
@@ -462,7 +461,7 @@
                     return bookmarkOk && !isHabitSignedToday(h);
                 });
                 const countSpan = document.createElement('span');
-                countSpan.style.cssText = `font-size:12px; font-weight:600; color:${mutedColor};`;
+                countSpan.style.cssText = `font-size:var(--text-meta); font-weight:600; color:${mutedColor}`;
                 countSpan.textContent = `${filtered.length} נשארו`;
                 unsignedRow.appendChild(countSpan);
             }
@@ -490,30 +489,29 @@
 
         function showComparisonSelectionScreen() {
             const content = document.getElementById('comparisonModalContent');
-            const dark = isDarkModeEnabled();
-            const bgColor = dark ? '#1e293b' : '#f8fafc';
-            const borderColor = dark ? '#475569' : '#e2e8f0';
-            const textColor = dark ? '#cbd5e1' : '#475569';
+            const bgColor = 'var(--surface-panel)';
+            const borderColor = 'var(--color-outline-variant)';
+            const textColor = 'var(--color-on-surface-variant)';
 
             const activeHabits = habits.filter(h => !h.archived);
             const archivedHabits = habits.filter(h => h.archived);
 
             let html = `
-                <h3 style="margin: 0 0 20px 0; font-size: 20px; color: ${dark ? '#e2e8f0' : '#0f172a'};">בחר הרגלים להשוואה</h3>
-                <div style="margin-bottom: 20px;">
+                <h3 style="margin: 0 0 20px 0; font-size: 1.25rem; color: var(--color-on-surface)">בחר הרגלים להשוואה</h3>
+                <div style="margin-bottom: 20px">
             `;
 
             // הרגלים פעילים
             if (activeHabits.length > 0) {
-                html += `<div style="margin-bottom: 20px;">`;
+                html += `<div style="margin-bottom: 20px">`;
                 activeHabits.forEach(habit => {
                     const isChecked = comparisonSelectedHabits.has(habit.id);
                     const themeColor = getThemeColor(habit.theme);
                     html += `
-                        <label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: ${bgColor}; border: 1px solid ${borderColor}; border-radius: 8px; margin-bottom: 8px; cursor: pointer; transition: background 0.15s;" onmouseover="this.style.background='${dark ? '#293548' : '#f1f5f9'}'" onmouseout="this.style.background='${bgColor}'">
-                            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleComparisonHabit('${esc(habit.id)}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: #3b82f6;">
-                            <span style="width: 10px; height: 10px; border-radius: 50%; background: ${themeColor}; flex-shrink: 0;"></span>
-                            <span style="flex: 1; font-size: 14px; font-weight: 600; color: ${dark ? '#e2e8f0' : '#0f172a'};">${esc(habit.title)}</span>
+                        <label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: ${bgColor}; border: 1px solid ${borderColor}; border-radius: var(--radius); margin-bottom: 8px; cursor: pointer; transition: background 0.15s" onmouseover="this.style.background='var(--color-surface-container)'" onmouseout="this.style.background='${bgColor}'">
+                            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleComparisonHabit('${esc(habit.id)}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--color-primary)">
+                            <span style="width: 10px; height: 10px; border-radius: 50%; background: ${themeColor}; flex-shrink: 0"></span>
+                            <span style="flex: 1; font-size: var(--text-body-sm); font-weight: 600; color: var(--color-on-surface)">${esc(habit.title)}</span>
                         </label>
                     `;
                 });
@@ -522,16 +520,16 @@
 
             // כותרת ארכיון
             if (archivedHabits.length > 0) {
-                html += `<div style="font-size: 14px; font-weight: 700; color: ${textColor}; margin: 16px 0 12px 0; padding-bottom: 8px; border-bottom: 2px solid ${borderColor};">ארכיון</div>`;
+                html += `<div style="font-size: var(--text-body-sm); font-weight: 700; color: ${textColor}; margin: 16px 0 12px 0; padding-bottom: 8px; border-bottom: 2px solid ${borderColor}">ארכיון</div>`;
                 
                 archivedHabits.forEach(habit => {
                     const isChecked = comparisonSelectedHabits.has(habit.id);
                     const themeColor = getThemeColor(habit.theme);
                     html += `
-                        <label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: ${bgColor}; border: 1px solid ${borderColor}; border-radius: 8px; margin-bottom: 8px; cursor: pointer; opacity: 0.85; transition: background 0.15s;" onmouseover="this.style.background='${dark ? '#293548' : '#f1f5f9'}'" onmouseout="this.style.background='${bgColor}'">
-                            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleComparisonHabit('${esc(habit.id)}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: #3b82f6;">
-                            <span style="width: 10px; height: 10px; border-radius: 50%; background: ${themeColor}; flex-shrink: 0;"></span>
-                            <span style="flex: 1; font-size: 14px; font-weight: 600; color: ${textColor};">${esc(habit.title)}</span>
+                        <label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: ${bgColor}; border: 1px solid ${borderColor}; border-radius: var(--radius); margin-bottom: 8px; cursor: pointer; opacity: 0.85; transition: background 0.15s" onmouseover="this.style.background='var(--color-surface-container)'" onmouseout="this.style.background='${bgColor}'">
+                            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleComparisonHabit('${esc(habit.id)}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--color-primary)">
+                            <span style="width: 10px; height: 10px; border-radius: 50%; background: ${themeColor}; flex-shrink: 0"></span>
+                            <span style="flex: 1; font-size: var(--text-body-sm); font-weight: 600; color: ${textColor}">${esc(habit.title)}</span>
                         </label>
                     `;
                 });
@@ -541,7 +539,7 @@
 
             // כפתורי פעולה
             html += `
-                <div class="modal-actions" style="display: flex; gap: 10px; justify-content: flex-end;">
+                <div class="modal-actions" style="display: flex; gap: 10px; justify-content: flex-end">
                     <button class="btn-modal-cancel" onclick="closeComparisonModal()">ביטול</button>
                     <button class="btn-modal-save" onclick="showComparisonTableScreen()" ${comparisonSelectedHabits.size < 2 ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>השווה (${comparisonSelectedHabits.size})</button>
                 </div>
@@ -588,12 +586,11 @@
 
         function renderComparisonModalTable() {
             const content = document.getElementById('comparisonModalContent');
-            const dark = isDarkModeEnabled();
-            const bgHeader = dark ? '#334155' : '#f1f5f9';
-            const bgActive = dark ? '#1e3a5f' : '#dbeafe';
-            const bgArchived = dark ? '#1e293b' : '#f8fafc';
-            const borderColor = dark ? '#475569' : '#e2e8f0';
-            const textColor = dark ? '#cbd5e1' : '#475569';
+            const bgHeader = 'var(--color-surface-container)';
+            const bgActive = 'var(--color-primary-container)';
+            const bgArchived = 'var(--surface-panel)';
+            const borderColor = 'var(--color-outline-variant)';
+            const textColor = 'var(--color-on-surface-variant)';
 
             const selectedHabitsArray = Array.from(comparisonSelectedHabits)
                 .map(id => habits.find(h => h.id === id))
@@ -604,14 +601,14 @@
             const isCurrentMonth = comparisonMonthOffset === 0;
 
             let html = `
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                    <h3 style="margin: 0; font-size: 20px; color: ${dark ? '#e2e8f0' : '#0f172a'};">השוואת הרגלים</h3>
-                    <button class="btn-edit-habit-trigger" onclick="showComparisonSelectionScreen()" style="font-size: 13px; padding: 6px 14px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px">
+                    <h3 style="margin: 0; font-size: 1.25rem; color: var(--color-on-surface)">השוואת הרגלים</h3>
+                    <button class="btn-edit-habit-trigger" onclick="showComparisonSelectionScreen()" style="font-size: 0.8125rem; padding: 6px 14px">
                         הוסף עוד הרגלים
                     </button>
                 </div>
 
-                <div class="navigation-wrapper" style="margin-bottom: 12px;">
+                <div class="navigation-wrapper" style="margin-bottom: 12px">
                     <div class="day-navigation-container" style="margin-bottom: 0;">
                         <button class="btn-day-nav" onclick="adjustComparisonMonth(-1)" title="חודש קודם">→</button>
                         <div class="date-badge">${comparisonMonthDisplay}${isCurrentMonth ? ' (נוכחי)' : ''}</div>
@@ -620,13 +617,13 @@
                     <button class="btn-jump-today" onclick="comparisonMonthOffset = 0; renderComparisonModalTable();" ${isCurrentMonth ? 'style="opacity:0.5; pointer-events:none;"' : ''}>חזרה לחודש הנוכחי</button>
                 </div>
 
-                <table style="width:100%; border-collapse:collapse; margin-top:12px; font-size:13px;">
+                <table style="width:100%; border-collapse:collapse; margin-top:12px; font-size:0.8125rem">
                     <thead>
-                        <tr style="background:${bgHeader}; border-bottom:2px solid ${borderColor};">
-                            <th style="padding:10px 14px; text-align:right; font-weight:600; color:${textColor};">שם הרגל</th>
-                            <th style="padding:10px 14px; text-align:center; font-weight:600; color:${textColor};">ציון ${comparisonMonthDisplay}</th>
-                            <th style="padding:10px 14px; text-align:center; font-weight:600; color:${textColor};">ממוצע כולל</th>
-                            <th style="padding:10px 14px; text-align:center; font-weight:600; color:${textColor};">סטטוס</th>
+                        <tr style="background:${bgHeader}; border-bottom:2px solid ${borderColor}">
+                            <th style="padding:10px 14px; text-align:right; font-weight:600; color:${textColor}">שם הרגל</th>
+                            <th style="padding:10px 14px; text-align:center; font-weight:600; color:${textColor}">ציון ${comparisonMonthDisplay}</th>
+                            <th style="padding:10px 14px; text-align:center; font-weight:600; color:${textColor}">ממוצע כולל</th>
+                            <th style="padding:10px 14px; text-align:center; font-weight:600; color:${textColor}">סטטוס</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -651,17 +648,17 @@
                 const totalColor = !isNaN(totalAvgPct) ? getRelativeSpectrumColor(totalAvgPct, minTotalPct, maxTotalPct) : textColor;
                 
                 html += `
-                    <tr style="background:${rowBg}; border-right:4px solid ${themeColor}; border-bottom:1px solid ${borderColor};">
-                        <td style="padding:12px 14px;">
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <span style="width:10px; height:10px; border-radius:50%; background:${themeColor}; flex-shrink:0;"></span>
-                                <span style="font-weight:600; color:${dark ? '#e2e8f0' : '#0f172a'};">${esc(habit.title)}</span>
+                    <tr style="background:${rowBg}; border-right:4px solid ${themeColor}; border-bottom:1px solid ${borderColor}">
+                        <td style="padding:12px 14px">
+                            <div style="display:flex; align-items:center; gap:8px">
+                                <span style="width:10px; height:10px; border-radius:50%; background:${themeColor}; flex-shrink:0"></span>
+                                <span style="font-weight:600; color:var(--color-on-surface)">${esc(habit.title)}</span>
                             </div>
                         </td>
-                        <td style="padding:12px 14px; text-align:center; font-weight:700; color:${monthColor};">${esc(mStats.text)}</td>
-                        <td style="padding:12px 14px; text-align:center; font-weight:700; color:${totalColor};">${esc(totalAvg)}</td>
-                        <td style="padding:12px 14px; text-align:center;">
-                            <span style="display:inline-block; padding:3px 10px; background:${isArchived ? (dark ? '#475569' : '#cbd5e1') : '#3b82f6'}; color:${isArchived ? (dark ? '#e2e8f0' : '#475569') : 'white'}; border-radius:12px; font-size:11px; font-weight:600;">${isArchived ? 'ארכיון' : 'פעיל'}</span>
+                        <td style="padding:12px 14px; text-align:center; font-weight:700; color:${monthColor}">${esc(mStats.text)}</td>
+                        <td style="padding:12px 14px; text-align:center; font-weight:700; color:${totalColor}">${esc(totalAvg)}</td>
+                        <td style="padding:12px 14px; text-align:center">
+                            <span style="display:inline-block; padding:3px 10px; background:${isArchived ? 'var(--color-surface-container-highest)' : 'var(--color-primary)'}; color:${isArchived ? 'var(--color-on-surface-variant)' : 'white'}; border-radius: var(--radius); font-size:var(--text-micro); font-weight:600">${isArchived ? 'ארכיון' : 'פעיל'}</span>
                         </td>
                     </tr>
                 `;
@@ -670,10 +667,10 @@
             html += `
                     </tbody>
                 </table>
-                <div style="margin-top:12px; padding:10px 12px; background:${dark ? '#1e3a5f' : '#eff6ff'}; border-right:3px solid #3b82f6; border-radius:6px; font-size:12px; color:${textColor}; line-height:1.5;">
-                    הסבר: הרגלים פעילים מודגשים ברקע כחול. השתמש בכפתורי הניווט כדי להשוות בין חודשים שונים.
+                <div style="margin-top:12px; padding:10px 12px; background:var(--color-primary-container); border-right:3px solid var(--color-primary); border-radius: var(--radius); font-size:var(--text-meta); color:${textColor}; line-height:1.5">
+                    הסבר: הרגלים פעילים מסומנים. השתמש בכפתורי הניווט כדי להשוות בין חודשים שונים.
                 </div>
-                <div class="modal-actions" style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px;">
+                <div class="modal-actions" style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px">
                     <button class="btn-modal-cancel" onclick="closeComparisonModal()">סגור</button>
                 </div>
             `;
@@ -703,29 +700,28 @@
             const content = document.getElementById('comparisonModalContent');
             if (!content) return;
 
-            const dark = isDarkModeEnabled();
             const mutedColor = getMutedTextColor();
             const activeHabits = habits.filter(h => !h.archived);
             const archivedHabits = habits.filter(h => h.archived);
 
             let html = `
-                <h3 style="margin: 0 0 20px 0; text-align: center; font-size: 20px; color: ${dark ? '#e2e8f0' : '#0f172a'};">
+                <h3 style="margin: 0 0 20px 0; text-align: center; font-size: 1.25rem; color: var(--color-on-surface)">
                     בחר הרגלים להשוואה
                 </h3>
-                <div style="margin-bottom: 20px;">
+                <div style="margin-bottom: 20px">
             `;
 
             // הרגלים פעילים
             if (activeHabits.length > 0) {
-                html += `<div style="margin-bottom: 16px; font-size: 14px; font-weight: 600; color: ${mutedColor};">הרגלים פעילים:</div>`;
+                html += `<div style="margin-bottom: 16px; font-size: var(--text-body-sm); font-weight: 600; color: ${mutedColor}">הרגלים פעילים:</div>`;
                 activeHabits.forEach(habit => {
                     const isChecked = globalComparisonSelectedHabits.has(habit.id);
                     const themeColor = getThemeColor(habit.theme);
                     html += `
-                        <label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: ${dark ? '#1e293b' : '#f8fafc'}; border: 1px solid ${dark ? '#334155' : '#e2e8f0'}; border-radius: 8px; margin-bottom: 8px; cursor: pointer; transition: background 0.15s;" onmouseover="this.style.background='${dark ? '#293548' : '#f1f5f9'}'" onmouseout="this.style.background='${dark ? '#1e293b' : '#f8fafc'}'">
-                            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleGlobalComparisonHabit('${esc(habit.id)}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: ${themeColor};">
-                            <span style="width: 10px; height: 10px; border-radius: 50%; background: ${themeColor}; flex-shrink: 0;"></span>
-                            <span style="flex: 1; font-size: 14px; color: ${dark ? '#e2e8f0' : '#0f172a'}; font-weight: 500;">${esc(habit.title)}</span>
+                        <label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface-panel); border: 1px solid var(--color-outline-variant); border-radius: var(--radius); margin-bottom: 8px; cursor: pointer; transition: background 0.15s" onmouseover="this.style.background='var(--color-surface-container)'" onmouseout="this.style.background='var(--surface-panel)'">
+                            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleGlobalComparisonHabit('${esc(habit.id)}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: ${themeColor}">
+                            <span style="width: 10px; height: 10px; border-radius: 50%; background: ${themeColor}; flex-shrink: 0"></span>
+                            <span style="flex: 1; font-size: var(--text-body-sm); color: var(--color-on-surface); font-weight: 500">${esc(habit.title)}</span>
                         </label>
                     `;
                 });
@@ -733,15 +729,15 @@
 
             // הרגלים בארכיון
             if (archivedHabits.length > 0) {
-                html += `<div style="margin: 24px 0 16px 0; font-size: 14px; font-weight: 600; color: ${mutedColor};">ארכיון:</div>`;
+                html += `<div style="margin: 24px 0 16px 0; font-size: var(--text-body-sm); font-weight: 600; color: ${mutedColor}">ארכיון:</div>`;
                 archivedHabits.forEach(habit => {
                     const isChecked = globalComparisonSelectedHabits.has(habit.id);
                     const themeColor = getThemeColor(habit.theme);
                     html += `
-                        <label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: ${dark ? '#1e293b' : '#f8fafc'}; border: 1px solid ${dark ? '#334155' : '#e2e8f0'}; border-radius: 8px; margin-bottom: 8px; cursor: pointer; opacity: 0.85; transition: background 0.15s, opacity 0.15s;" onmouseover="this.style.background='${dark ? '#293548' : '#f1f5f9'}'; this.style.opacity='1'" onmouseout="this.style.background='${dark ? '#1e293b' : '#f8fafc'}'; this.style.opacity='0.85'">
-                            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleGlobalComparisonHabit('${esc(habit.id)}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: ${themeColor};">
-                            <span style="width: 10px; height: 10px; border-radius: 50%; background: ${themeColor}; flex-shrink: 0;"></span>
-                            <span style="flex: 1; font-size: 14px; color: ${dark ? '#cbd5e1' : '#475569'}; font-weight: 500;">${esc(habit.title)}</span>
+                        <label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface-panel); border: 1px solid var(--color-outline-variant); border-radius: var(--radius); margin-bottom: 8px; cursor: pointer; opacity: 0.85; transition: background 0.15s, opacity 0.15s" onmouseover="this.style.background='var(--color-surface-container)'; this.style.opacity='1'" onmouseout="this.style.background='var(--surface-panel)'; this.style.opacity='0.85'">
+                            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleGlobalComparisonHabit('${esc(habit.id)}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: ${themeColor}">
+                            <span style="width: 10px; height: 10px; border-radius: 50%; background: ${themeColor}; flex-shrink: 0"></span>
+                            <span style="flex: 1; font-size: var(--text-body-sm); color: var(--color-on-surface-variant); font-weight: 500">${esc(habit.title)}</span>
                         </label>
                     `;
                 });
@@ -749,7 +745,7 @@
 
             html += `
                 </div>
-                <div style="display: flex; gap: 10px; justify-content: center;">
+                <div style="display: flex; gap: 10px; justify-content: center">
                     <button class="btn-modal-cancel" onclick="closeComparisonModal()">ביטול</button>
                     <button class="btn-modal-save" onclick="showComparisonTableScreen()" id="btnShowComparison" ${globalComparisonSelectedHabits.size < 1 ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
                         השווה (<span id="selectedCount">${globalComparisonSelectedHabits.size}</span>)
@@ -797,28 +793,27 @@
                 return;
             }
 
-            const dark = isDarkModeEnabled();
-            const bgHeader = dark ? '#334155' : '#f1f5f9';
-            const bgActive = dark ? '#1e3a5f' : '#dbeafe';
-            const bgArchived = dark ? '#1e293b' : '#f8fafc';
-            const borderColor = dark ? '#475569' : '#e2e8f0';
-            const textColor = dark ? '#cbd5e1' : '#475569';
+            const bgHeader = 'var(--color-surface-container)';
+            const bgActive = 'var(--color-primary-container)';
+            const bgArchived = 'var(--surface-panel)';
+            const borderColor = 'var(--color-outline-variant)';
+            const textColor = 'var(--color-on-surface-variant)';
 
             const comparisonMonthKey = getGlobalComparisonMonthKey();
             const comparisonMonthDisplay = getGlobalComparisonMonthDisplay();
             const isCurrentMonth = globalComparisonMonthOffset === 0;
 
             let html = `
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                    <h3 style="margin: 0; font-size: 20px; color: ${dark ? '#e2e8f0' : '#0f172a'};">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px">
+                    <h3 style="margin: 0; font-size: 1.25rem; color: var(--color-on-surface)">
                         השוואת הרגלים
                     </h3>
-                    <button class="btn-edit-habit-trigger" onclick="showComparisonSelectionScreen()" style="font-size: 13px; padding: 6px 14px;">
+                    <button class="btn-edit-habit-trigger" onclick="showComparisonSelectionScreen()" style="font-size: 0.8125rem; padding: 6px 14px">
                         ➕ הוסף עוד הרגלים להשוואה
                     </button>
                 </div>
 
-                <div class="navigation-wrapper" style="margin-bottom: 12px;">
+                <div class="navigation-wrapper" style="margin-bottom: 12px">
                     <div class="day-navigation-container" style="margin-bottom: 0;">
                         <button class="btn-day-nav" onclick="adjustGlobalComparisonMonth(-1)" title="חודש קודם">→</button>
                         <div class="date-badge">${comparisonMonthDisplay}${isCurrentMonth ? ' (נוכחי)' : ''}</div>
@@ -827,13 +822,13 @@
                     <button class="btn-jump-today" onclick="globalComparisonMonthOffset = 0; showComparisonTableScreen();" ${isCurrentMonth ? 'style="opacity:0.5; pointer-events:none;"' : ''}>חזרה לחודש הנוכחי</button>
                 </div>
 
-                <table style="width:100%; border-collapse:collapse; margin-top:12px; font-size:13px;">
+                <table style="width:100%; border-collapse:collapse; margin-top:12px; font-size:0.8125rem">
                     <thead>
-                        <tr style="background:${bgHeader}; border-bottom:2px solid ${borderColor};">
-                            <th style="padding:10px 14px; text-align:right; font-weight:600; color:${textColor};">שם הרגל</th>
-                            <th style="padding:10px 14px; text-align:center; font-weight:600; color:${textColor};">ציון ${comparisonMonthDisplay}</th>
-                            <th style="padding:10px 14px; text-align:center; font-weight:600; color:${textColor};">ממוצע כולל</th>
-                            <th style="padding:10px 14px; text-align:center; font-weight:600; color:${textColor};">סטטוס</th>
+                        <tr style="background:${bgHeader}; border-bottom:2px solid ${borderColor}">
+                            <th style="padding:10px 14px; text-align:right; font-weight:600; color:${textColor}">שם הרגל</th>
+                            <th style="padding:10px 14px; text-align:center; font-weight:600; color:${textColor}">ציון ${comparisonMonthDisplay}</th>
+                            <th style="padding:10px 14px; text-align:center; font-weight:600; color:${textColor}">ממוצע כולל</th>
+                            <th style="padding:10px 14px; text-align:center; font-weight:600; color:${textColor}">סטטוס</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -846,22 +841,22 @@
                 const isArchived = habit.archived;
                 const rowBg = isArchived ? bgArchived : bgActive;
                 const rowOpacity = isArchived ? 'opacity: 0.85;' : '';
-                const statusBg = isArchived ? (dark ? '#475569' : '#cbd5e1') : '#3b82f6';
-                const statusColor = isArchived ? (dark ? '#e2e8f0' : '#475569') : 'white';
+                const statusBg = isArchived ? 'var(--color-surface-container-highest)' : 'var(--color-primary)';
+                const statusColor = isArchived ? 'var(--color-on-surface-variant)' : 'var(--color-on-primary)';
                 const statusText = isArchived ? 'ארכיון' : 'פעיל';
                 
                 html += `
                     <tr style="background:${rowBg}; border-right:4px solid ${themeColor}; border-bottom:1px solid ${borderColor}; ${rowOpacity}">
-                        <td style="padding:12px 14px;">
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <span style="width:10px; height:10px; border-radius:50%; background:${themeColor}; flex-shrink:0;"></span>
-                                <span style="font-weight:600; color:${isArchived ? textColor : (dark ? '#e2e8f0' : '#0f172a')};">${esc(habit.title)}</span>
+                        <td style="padding:12px 14px">
+                            <div style="display:flex; align-items:center; gap:8px">
+                                <span style="width:10px; height:10px; border-radius:50%; background:${themeColor}; flex-shrink:0"></span>
+                                <span style="font-weight:600; color:${isArchived ? textColor : 'var(--color-on-surface)'}">${esc(habit.title)}</span>
                             </div>
                         </td>
-                        <td style="padding:12px 14px; text-align:center; font-weight:700; color:${getScoreColor(mStats.pct, habit, mStats.text)};">${esc(mStats.text)}</td>
-                        <td style="padding:12px 14px; text-align:center; font-weight:700; color:${getScoreColor(parseInt(totalAvg) || 0, habit, totalAvg)};">${esc(totalAvg)}</td>
-                        <td style="padding:12px 14px; text-align:center;">
-                            <span style="display:inline-block; padding:3px 10px; background:${statusBg}; color:${statusColor}; border-radius:12px; font-size:11px; font-weight:600;">${statusText}</span>
+                        <td style="padding:12px 14px; text-align:center; font-weight:700; color:${getScoreColor(mStats.pct, habit, mStats.text)}">${esc(mStats.text)}</td>
+                        <td style="padding:12px 14px; text-align:center; font-weight:700; color:${getScoreColor(parseInt(totalAvg) || 0, habit, totalAvg)}">${esc(totalAvg)}</td>
+                        <td style="padding:12px 14px; text-align:center">
+                            <span style="display:inline-block; padding:3px 10px; background:${statusBg}; color:${statusColor}; border-radius: var(--radius); font-size:var(--text-micro); font-weight:600">${statusText}</span>
                         </td>
                     </tr>
                 `;
@@ -870,10 +865,10 @@
             html += `
                     </tbody>
                 </table>
-                <div style="margin-top:12px; padding:10px 12px; background:${dark ? '#1e3a5f' : '#eff6ff'}; border-right:3px solid #3b82f6; border-radius:6px; font-size:12px; color:${textColor}; line-height:1.5;">
-                    💡 <strong>הסבר:</strong> הרגלים פעילים מודגשים ברקע כחול. השתמש בכפתורי הניווט כדי להשוות בין חודשים שונים.
+                <div style="margin-top:12px; padding:10px 12px; background:var(--color-primary-container); border-right:3px solid var(--color-primary); border-radius: var(--radius); font-size:var(--text-meta); color:${textColor}; line-height:1.5">
+                    💡 <strong>הסבר:</strong> הרגלים פעילים מסומנים. השתמש בכפתורי הניווט כדי להשוות בין חודשים שונים.
                 </div>
-                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px">
                     <button class="btn-modal-cancel" onclick="closeComparisonModal()">סגור</button>
                 </div>
             `;
@@ -926,32 +921,31 @@
         function showAvgHabitsSelectionScreen() {
             const content = document.getElementById('avgHabitsModalContent');
             if (!content) return;
-            const dark = isDarkModeEnabled();
             const mutedColor = getMutedTextColor();
             const activeHabits = habits.filter(h => !h.archived);
             const archivedHabits = habits.filter(h => h.archived);
 
-            let html = `<h3 style="margin: 0 0 20px 0; text-align: center; font-size: 20px; color: ${dark ? '#e2e8f0' : '#0f172a'};">בחר הרגלים לממוצע</h3><div style="margin-bottom: 20px;">`;
+            let html = `<h3 style="margin: 0 0 20px 0; text-align: center; font-size: 1.25rem; color: var(--color-on-surface)">בחר הרגלים לממוצע</h3><div style="margin-bottom: 20px">`;
 
             if (activeHabits.length > 0) {
-                html += `<div style="margin-bottom: 16px; font-size: 14px; font-weight: 600; color: ${mutedColor};">הרגלים פעילים:</div>`;
+                html += `<div style="margin-bottom: 16px; font-size: var(--text-body-sm); font-weight: 600; color: ${mutedColor}">הרגלים פעילים:</div>`;
                 activeHabits.forEach(habit => {
                     const isChecked = avgHabitsSelectedHabits.has(habit.id);
                     const themeColor = getThemeColor(habit.theme);
-                    html += `<label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: ${dark ? '#1e293b' : '#f8fafc'}; border: 1px solid ${dark ? '#334155' : '#e2e8f0'}; border-radius: 8px; margin-bottom: 8px; cursor: pointer;" onmouseover="this.style.background='${dark ? '#293548' : '#f1f5f9'}'" onmouseout="this.style.background='${dark ? '#1e293b' : '#f8fafc'}'"><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleAvgHabit('${esc(habit.id)}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: ${themeColor};"><span style="width: 10px; height: 10px; border-radius: 50%; background: ${themeColor}; flex-shrink: 0;"></span><span style="flex: 1; font-size: 14px; color: ${dark ? '#e2e8f0' : '#0f172a'}; font-weight: 500;">${esc(habit.title)}</span></label>`;
+                    html += `<label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface-panel); border: 1px solid var(--color-outline-variant); border-radius: var(--radius); margin-bottom: 8px; cursor: pointer" onmouseover="this.style.background='var(--color-surface-container)'" onmouseout="this.style.background='var(--surface-panel)'"><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleAvgHabit('${esc(habit.id)}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: ${themeColor}"><span style="width: 10px; height: 10px; border-radius: 50%; background: ${themeColor}; flex-shrink: 0"></span><span style="flex: 1; font-size: var(--text-body-sm); color: var(--color-on-surface); font-weight: 500">${esc(habit.title)}</span></label>`;
                 });
             }
 
             if (archivedHabits.length > 0) {
-                html += `<div style="margin: 24px 0 16px 0; font-size: 14px; font-weight: 600; color: ${mutedColor};">ארכיון:</div>`;
+                html += `<div style="margin: 24px 0 16px 0; font-size: var(--text-body-sm); font-weight: 600; color: ${mutedColor}">ארכיון:</div>`;
                 archivedHabits.forEach(habit => {
                     const isChecked = avgHabitsSelectedHabits.has(habit.id);
                     const themeColor = getThemeColor(habit.theme);
-                    html += `<label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: ${dark ? '#1e293b' : '#f8fafc'}; border: 1px solid ${dark ? '#334155' : '#e2e8f0'}; border-radius: 8px; margin-bottom: 8px; cursor: pointer; opacity: 0.85;" onmouseover="this.style.background='${dark ? '#293548' : '#f1f5f9'}'; this.style.opacity='1'" onmouseout="this.style.background='${dark ? '#1e293b' : '#f8fafc'}'; this.style.opacity='0.85'"><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleAvgHabit('${esc(habit.id)}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: ${themeColor};"><span style="width: 10px; height: 10px; border-radius: 50%; background: ${themeColor}; flex-shrink: 0;"></span><span style="flex: 1; font-size: 14px; color: ${dark ? '#cbd5e1' : '#475569'}; font-weight: 500;">${esc(habit.title)}</span></label>`;
+                    html += `<label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface-panel); border: 1px solid var(--color-outline-variant); border-radius: var(--radius); margin-bottom: 8px; cursor: pointer; opacity: 0.85" onmouseover="this.style.background='var(--color-surface-container)'; this.style.opacity='1'" onmouseout="this.style.background='var(--surface-panel)'; this.style.opacity='0.85'"><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleAvgHabit('${esc(habit.id)}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: ${themeColor}"><span style="width: 10px; height: 10px; border-radius: 50%; background: ${themeColor}; flex-shrink: 0"></span><span style="flex: 1; font-size: var(--text-body-sm); color: var(--color-on-surface-variant); font-weight: 500">${esc(habit.title)}</span></label>`;
                 });
             }
 
-            html += `</div><div style="display: flex; gap: 10px; justify-content: center;"><button class="btn-modal-cancel" onclick="closeAvgHabitsModal()">ביטול</button><button class="btn-modal-save" onclick="showAvgHabitsResultScreen()" id="btnShowAvg" ${avgHabitsSelectedHabits.size < 1 ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>הצג ממוצע (<span id="avgSelectedCount">${avgHabitsSelectedHabits.size}</span>)</button></div>`;
+            html += `</div><div style="display: flex; gap: 10px; justify-content: center"><button class="btn-modal-cancel" onclick="closeAvgHabitsModal()">ביטול</button><button class="btn-modal-save" onclick="showAvgHabitsResultScreen()" id="btnShowAvg" ${avgHabitsSelectedHabits.size < 1 ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>הצג ממוצע (<span id="avgSelectedCount">${avgHabitsSelectedHabits.size}</span>)</button></div>`;
             content.innerHTML = html;
         }
 
@@ -977,9 +971,8 @@
             const selectedHabits = Array.from(avgHabitsSelectedHabits).map(id => habits.find(h => h.id === id)).filter(h => h);
             if (selectedHabits.length === 0) { closeAvgHabitsModal(); return; }
 
-            const dark = isDarkModeEnabled();
-            const textColor = dark ? '#cbd5e1' : '#475569';
-            const borderColor = dark ? '#475569' : '#e2e8f0';
+            const textColor = 'var(--color-on-surface-variant)';
+            const borderColor = 'var(--color-outline-variant)';
 
             // כל מפתחות החודשים מכל ההרגלים שנבחרו
             const allMonthKeys = new Set();
@@ -1002,23 +995,23 @@
                 return { label: monthKey, pct: avg };
             }).filter(r => r.pct !== null);
 
-            let html = `<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;"><h3 style="margin: 0; font-size: 20px; color: ${dark ? '#e2e8f0' : '#0f172a'};">ממוצע הרגלים ספציפיים</h3><button class="btn-edit-habit-trigger" onclick="showAvgHabitsSelectionScreen()" style="font-size: 13px; padding: 6px 14px;">שנה בחירה</button></div>`;
+            let html = `<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px"><h3 style="margin: 0; font-size: 1.25rem; color: var(--color-on-surface)">ממוצע הרגלים ספציפיים</h3><button class="btn-edit-habit-trigger" onclick="showAvgHabitsSelectionScreen()" style="font-size: 0.8125rem; padding: 6px 14px">שנה בחירה</button></div>`;
 
             if (rows.length === 0) {
-                html += `<div style="text-align:center; color:${textColor}; padding: 24px; font-size: 13px;">אין חודשים עם נתונים לכל ההרגלים שנבחרו</div>`;
+                html += `<div style="text-align:center; color:${textColor}; padding: 24px; font-size: 0.8125rem">אין חודשים עם נתונים לכל ההרגלים שנבחרו</div>`;
             } else {
                 const pcts = rows.map(r => r.pct);
                 const minPct = Math.min(...pcts);
                 const maxPct = Math.max(...pcts);
-                html += `<div style="display: flex; flex-direction: column; gap: 8px;">`;
+                html += `<div style="display: flex; flex-direction: column; gap: 8px">`;
                 rows.forEach(r => {
                     const color = getRelativeSpectrumColor(r.pct, minPct, maxPct);
-                    html += `<div style="display:flex; justify-content:space-between; align-items:center; padding:11px 16px; border-radius:8px; border:1px solid ${borderColor}; background:${dark ? '#1e293b' : '#f8fafc'};"><span style="font-size:13px; color:${textColor}; font-weight:600;">${r.label}</span><span style="font-size:16px; font-weight:700; color:${color};">${r.pct}%</span></div>`;
+                    html += `<div style="display:flex; justify-content:space-between; align-items:center; padding:11px 16px; border-radius: var(--radius); border:1px solid ${borderColor}; background:var(--surface-panel)"><span style="font-size:0.8125rem; color:${textColor}; font-weight:600">${r.label}</span><span style="font-size:var(--text-body); font-weight:700; color:${color}">${r.pct}%</span></div>`;
                 });
                 html += `</div>`;
             }
 
-            html += `<div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;"><button class="btn-modal-cancel" onclick="closeAvgHabitsModal()">סגור</button></div>`;
+            html += `<div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px"><button class="btn-modal-cancel" onclick="closeAvgHabitsModal()">סגור</button></div>`;
             content.innerHTML = html;
         }
         // ---- סיום מודל ממוצע הרגלים ספציפיים ----

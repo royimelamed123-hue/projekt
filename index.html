@@ -5,11 +5,10 @@
     <title>קניין הרגלים אוצריא</title>
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/modal.css">
-    <link rel="stylesheet" href="css/modal-dark.css">
 </head>
 <body>
 
-    <button id="undoFloatingBtn" onclick="undoLastAction()" style="display:none; position:fixed; bottom:20px; left:20px; z-index:2000; background:#0f172a; color:#fff; border:none; border-radius:24px; padding:10px 18px; font-size:13px; font-weight:600; box-shadow:0 4px 12px rgba(0,0,0,0.25); cursor:pointer; align-items:center; gap:6px; direction:rtl;">
+    <button id="undoFloatingBtn" onclick="undoLastAction()" style="display:none; position:fixed; bottom:20px; left:20px; z-index:2000; background:var(--color-inverse-surface); color:var(--color-on-inverse-surface); border:none; border-radius: var(--radius); padding:10px 18px; font-size:0.8125rem; font-weight:600; box-shadow:0 4px 12px color-mix(in srgb, var(--color-shadow) 25%, transparent); cursor:pointer; align-items:center; gap:6px; direction:rtl">
         <span>↩ בטל פעולה אחרונה</span>
     </button>
 
@@ -21,30 +20,6 @@
                 <div id="hebrewDateBadge" class="date-badge">טוען תאריך...</div>
                 <button class="btn-day-nav" onclick="adjustMainScreenDay(1)" title="יום הבא">←</button>
                 <button id="btnMainJumpToday" class="btn-jump-today-main" onclick="resetMainScreenToToday()">חזרה להיום</button>
-                <label class="theme-toggle-switch" title="החלף מצב כהה/בהיר">
-                    <input type="checkbox" id="btnDarkModeToggle" onchange="toggleDarkMode()">
-                    <span class="theme-toggle-track">
-                        <span class="theme-toggle-icon theme-toggle-icon-sun">
-                            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                                <circle cx="12" cy="12" r="4"></circle>
-                                <line x1="12" y1="2" x2="12" y2="4"></line>
-                                <line x1="12" y1="20" x2="12" y2="22"></line>
-                                <line x1="4.2" y1="4.2" x2="5.6" y2="5.6"></line>
-                                <line x1="18.4" y1="18.4" x2="19.8" y2="19.8"></line>
-                                <line x1="2" y1="12" x2="4" y2="12"></line>
-                                <line x1="20" y1="12" x2="22" y2="12"></line>
-                                <line x1="4.2" y1="19.8" x2="5.6" y2="18.4"></line>
-                                <line x1="18.4" y1="5.6" x2="19.8" y2="4.2"></line>
-                            </svg>
-                        </span>
-                        <span class="theme-toggle-icon theme-toggle-icon-moon">
-                            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                            </svg>
-                        </span>
-                        <span class="theme-toggle-knob"></span>
-                    </span>
-                </label>
             </div>
         </header>
 
@@ -63,38 +38,38 @@
             </div>
         </div>
 
-        <div class="action-bar" style="gap: 8px;">
+        <div class="action-bar" style="gap: 8px">
             <button class="btn-primary" onclick="openHabitConfigModal(false)">הוסף הרגל</button>
             <button class="btn-edit-habit-trigger" onclick="openBackupModal()" title="ייבוא, ייצוא וגיבוי אוטומטי">ייבוא / ייצוא</button>
             <button class="btn-edit-habit-trigger" onclick="toggleArchiveView()" id="btnShowArchive">פתח ארכיון</button>
         </div>
 
-        <div style="margin-bottom: 14px;">
-            <input type="text" id="habitSearchInput" placeholder="🔎 חיפוש הרגל..." oninput="renderHabits()" style="width: 100%; box-sizing: border-box; padding: 8px 14px; border: 1px solid var(--divider-color, #cbd5e1); border-radius: 10px; font-size: 14px; background: var(--input-background-color, #ffffff); color: var(--text-color, #1e293b);">
+        <div style="margin-bottom: 14px">
+            <input type="text" id="habitSearchInput" placeholder="🔎 חיפוש הרגל..." oninput="renderHabits()" style="width: 100%; box-sizing: border-box; padding: 8px 14px; border: 1px solid var(--divider-color, var(--color-outline-variant)); border-radius: var(--radius); font-size: var(--text-body-sm); background: var(--input-background-color, var(--surface-card)); color: var(--text-color, var(--color-on-surface))">
         </div>
 
-        <div id="dragHintMessage" style="display:none; text-align: center; font-size: 12px; color: #94a3b8; margin-bottom: 12px;">💡 ניתן לשנות את סדר ההרגלים על ידי גרירת הידית <span style="letter-spacing: -2px;">⠿⠿</span></div>
+        <div id="dragHintMessage" style="display:none; text-align: center; font-size: var(--text-meta); color: var(--color-on-surface-variant); margin-bottom: 12px">💡 ניתן לשנות את סדר ההרגלים על ידי גרירת הידית <span style="letter-spacing: -2px">⠿⠿</span></div>
 
-        <div style="text-align: center; margin-bottom: 14px;">
-            <button class="btn-edit-habit-trigger" onclick="openComparisonModal()" style="font-size: 14px; padding: 8px 18px;">
+        <div style="text-align: center; margin-bottom: 14px">
+            <button class="btn-edit-habit-trigger" onclick="openComparisonModal()" style="font-size: var(--text-body-sm); padding: 8px 18px">
                 השווה הרגלים
             </button>
-            <button class="btn-edit-habit-trigger" onclick="openAvgHabitsModal()" style="font-size: 14px; padding: 8px 18px;">
+            <button class="btn-edit-habit-trigger" onclick="openAvgHabitsModal()" style="font-size: var(--text-body-sm); padding: 8px 18px">
                 ממוצע הרגלים ספציפיים
             </button>
         </div>
 
         <div id="habitsGrid" class="habits-grid"></div>
-        <div id="archiveSection" style="margin-top: 20px; display: none;"></div>
+        <div id="archiveSection" style="margin-top: 20px; display: none"></div>
     </div>
 
         <div id="monthViewScreen" class="month-view-container">
         <div class="month-view-header">
-            <div style="display: flex; align-items: center; gap: 8px; justify-content: center; margin-bottom: 10px;">
-                <span style="font-size: 20px; font-weight: 700; color: var(--text-color, #0f172a); white-space: nowrap;">מציג הרגל:</span>
-                <select id="habitSelectDropdown" class="month-select-dropdown" style="font-size: 20px; font-weight: 700; min-width: 200px;" onchange="onHabitSelectChange()"></select>
+            <div style="display: flex; align-items: center; gap: 8px; justify-content: center; margin-bottom: 10px">
+                <span style="font-size: 1.25rem; font-weight: 700; color: var(--text-color, var(--color-on-surface)); white-space: nowrap">מציג הרגל:</span>
+                <select id="habitSelectDropdown" class="month-select-dropdown" style="font-size: 1.25rem; font-weight: 700; min-width: 200px" onchange="onHabitSelectChange()"></select>
             </div>
-            <div style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap; justify-content: center; margin-bottom: 10px;">
+            <div style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap; justify-content: center; margin-bottom: 10px">
                 <div class="day-navigation-container" style="margin-bottom: 0;">
                     <button class="btn-day-nav" onclick="adjustBrowsingMonth(-1)" title="חודש קודם">→</button>
                     <div id="monthDisplayBadge" class="date-badge">טוען חודש...</div>
@@ -126,27 +101,27 @@
             </div>
         </div>
 
-        <div class="stats-grid" style="margin-top:8px;">
+        <div class="stats-grid" style="margin-top:8px">
             <div class="stat-card">
                 <div class="label">הצלחות</div>
-                <div id="monthCountDone" class="value" style="color:#22c55e;">-</div>
+                <div id="monthCountDone" class="value" style="color:var(--habit-success)">-</div>
             </div>
             <div class="stat-card">
                 <div class="label">אונסים</div>
-                <div id="monthCountForce" class="value" style="color:#94a3b8;">-</div>
+                <div id="monthCountForce" class="value" style="color:var(--color-on-surface-variant)">-</div>
             </div>
             <div class="stat-card">
                 <div class="label">פספוסים</div>
-                <div id="monthCountMiss" class="value" style="color:#ef4444;">-</div>
+                <div id="monthCountMiss" class="value" style="color:var(--color-error)">-</div>
             </div>
         </div>
 
         <div class="month-content-layout">
             <div class="calendar-section">
-                <div style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
-                    <div id="tabCalendar" class="type-radio-btn active" onclick="switchMonthTab('calendar')" style="font-size: 13px; padding: 6px 14px;">לוח חודשי</div>
-                    <div id="tabGraph" class="type-radio-btn" onclick="switchMonthTab('graph')" style="font-size: 13px; padding: 6px 14px;">גרף</div>
-                    <div id="tabComparison" class="type-radio-btn" onclick="switchMonthTab('comparison')" style="font-size: 13px; padding: 6px 14px;">השוואה</div>
+                <div style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap">
+                    <div id="tabCalendar" class="type-radio-btn active" onclick="switchMonthTab('calendar')" style="font-size: 0.8125rem; padding: 6px 14px">לוח חודשי</div>
+                    <div id="tabGraph" class="type-radio-btn" onclick="switchMonthTab('graph')" style="font-size: 0.8125rem; padding: 6px 14px">גרף</div>
+                    <div id="tabComparison" class="type-radio-btn" onclick="switchMonthTab('comparison')" style="font-size: 0.8125rem; padding: 6px 14px">השוואה</div>
                 </div>
 
                 <div id="calendarView">
@@ -159,15 +134,15 @@
                         <div class="calendar-week-header">ו</div>
                         <div class="calendar-week-header">ש</div>
                     </div>
-                    <div id="fullMonthGrid" class="calendar-wrapper" style="margin-top: 8px;"></div>
+                    <div id="fullMonthGrid" class="calendar-wrapper" style="margin-top: 8px"></div>
                 </div>
 
-                <div id="graphView" style="display: none; padding: 8px 0;">
-                    <canvas id="monthGraphCanvas" style="width: 100%; height: 280px;"></canvas>
+                <div id="graphView" style="display: none; padding: 8px 0">
+                    <canvas id="monthGraphCanvas" style="width: 100%; height: 280px"></canvas>
                 </div>
 
-                <div id="comparisonView" style="display: none; padding: 4px 0;">
-                    <div id="comparisonList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+                <div id="comparisonView" style="display: none; padding: 4px 0">
+                    <div id="comparisonList" style="display: flex; flex-direction: column; gap: 8px"></div>
                 </div>
             </div>
             
@@ -191,7 +166,7 @@
                 </div>
                 <div>
                     <div class="modal-section-title">2. תוכן ההערה:</div>
-                    <textarea id="modalNoteText" class="modal-textarea" placeholder="הקלד את ההערה כאן..." style="min-height: 66px;" oninput="autoResize(this)"></textarea>
+                    <textarea id="modalNoteText" class="modal-textarea" placeholder="הקלד את ההערה כאן..." style="min-height: 66px" oninput="autoResize(this)"></textarea>
                 </div>
             </div>
             <div class="modal-actions">
@@ -202,13 +177,13 @@
     </div>
 
     <div id="applyScoreModal" class="modal-overlay" style="display:none;">
-        <div class="modal-card" style="max-width:420px;">
+        <div class="modal-card" style="max-width:420px">
             <h4>החל ציונים על הרגלים</h4>
-            <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
-                <button id="applyScoreToggleAll" class="btn-modal-cancel" style="padding:4px 12px; font-size:12px;" onclick="toggleApplyScoreAll()">סמן הכל</button>
+            <div style="display:flex; justify-content:flex-end; margin-bottom:8px">
+                <button id="applyScoreToggleAll" class="btn-modal-cancel" style="padding:4px 12px; font-size:var(--text-meta)" onclick="toggleApplyScoreAll()">סמן הכל</button>
             </div>
-            <div id="applyScoreList" style="max-height:300px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:8px; padding:8px;"></div>
-            <div class="modal-actions" style="margin-top:12px;">
+            <div id="applyScoreList" style="max-height:300px; overflow-y:auto; border:1px solid var(--color-outline-variant); border-radius: var(--radius); padding:8px"></div>
+            <div class="modal-actions" style="margin-top:12px">
                 <button class="btn-modal-save" onclick="confirmApplyScoreToSelected()">החל</button>
                 <button class="btn-modal-cancel" onclick="document.getElementById('applyScoreModal').style.display='none'">ביטול</button>
             </div>
@@ -216,19 +191,19 @@
     </div>
 
     <div id="importChoiceModal" class="modal-overlay" style="display:none;">
-        <div class="modal-card" style="max-width:360px; text-align:center;">
+        <div class="modal-card" style="max-width:360px; text-align:center">
             <h4 id="importChoiceTitle">ייבוא הרגלים</h4>
-            <p id="importChoiceMsg" style="margin:12px 0; font-size:14px;"></p>
-            <div class="modal-actions" style="flex-direction:column; gap:10px;">
+            <p id="importChoiceMsg" style="margin:12px 0; font-size:var(--text-body-sm)"></p>
+            <div class="modal-actions" style="flex-direction:column; gap:10px">
                 <button class="btn-modal-save" onclick="confirmImport('overwrite')">דרוס נתונים קיימים</button>
-                <button class="btn-modal-save" style="background:#0ea5e9;" onclick="confirmImport('append')">צרף לנתונים קיימים</button>
+                <button class="btn-modal-save" style="background:var(--color-secondary); color:var(--color-on-secondary)" onclick="confirmImport('append')">צרף לנתונים קיימים</button>
                 <button class="btn-modal-cancel" onclick="cancelImport()">בטל ייבוא</button>
             </div>
         </div>
     </div>
 
     <div id="comparisonModal" class="modal-overlay" style="display: none;">
-        <div class="modal-card" style="max-width: 900px; max-height: 90vh; overflow-y: auto;">
+        <div class="modal-card" style="max-width: 900px; max-height: 90vh; overflow-y: auto">
             <div id="comparisonModalContent"></div>
         </div>
     </div>
@@ -248,7 +223,7 @@
 
             <div>
                 <div class="modal-section-title">סימניה (לחץ על השם כדי לשנות):</div>
-                <div id="habitColorSwatches" style="display: flex; gap: 8px; flex-wrap: wrap;"></div>
+                <div id="habitColorSwatches" style="display: flex; gap: 8px; flex-wrap: wrap"></div>
             </div>
 
             <div>
@@ -267,16 +242,16 @@
 
 
             <div id="weeklyConfigSection" class="targets-config-section" style="display: none;">
-                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                <div style="display: flex; gap: 10px; margin-bottom: 10px">
                     <div id="weeklyModeUniform" class="type-radio-btn active" onclick="setWeeklyMode('uniform')">כל הימים אותה כמות</div>
                     <div id="weeklyModeCustom" class="type-radio-btn" onclick="setWeeklyMode('custom')">שונה מיום ליום</div>
                 </div>
-                <div id="weeklyUniformSection" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
-                    <label style="font-size: 13px; font-weight: 600; color: #475569; white-space: nowrap;">כמות פעמים ביום:</label>
-                    <input type="number" id="weeklyUniformTargetInput" min="1" value="1" style="width: 60px; text-align: center; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px; font-size: 14px; font-weight: 600;">
+                <div id="weeklyUniformSection" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface-panel); border: 1px solid var(--color-outline-variant); border-radius: var(--radius)">
+                    <label style="font-size: 0.8125rem; font-weight: 600; color: var(--color-on-surface-variant); white-space: nowrap">כמות פעמים ביום:</label>
+                    <input type="number" id="weeklyUniformTargetInput" min="1" value="1" style="width: 60px; text-align: center; border: 1px solid var(--color-outline-variant); border-radius: var(--radius); padding: 4px 6px; font-size: var(--text-body-sm); font-weight: 600">
                 </div>
                 <div id="weeklyCustomSection" style="display: none;">
-                    <div class="modal-section-title" style="margin-bottom: 4px;">כמות פעמים לכל יום:</div>
+                    <div class="modal-section-title" style="margin-bottom: 4px">כמות פעמים לכל יום:</div>
                     <div class="days-targets-inputs-grid">
                         <div class="day-target-box" id="weeklyTargetBox-0"><span>א'</span><input type="number" id="weeklyTargetDay-0" min="1" value="1"></div>
                         <div class="day-target-box" id="weeklyTargetBox-1"><span>ב'</span><input type="number" id="weeklyTargetDay-1" min="1" value="1"></div>
@@ -292,64 +267,64 @@
 
             <!-- בחירת שיטת חישוב -->
             <div>
-                <div class="modal-section-title" style="margin-bottom: 6px;">שיטת חישוב ציון:</div>
-                <div style="display: flex; flex-direction: column; gap: 6px;">
-                    <label id="scoreMethodLabel-additive" onclick="setScoreMethod('additive')" style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; padding:8px 10px; border-radius:8px; border:1.5px solid #e2e8f0; background:#f8fafc;">
-                        <input type="radio" name="scoreMethod" id="scoreMethodRadio-additive" value="additive" style="margin-top:2px; flex-shrink:0;">
+                <div class="modal-section-title" style="margin-bottom: 6px">שיטת חישוב ציון:</div>
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                    <label id="scoreMethodLabel-additive" onclick="setScoreMethod('additive')" style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; padding:8px 10px; border-radius: var(--radius); border:1.5px solid var(--color-outline-variant); background:var(--surface-panel)">
+                        <input type="radio" name="scoreMethod" id="scoreMethodRadio-additive" value="additive" style="margin-top:2px; flex-shrink:0">
                         <div>
-                            <div style="font-size:13px; font-weight:700; color:#0f172a;">עשה טוב</div>
-                            <div id="scoreMethodDesc-additive" style="font-size:11px; color:#64748b; margin-top:2px;">מתחילים את החודש ב-0 ועולים מעלה עם כל <span style="color:#22a84a; font-weight:600;">הצלחה</span></div>
+                            <div style="font-size:0.8125rem; font-weight:700; color:var(--color-on-surface)">עשה טוב</div>
+                            <div id="scoreMethodDesc-additive" style="font-size:var(--text-micro); color:var(--color-on-surface-variant); margin-top:2px">מתחילים את החודש ב-0 ועולים מעלה עם כל <span style="color:var(--habit-success); font-weight:600">הצלחה</span></div>
                         </div>
                     </label>
-                    <label id="scoreMethodLabel-subtractive" onclick="setScoreMethod('subtractive')" style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; padding:8px 10px; border-radius:8px; border:1.5px solid #e2e8f0; background:#f8fafc;">
-                        <input type="radio" name="scoreMethod" id="scoreMethodRadio-subtractive" value="subtractive" style="margin-top:2px; flex-shrink:0;">
+                    <label id="scoreMethodLabel-subtractive" onclick="setScoreMethod('subtractive')" style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; padding:8px 10px; border-radius: var(--radius); border:1.5px solid var(--color-outline-variant); background:var(--surface-panel)">
+                        <input type="radio" name="scoreMethod" id="scoreMethodRadio-subtractive" value="subtractive" style="margin-top:2px; flex-shrink:0">
                         <div>
-                            <div style="font-size:13px; font-weight:700; color:#0f172a;">סור מרע</div>
-                            <div id="scoreMethodDesc-subtractive" style="font-size:11px; color:#64748b; margin-top:2px;">מתחילים את החודש ב-100 ויורדים עם כל <span style="color:#e74c3c; font-weight:600;">פספוס</span></div>
+                            <div style="font-size:0.8125rem; font-weight:700; color:var(--color-on-surface)">סור מרע</div>
+                            <div id="scoreMethodDesc-subtractive" style="font-size:var(--text-micro); color:var(--color-on-surface-variant); margin-top:2px">מתחילים את החודש ב-100 ויורדים עם כל <span style="color:var(--color-error); font-weight:600">פספוס</span></div>
                         </div>
                     </label>
-                    <label id="scoreMethodLabel-static" onclick="setScoreMethod('static')" style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; padding:8px 10px; border-radius:8px; border:1.5px solid #e2e8f0; background:#f8fafc;">
-                        <input type="radio" name="scoreMethod" id="scoreMethodRadio-static" value="static" style="margin-top:2px; flex-shrink:0;">
+                    <label id="scoreMethodLabel-static" onclick="setScoreMethod('static')" style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; padding:8px 10px; border-radius: var(--radius); border:1.5px solid var(--color-outline-variant); background:var(--surface-panel)">
+                        <input type="radio" name="scoreMethod" id="scoreMethodRadio-static" value="static" style="margin-top:2px; flex-shrink:0">
                         <div>
-                            <div style="font-size:13px; font-weight:700; color:#0f172a;">דע את מקומך</div>
-                            <div id="scoreMethodDesc-static" style="font-size:11px; color:#64748b; margin-top:2px;">מצב נתון של <span style="color:#22a84a; font-weight:600;">הצלחה</span> מול <span style="color:#e74c3c; font-weight:600;">פספוס</span></div>
+                            <div style="font-size:0.8125rem; font-weight:700; color:var(--color-on-surface)">דע את מקומך</div>
+                            <div id="scoreMethodDesc-static" style="font-size:var(--text-micro); color:var(--color-on-surface-variant); margin-top:2px">מצב נתון של <span style="color:var(--habit-success); font-weight:600">הצלחה</span> מול <span style="color:var(--color-error); font-weight:600">פספוס</span></div>
                         </div>
                     </label>
                 </div>
-                <div style="display: flex; gap: 8px; margin-top: 7px; flex-wrap: wrap;">
-                    <button type="button" id="btnScoreMethodDefaultToggle" onclick="toggleScoreMethodDefaultMark()" style="flex:1; min-width:0; font-family:inherit; font-size:11px; font-weight:700; padding:5px 8px; border-radius:7px; border:1.5px solid #2563eb; background:#eff6ff; color:#1d4ed8; cursor:pointer; white-space:nowrap; transition: all 0.18s;">שמור להרגלים הבאים</button>
-                    <button type="button" id="btnScoreMethodApplyAllToggle" onclick="toggleScoreMethodApplyAllMark()" style="flex:1; min-width:0; font-family:inherit; font-size:11px; font-weight:700; padding:5px 8px; border-radius:7px; border:1.5px solid #7c3aed; background:#f5f3ff; color:#6d28d9; cursor:pointer; white-space:nowrap; transition: all 0.18s;">עדכן הרגלים קיימים</button>
+                <div style="display: flex; gap: 8px; margin-top: 7px; flex-wrap: wrap">
+                    <button type="button" id="btnScoreMethodDefaultToggle" onclick="toggleScoreMethodDefaultMark()" style="flex:1; min-width:0; font-family: var(--font-ui); font-size:var(--text-micro); font-weight:700; padding:5px 8px; border-radius: var(--radius); border:1.5px solid var(--color-primary); background:var(--color-primary-container); color:var(--color-primary); cursor:pointer; white-space:nowrap; transition: all 0.18s">שמור להרגלים הבאים</button>
+                    <button type="button" id="btnScoreMethodApplyAllToggle" onclick="toggleScoreMethodApplyAllMark()" style="flex:1; min-width:0; font-family: var(--font-ui); font-size:var(--text-micro); font-weight:700; padding:5px 8px; border-radius: var(--radius); border:1.5px solid var(--color-tertiary); background:var(--color-tertiary-container); color:var(--color-on-tertiary-container); cursor:pointer; white-space:nowrap; transition: all 0.18s">עדכן הרגלים קיימים</button>
                 </div>
             </div>
 
-            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 10px;">
-                <div style="display: flex; align-items: flex-start; gap: 10px;">
-                    <div style="flex: 1; font-size: 10px; color: #64748b; line-height: 1.6;">
-                        מכתב מאליהו מסביר שהמלחמה של כל אחד עם היצר היא כמו שתי מדינות: יש את <span style="color:#e74c3c; font-weight:600;">מדינת האויב</span> ששם אין לנו יד ורגל, <span style="color:#22a84a; font-weight:600;">המדינה שלנו</span> ששם אין לאויב יד ורגל, <span style="color:#d97706; font-weight:600;">וגבול המלחמה</span> ששם מתבצעת המלחמה.<br>
-                        יצרתי אפשרות לבדוק מה נמצא <span style="color:#22a84a; font-weight:600;">בשטח שלנו</span> (מעל קניין), מה <span style="color:#e74c3c; font-weight:600;">בשטח האויב</span> (מתחת להגזמה) ומה <span style="color:#d97706; font-weight:600;">בגבול המלחמה</span> (בין לבין).<br>
-                        תבחר את ציון <span style="color:#22a84a; font-weight:600;">השטח שלך</span> ואת ציון <span style="color:#e74c3c; font-weight:600;">שטח האויב</span> — בסוף החודש תבדוק לאן שייך הרגל זה.<br>
-                        ניתן להגדיר רק קניין — אז מעליו הציון יהיה <span style="color:#22a84a; font-weight:600;">ירוק</span> ומתחתיו <span style="color:#e74c3c; font-weight:600;">אדום</span>.<br>
-                        או רק הגזמה — אז מעליה <span style="color:#22a84a; font-weight:600;">ירוק</span> ומתחתיה <span style="color:#e74c3c; font-weight:600;">אדום</span>.
+            <div style="background: var(--surface-panel); border: 1px solid var(--color-outline-variant); border-radius: var(--radius); padding: 6px 10px">
+                <div style="display: flex; align-items: flex-start; gap: 10px">
+                    <div style="flex: 1; font-size: 0.625rem; color: var(--color-on-surface-variant); line-height: 1.6">
+                        מכתב מאליהו מסביר שהמלחמה של כל אחד עם היצר היא כמו שתי מדינות: יש את <span style="color:var(--color-error); font-weight:600">מדינת האויב</span> ששם אין לנו יד ורגל, <span style="color:var(--habit-success); font-weight:600">המדינה שלנו</span> ששם אין לאויב יד ורגל, <span style="color:var(--surface-warning); font-weight:600">וגבול המלחמה</span> ששם מתבצעת המלחמה.<br>
+                        יצרתי אפשרות לבדוק מה נמצא <span style="color:var(--habit-success); font-weight:600">בשטח שלנו</span> (מעל קניין), מה <span style="color:var(--color-error); font-weight:600">בשטח האויב</span> (מתחת להגזמה) ומה <span style="color:var(--surface-warning); font-weight:600">בגבול המלחמה</span> (בין לבין).<br>
+                        תבחר את ציון <span style="color:var(--habit-success); font-weight:600">השטח שלך</span> ואת ציון <span style="color:var(--color-error); font-weight:600">שטח האויב</span> — בסוף החודש תבדוק לאן שייך הרגל זה.<br>
+                        ניתן להגדיר רק קניין — אז מעליו הציון יהיה <span style="color:var(--habit-success); font-weight:600">ירוק</span> ומתחתיו <span style="color:var(--color-error); font-weight:600">אדום</span>.<br>
+                        או רק הגזמה — אז מעליה <span style="color:var(--habit-success); font-weight:600">ירוק</span> ומתחתיה <span style="color:var(--color-error); font-weight:600">אדום</span>.
                     </div>
-                    <div style="display:flex; flex-direction:column; gap:3px; white-space:nowrap; font-size:10px; padding-top:2px; flex-shrink:0;">
-                        <span><span style="color:#22a84a;">■</span> ירוק = השטח שלנו</span>
-                        <span><span style="color:#e74c3c;">■</span> אדום = שטח האויב</span>
-                        <span><span style="color:#d97706;">■</span> כתום = גבול המלחמה</span>
-                    </div>
-                </div>
-                <div style="display: flex; gap: 10px; margin-top: 6px;">
-                    <div style="flex: 1;">
-                        <label style="font-size: 11px; font-weight: 600; color: #475569; display: block; margin-bottom: 2px;">ציון קניין — <span style="color:#22a84a;">השטח שלנו</span> (%)</label>
-                        <input type="number" min="0" max="100" step="1" id="passingScoreInput" style="width: 100%; text-align: center; border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px 6px; font-size: 13px; font-weight: 600; box-sizing: border-box;">
-                    </div>
-                    <div style="flex: 1;">
-                        <label style="font-size: 11px; font-weight: 600; color: #475569; display: block; margin-bottom: 2px;">ציון הגזמה — <span style="color:#e74c3c;">שטח האויב</span> (%)</label>
-                        <input type="number" min="0" max="100" step="1" id="minScoreInput" style="width: 100%; text-align: center; border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px 6px; font-size: 13px; font-weight: 600; box-sizing: border-box;">
+                    <div style="display:flex; flex-direction:column; gap:3px; white-space:nowrap; font-size:0.625rem; padding-top:2px; flex-shrink:0">
+                        <span><span style="color:var(--habit-success)">■</span> ירוק = השטח שלנו</span>
+                        <span><span style="color:var(--color-error)">■</span> אדום = שטח האויב</span>
+                        <span><span style="color:var(--surface-warning)">■</span> כתום = גבול המלחמה</span>
                     </div>
                 </div>
-                <div style="display: flex; gap: 8px; margin-top: 7px; flex-wrap: wrap;">
-                    <button type="button" id="btnScoreDefaultToggle" onclick="toggleScoreDefaultMark()" style="flex:1; min-width:0; font-family:inherit; font-size:11px; font-weight:700; padding:5px 8px; border-radius:7px; border:1.5px solid #2563eb; background:#eff6ff; color:#1d4ed8; cursor:pointer; white-space:nowrap; transition: all 0.18s;" title="סמן כדי לשמור ציונים אלו כברירת מחדל לכל ההרגלים הבאים">שמור להרגלים הבאים</button>
-                    <button type="button" id="btnScoreApplyAllToggle" onclick="toggleScoreApplyAllMark()" style="flex:1; min-width:0; font-family:inherit; font-size:11px; font-weight:700; padding:5px 8px; border-radius:7px; border:1.5px solid #7c3aed; background:#f5f3ff; color:#6d28d9; cursor:pointer; white-space:nowrap; transition: all 0.18s;" title="סמן כדי לעדכן את כל ההרגלים הקיימים עם ציונים אלו">עדכן הרגלים קיימים</button>
+                <div style="display: flex; gap: 10px; margin-top: 6px">
+                    <div style="flex: 1;">
+                        <label style="font-size: var(--text-micro); font-weight: 600; color: var(--color-on-surface-variant); display: block; margin-bottom: 2px">ציון קניין — <span style="color:var(--habit-success)">השטח שלנו</span> (%)</label>
+                        <input type="number" min="0" max="100" step="1" id="passingScoreInput" style="width: 100%; text-align: center; border: 1px solid var(--color-outline-variant); border-radius: var(--radius); padding: 3px 6px; font-size: 0.8125rem; font-weight: 600; box-sizing: border-box">
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="font-size: var(--text-micro); font-weight: 600; color: var(--color-on-surface-variant); display: block; margin-bottom: 2px">ציון הגזמה — <span style="color:var(--color-error)">שטח האויב</span> (%)</label>
+                        <input type="number" min="0" max="100" step="1" id="minScoreInput" style="width: 100%; text-align: center; border: 1px solid var(--color-outline-variant); border-radius: var(--radius); padding: 3px 6px; font-size: 0.8125rem; font-weight: 600; box-sizing: border-box">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px; margin-top: 7px; flex-wrap: wrap">
+                    <button type="button" id="btnScoreDefaultToggle" onclick="toggleScoreDefaultMark()" style="flex:1; min-width:0; font-family: var(--font-ui); font-size:var(--text-micro); font-weight:700; padding:5px 8px; border-radius: var(--radius); border:1.5px solid var(--color-primary); background:var(--color-primary-container); color:var(--color-primary); cursor:pointer; white-space:nowrap; transition: all 0.18s" title="סמן כדי לשמור ציונים אלו כברירת מחדל לכל ההרגלים הבאים">שמור להרגלים הבאים</button>
+                    <button type="button" id="btnScoreApplyAllToggle" onclick="toggleScoreApplyAllMark()" style="flex:1; min-width:0; font-family: var(--font-ui); font-size:var(--text-micro); font-weight:700; padding:5px 8px; border-radius: var(--radius); border:1.5px solid var(--color-tertiary); background:var(--color-tertiary-container); color:var(--color-on-tertiary-container); cursor:pointer; white-space:nowrap; transition: all 0.18s" title="סמן כדי לעדכן את כל ההרגלים הקיימים עם ציונים אלו">עדכן הרגלים קיימים</button>
                 </div>
             </div>
 
@@ -362,6 +337,7 @@
     </div>
 
     <!-- קבצי JavaScript מפוצלים — נטענים בסדר תלות (classic scripts, ללא ES modules) -->
+    <script src="js/theme.js"></script>
     <script src="js/constants.js"></script>
     <script src="js/storage.js"></script>
     <script src="js/access-lock.js"></script>
@@ -378,8 +354,8 @@
 
     <!-- Modal: אישור פעולה -->
     <div id="confirmModal" class="modal-overlay" style="display:none;">
-        <div class="modal-card" style="max-width:420px; text-align:center;">
-            <p id="confirmModalMessage" style="margin-bottom:18px; font-size:15px;"></p>
+        <div class="modal-card" style="max-width:420px; text-align:center">
+            <p id="confirmModalMessage" style="margin-bottom:18px; font-size:0.9375rem"></p>
             <div class="modal-actions" style="justify-content:center;">
                 <button class="btn-modal-save" id="confirmModalOk">אישור</button>
                 <button class="btn-modal-cancel" id="confirmModalCancel">ביטול</button>
@@ -389,7 +365,7 @@
 
     <!-- Modal: ממוצע הרגלים ספציפיים -->
     <div id="avgHabitsModal" class="modal-overlay" style="display: none;">
-        <div class="modal-card" style="max-width: 560px;">
+        <div class="modal-card" style="max-width: 560px">
             <div id="avgHabitsModalContent"></div>
         </div>
     </div>

@@ -132,7 +132,7 @@
                 modal.id = 'accessLockModal';
                 modal.className = 'modal-overlay';
                 modal.innerHTML = `
-                    <div class="modal-card" style="max-width: 520px;">
+                    <div class="modal-card" style="max-width: 520px">
                         <h4>הגדרות סיסמת כניסה</h4>
                         <div class="access-lock-note">
                             אפשר להפעיל סיסמה בכניסה כדי שלא כל מי שפותח את המחשב יראה את התוסף מיד.
@@ -143,27 +143,27 @@
                             <span>הפעלת סיסמת כניסה</span>
                         </label>
                         <div id="accessLockModeSection">
-                            <div class="modal-section-title" style="margin-bottom: 6px;">מתי לנעול את התוסף:</div>
-                            <div style="display: flex; flex-direction: column; gap: 6px;">
+                            <div class="modal-section-title" style="margin-bottom: 6px">מתי לנעול את התוסף:</div>
+                            <div style="display: flex; flex-direction: column; gap: 6px">
                                 <label class="access-lock-toggle-row" style="cursor: pointer;">
-                                    <input type="radio" name="lockMode" id="lockModeOnStart" value="onStart" style="accent-color: #2563eb; width: 15px; height: 15px; flex-shrink: 0;">
+                                    <input type="radio" name="lockMode" id="lockModeOnStart" value="onStart" style="accent-color: var(--color-primary); width: 15px; height: 15px; flex-shrink: 0">
                                     <div>
-                                        <div style="font-weight: 700; font-size: 13px;">נעילה בפתיחה בלבד</div>
-                                        <div style="font-size: 11px; color: #64748b; margin-top: 1px;">יבקש סיסמה רק כשפותחים את אוצריא מחדש</div>
+                                        <div style="font-weight: 700; font-size: 0.8125rem">נעילה בפתיחה בלבד</div>
+                                        <div style="font-size: var(--text-micro); color: var(--color-on-surface-variant); margin-top: 1px">יבקש סיסמה רק כשפותחים את אוצריא מחדש</div>
                                     </div>
                                 </label>
                                 <label class="access-lock-toggle-row" style="cursor: pointer;">
-                                    <input type="radio" name="lockMode" id="lockModeAlways" value="always" style="accent-color: #2563eb; width: 15px; height: 15px; flex-shrink: 0;">
+                                    <input type="radio" name="lockMode" id="lockModeAlways" value="always" style="accent-color: var(--color-primary); width: 15px; height: 15px; flex-shrink: 0">
                                     <div>
-                                        <div style="font-weight: 700; font-size: 13px;">נעילה בכל מעבר</div>
-                                        <div style="font-size: 11px; color: #64748b; margin-top: 1px;">יבקש סיסמה גם בכל מעבר לטאב אחר או תוסף אחר</div>
+                                        <div style="font-weight: 700; font-size: 0.8125rem">נעילה בכל מעבר</div>
+                                        <div style="font-size: var(--text-micro); color: var(--color-on-surface-variant); margin-top: 1px">יבקש סיסמה גם בכל מעבר לטאב אחר או תוסף אחר</div>
                                     </div>
                                 </label>
                                 <label class="access-lock-toggle-row" style="cursor: pointer;">
-                                    <input type="radio" name="lockMode" id="lockModeNone" value="none" style="accent-color: #2563eb; width: 15px; height: 15px; flex-shrink: 0;">
+                                    <input type="radio" name="lockMode" id="lockModeNone" value="none" style="accent-color: var(--color-primary); width: 15px; height: 15px; flex-shrink: 0">
                                     <div>
-                                        <div style="font-weight: 700; font-size: 13px;">ללא נעילה אוטומטית</div>
-                                        <div style="font-size: 11px; color: #64748b; margin-top: 1px;">הסיסמה קיימת אך התוסף לא ינעל אוטומטית</div>
+                                        <div style="font-weight: 700; font-size: 0.8125rem">ללא נעילה אוטומטית</div>
+                                        <div style="font-size: var(--text-micro); color: var(--color-on-surface-variant); margin-top: 1px">הסיסמה קיימת אך התוסף לא ינעל אוטומטית</div>
                                     </div>
                                 </label>
                             </div>
@@ -180,7 +180,7 @@
                             <div id="accessLockConfirmPasswordLabel" class="modal-section-title">אימות סיסמה חדשה:</div>
                             <input type="password" id="accessLockConfirmPasswordInput" class="modal-text-input" placeholder="הקלד שוב את הסיסמה" autocomplete="new-password">
                         </div>
-                        <div class="access-lock-note" style="margin-top: 2px;">
+                        <div class="access-lock-note" style="margin-top: 2px">
                             כדי להשאיר את הסיסמה הקיימת, אפשר לסמן שסיסמת הכניסה פעילה ולהשאיר את השדות החדשים ריקים.
                         </div>
                         <div id="accessLockSettingsMessage" class="access-lock-message"></div>

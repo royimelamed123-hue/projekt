@@ -370,10 +370,10 @@
             if (config.lastFailure && config.lastFailure.reason) {
                 const info = BACKUP_FAIL_INFO[config.lastFailure.reason] || BACKUP_FAIL_INFO.unknown;
                 failBlock = `
-                        <div style="padding:12px 14px; background:#fee2e2; border:1px solid #fca5a5; border-radius:10px;">
-                            <div style="font-size:13px; font-weight:700; color:#991b1b; margin-bottom:4px;">${esc(info.title || 'הגיבוי האוטומטי נכשל')}</div>
-                            <div style="font-size:12px; color:#991b1b; margin-bottom:3px;"><strong>הסיבה:</strong> ${esc(info.text)}</div>
-                            <div style="font-size:12px; color:#991b1b;"><strong>מה לעשות:</strong> ${esc(info.fix)}</div>
+                        <div style="padding:12px 14px; background:var(--color-error-container); border:1px solid var(--color-error); border-radius: var(--radius)">
+                            <div style="font-size:0.8125rem; font-weight:700; color:var(--color-error); margin-bottom:4px">${esc(info.title || 'הגיבוי האוטומטי נכשל')}</div>
+                            <div style="font-size:var(--text-meta); color:var(--color-error); margin-bottom:3px"><strong>הסיבה:</strong> ${esc(info.text)}</div>
+                            <div style="font-size:var(--text-meta); color:var(--color-error)"><strong>מה לעשות:</strong> ${esc(info.fix)}</div>
                         </div>`;
             }
 
@@ -387,36 +387,36 @@
             modal.id = 'backupModal';
             modal.className = 'modal-overlay';
             modal.innerHTML = `
-                <div class="modal-card" style="max-width: 440px;">
+                <div class="modal-card" style="max-width: 440px">
                     <h4>ייבוא / ייצוא גיבוי</h4>
 
-                    <div style="display:flex; flex-direction:column; gap:8px;">
+                    <div style="display:flex; flex-direction:column; gap:8px">
 ${failBlock}
 
-                        <div style="padding:12px 14px; background:var(--input-background-color,#f8fafc); border:1px solid var(--divider-color,#e2e8f0); border-radius:10px;">
-                            <div style="font-size:13px; font-weight:700; color:var(--text-color,#0f172a); margin-bottom:4px;">שמירת גיבוי</div>
-                            <div style="font-size:12px; color:#64748b; margin-bottom:10px;">שומר קובץ עם כל ההרגלים וההיסטוריה שלהם, במקום שתבחר (למשל שולחן עבודה או כונן חיצוני), כדי שתוכל להעביר אותו למכשיר אחר.</div>
+                        <div style="padding:12px 14px; background:var(--input-background-color,var(--surface-panel)); border:1px solid var(--divider-color,var(--color-outline-variant)); border-radius: var(--radius)">
+                            <div style="font-size:0.8125rem; font-weight:700; color:var(--text-color,var(--color-on-surface)); margin-bottom:4px">שמירת גיבוי</div>
+                            <div style="font-size:var(--text-meta); color:var(--color-on-surface-variant); margin-bottom:10px">שומר קובץ עם כל ההרגלים וההיסטוריה שלהם, במקום שתבחר (למשל שולחן עבודה או כונן חיצוני), כדי שתוכל להעביר אותו למכשיר אחר.</div>
                             <button class="btn-modal-save" style="width:100%;" onclick="exportHabitsData()">שמור גיבוי בשם</button>
                         </div>
 
-                        <div style="padding:12px 14px; background:var(--input-background-color,#f8fafc); border:1px solid var(--divider-color,#e2e8f0); border-radius:10px;">
-                            <div style="font-size:13px; font-weight:700; color:var(--text-color,#0f172a); margin-bottom:4px;">ייבוא מקובץ גיבוי</div>
-                            <div style="font-size:12px; color:#64748b; margin-bottom:10px;">מוסיף הרגלים מקובץ JSON שמורד בעבר.</div>
-                            <button class="btn-modal-save" style="width:100%; background:#475569;" onclick="document.getElementById('importFileInputModal').click();">בחר קובץ לייבוא</button>
+                        <div style="padding:12px 14px; background:var(--input-background-color,var(--surface-panel)); border:1px solid var(--divider-color,var(--color-outline-variant)); border-radius: var(--radius)">
+                            <div style="font-size:0.8125rem; font-weight:700; color:var(--text-color,var(--color-on-surface)); margin-bottom:4px">ייבוא מקובץ גיבוי</div>
+                            <div style="font-size:var(--text-meta); color:var(--color-on-surface-variant); margin-bottom:10px">מוסיף הרגלים מקובץ JSON שמורד בעבר.</div>
+                            <button class="btn-modal-save" style="width:100%; background:var(--color-on-surface-variant)" onclick="document.getElementById('importFileInputModal').click();">בחר קובץ לייבוא</button>
                             <input type="file" id="importFileInputModal" accept="application/json" style="display:none;" onchange="document.getElementById('importFileNameLabel').textContent = this.files[0] ? 'נבחר: ' + this.files[0].name : ''; importHabitsData(event)">
-                            <div id="importFileNameLabel" style="font-size:11px; color:#2563eb; margin-top:6px; font-weight:600;"></div>
+                            <div id="importFileNameLabel" style="font-size:var(--text-micro); color:var(--color-primary); margin-top:6px; font-weight:600"></div>
                         </div>
 
-                        <div style="padding:12px 14px; background:var(--input-background-color,#f8fafc); border:1px solid var(--divider-color,#e2e8f0); border-radius:10px;">
-                            <div style="font-size:13px; font-weight:700; color:var(--text-color,#0f172a); margin-bottom:4px;">גיבוי אוטומטי</div>
-                            <div style="font-size:12px; color:#64748b; margin-bottom:8px;">${autoDesc} גיבוי אחרון: <strong>${last}</strong></div>
-                            <label class="access-lock-toggle-row" style="margin-bottom:8px;">
+                        <div style="padding:12px 14px; background:var(--input-background-color,var(--surface-panel)); border:1px solid var(--divider-color,var(--color-outline-variant)); border-radius: var(--radius)">
+                            <div style="font-size:0.8125rem; font-weight:700; color:var(--text-color,var(--color-on-surface)); margin-bottom:4px">גיבוי אוטומטי</div>
+                            <div style="font-size:var(--text-meta); color:var(--color-on-surface-variant); margin-bottom:8px">${autoDesc} גיבוי אחרון: <strong>${last}</strong></div>
+                            <label class="access-lock-toggle-row" style="margin-bottom:8px">
                                 <input type="checkbox" id="autoBackupEnabled" ${config.autoEnabled ? 'checked' : ''}>
                                 <span>${autoLabel}</span>
                             </label>
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <label style="font-size:12px; font-weight:600; color:#475569; white-space:nowrap;">תדירות:</label>
-                                <select id="autoBackupFreq" style="flex:1; font-family:inherit; font-size:13px; padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; background:var(--input-background-color,#fff); color:var(--text-color,#1e293b);">
+                            <div style="display:flex; align-items:center; gap:8px">
+                                <label style="font-size:var(--text-meta); font-weight:600; color:var(--color-on-surface-variant); white-space:nowrap">תדירות:</label>
+                                <select id="autoBackupFreq" style="flex:1; font-family: var(--font-ui); font-size:0.8125rem; padding:5px 8px; border:1px solid var(--color-outline-variant); border-radius: var(--radius); background:var(--input-background-color,var(--surface-card)); color:var(--text-color,var(--color-on-surface))">
                                     ${freqOptions}
                                 </select>
                             </div>
