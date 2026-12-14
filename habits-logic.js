@@ -398,6 +398,7 @@
             document.getElementById('monthViewScreen').style.display = 'none';
             document.getElementById('mainAppScreen').style.display = 'block';
             selectedHabitIdForView = null;
+            saveViewState();
             renderHabits();
         }
 
@@ -715,3 +716,26 @@
             return 'var(--surface-warning)';
         }
 
+
+        // ---- שחזור מסך אחרי טעינה מחדש (plugin.setRestoreState) ----
+        let _pendingRestoreState = null;
+
+        function saveViewState() {
+            if (!HAS_OTZARIA) return;
+            const state = selectedHabitIdForView
+                ? { schemaVersion: 1, habitId: selectedHabitIdForView, month: browsingDatePointer.getTime() }
+                : null;
+            try { Promise.resolve(Otzaria.call('plugin.setRestoreState', { state })).catch(() => {}); } catch (e) {}
+        }
+
+        function restoreViewState() {
+            const saved = _pendingRestoreState;
+            _pendingRestoreState = null;
+            if (!saved || saved.schemaVersion !== 1) return;
+            if (!habits.some(h => h.id === saved.habitId)) return;
+            openMonthView(saved.habitId);
+            browsingDatePointer = new Date(saved.month);
+            updateMonthNavigationDisplay();
+            renderFullMonthGrid();
+            renderMonthNotesList();
+        }

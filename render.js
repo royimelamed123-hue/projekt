@@ -385,6 +385,7 @@
         }
 
         function renderFullMonthGrid() {
+            saveViewState();
             const grid = document.getElementById('fullMonthGrid');
             
             const habit = habits.find(h => h.id === selectedHabitIdForView);

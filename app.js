@@ -33,6 +33,7 @@
                 if (payload && payload.theme) {
                     applyTheme(payload.theme);
                 }
+                _pendingRestoreState = payload?.restore?.state || null;
                 // האתחול הראשי רץ כאן כשאוצריא זמין
                 initializeApp();
             });
@@ -220,6 +221,7 @@
             syncAccessLockVisualState();
             detectCurrentHebrewDay();
             renderHabits();
+            restoreViewState();
             await initReminder();
             await checkAutoBackup();
             scheduleMidnightBackupCheck();
