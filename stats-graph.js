@@ -241,7 +241,15 @@
                         sunday = addDays(sunday, -7);
                     }
                 } else {
-                    const sortedMonths = Object.keys(habit.history || {}).reverse();
+                    // מהחדש לישן לפי תאריך, לא לפי סדר השמירה
+                    const monthStart = key => {
+                        const d = getGregorianStartForMonthKey(key);
+                        return getHebrewDateComponents(d).key === key ? d.getTime() : 0;
+                    };
+                    const sortedMonths = Object.keys(habit.history || {})
+                        .map(key => ({ key, time: monthStart(key) }))
+                        .sort((a, b) => b.time - a.time)
+                        .map(m => m.key);
                     for (const monthKey of sortedMonths) {
                         const stats = calculateStatsForMonth(habit, monthKey);
                         if (stats.text !== '-') rows.push({ label: monthKey, pct: stats.pct });
