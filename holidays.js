@@ -38,13 +38,12 @@
                 if (month && month[i] === 'Z' && isWorkday) month[i] = '';
             }
             habit.autoExcused = {};
+            _excusedMonths.delete(habit);
 
             if (Object.keys(picked).length) {
                 habit.autoExcuse = picked;
-                habit.autoExcuseFrom = habit.autoExcuseFrom || isoLocalDate(new Date());
             } else {
                 delete habit.autoExcuse;
-                delete habit.autoExcuseFrom;
             }
         }
 
@@ -83,27 +82,36 @@
             return { ...today, erevYomTov, special: today.special && !erevYomTov };
         }
 
+        // חודשים שכבר טופלו (לפי אובייקט ההרגל), כדי לא לחשב שוב בכל רענון מסך
+        const _excusedMonths = new WeakMap();
+
         async function fillHolidayExcuses() {
-            // ממלאים מראש עד סוף החודש העברי הנוכחי, כמו ימים שאינם ימי עבודה
-            const now = new Date();
-            const monthStart = getFirstHebrewDayDate(now);
-            const lastIso = isoLocalDate(addDays(monthStart, calculateDaysInBrowsingMonth(now) - 1));
             let changed = false;
+            const viewed = [new Date(), browsingDatePointer, mainScreenDatePointer]
+                .map(d => getHebrewDateComponents(d).key);
             for (const habit of habits) {
-                if (!habit.autoExcuse || !habit.autoExcuseFrom) continue;
-                const [y, m, d] = habit.autoExcuseFrom.split('-').map(Number);
-                for (let date = new Date(y, m - 1, d, 12); isoLocalDate(date) <= lastIso; date = addDays(date, 1)) {
-                    const iso = isoLocalDate(date);
-                    if (habit.autoExcused?.[iso]) continue; // כבר סומן פעם — לא דורסים שינוי ידני
-                    const info = await getJewishDayInfo(date);
-                    if (!AUTO_EXCUSE_KINDS.some(k => habit.autoExcuse?.[k] && info[k])) continue;
-                    const month = getMonthHistory(habit, getHebrewDateComponents(date).key);
-                    const i = hebrewDayIndex(date);
-                    if (month[i] !== '' && month[i] !== undefined) continue;
-                    month[i] = 'Z';
-                    (habit.autoExcused = habit.autoExcused || {})[iso] = 1;
-                    invalidateStatsCache(habit.id);
-                    changed = true;
+                if (!habit.autoExcuse) continue;
+                let done = _excusedMonths.get(habit);
+                if (!done) _excusedMonths.set(habit, done = new Set());
+                for (const key of new Set([...Object.keys(habit.history || {}), ...viewed])) {
+                    if (done.has(key)) continue;
+                    const start = getGregorianStartForMonthKey(key);
+                    if (getHebrewDateComponents(start).key !== key) continue;
+                    const length = calculateDaysInBrowsingMonth(start);
+                    for (let i = 0; i < length; i++) {
+                        const date = addDays(start, i);
+                        const iso = isoLocalDate(date);
+                        if (habit.autoExcused?.[iso]) continue; // כבר סומן פעם — לא דורסים שינוי ידני
+                        const info = await getJewishDayInfo(date);
+                        if (!AUTO_EXCUSE_KINDS.some(k => habit.autoExcuse?.[k] && info[k])) continue;
+                        const month = getMonthHistory(habit, key);
+                        if (month[i] !== '' && month[i] !== undefined) continue;
+                        month[i] = 'Z';
+                        (habit.autoExcused = habit.autoExcused || {})[iso] = 1;
+                        invalidateStatsCache(habit.id);
+                        changed = true;
+                    }
+                    done.add(key);
                 }
             }
             if (changed) saveToStorage(); // saveToStorage מרענן גם את המסך

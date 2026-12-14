@@ -289,6 +289,7 @@
         }
 
         function renderHabits() {
+            applyHolidayExcuses();
             const grid = document.getElementById('habitsGrid');
             grid.innerHTML = "";
 
@@ -385,6 +386,7 @@
         }
 
         function renderFullMonthGrid() {
+            applyHolidayExcuses();
             saveViewState();
             const grid = document.getElementById('fullMonthGrid');
             

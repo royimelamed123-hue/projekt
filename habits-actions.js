@@ -196,7 +196,6 @@
             newHabit.notesLog = [];
             newHabit.lastTextareaVal = "";
             newHabit.autoExcused = {};
-            if (newHabit.autoExcuse) newHabit.autoExcuseFrom = isoLocalDate(new Date());
 
             habits.push(newHabit);
             pushUndoAction({ type: 'duplicate', newHabitId: newHabit.id });
