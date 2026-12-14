@@ -84,12 +84,15 @@
         }
 
         async function fillHolidayExcuses() {
-            const todayIso = isoLocalDate(new Date());
+            // ממלאים מראש עד סוף החודש העברי הנוכחי, כמו ימים שאינם ימי עבודה
+            const now = new Date();
+            const monthStart = getFirstHebrewDayDate(now);
+            const lastIso = isoLocalDate(addDays(monthStart, calculateDaysInBrowsingMonth(now) - 1));
             let changed = false;
             for (const habit of habits) {
                 if (!habit.autoExcuse || !habit.autoExcuseFrom) continue;
                 const [y, m, d] = habit.autoExcuseFrom.split('-').map(Number);
-                for (let date = new Date(y, m - 1, d, 12); isoLocalDate(date) <= todayIso; date = addDays(date, 1)) {
+                for (let date = new Date(y, m - 1, d, 12); isoLocalDate(date) <= lastIso; date = addDays(date, 1)) {
                     const iso = isoLocalDate(date);
                     if (habit.autoExcused?.[iso]) continue; // כבר סומן פעם — לא דורסים שינוי ידני
                     const info = await getJewishDayInfo(date);
