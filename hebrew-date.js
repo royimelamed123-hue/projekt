@@ -336,3 +336,52 @@
             detectCurrentHebrewDay();
             renderHabits();
         }
+
+        // ---- זיהוי החלפת יום: בחצות ובחזרה לתוסף ----
+        let _knownToday = new Date().toDateString();
+        let _dayChangeTimer = null;
+        let _dayWatchStarted = false;
+
+        function refreshIfDayChanged() {
+            const today = new Date().toDateString();
+            if (today === _knownToday) return;
+            // מי שדפדף בכוונה ליום אחר נשאר בו
+            const wasOnToday = mainScreenDatePointer.toDateString() === _knownToday;
+            _knownToday = today;
+            if (wasOnToday) mainScreenDatePointer = new Date();
+            detectCurrentHebrewDay();
+            renderHabits();
+            if (document.getElementById('monthViewScreen')?.style.display === 'block') {
+                updateMonthNavigationDisplay();
+                renderFullMonthGrid();
+                renderMonthNotesList();
+            }
+        }
+
+        function stopDayChangeTimer() {
+            if (_dayChangeTimer) clearTimeout(_dayChangeTimer);
+            _dayChangeTimer = null;
+        }
+
+        function scheduleDayChangeTimer() {
+            stopDayChangeTimer();
+            const now = new Date();
+            const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+            _dayChangeTimer = setTimeout(() => {
+                try { refreshIfDayChanged(); } finally { scheduleDayChangeTimer(); }
+            }, nextMidnight - now);
+        }
+
+        function startDayChangeWatch() {
+            refreshIfDayChanged();
+            scheduleDayChangeTimer();
+            if (_dayWatchStarted) return;
+            _dayWatchStarted = true;
+            if (HAS_OTZARIA) {
+                Otzaria.on('plugin.suspended', stopDayChangeTimer);
+                Otzaria.on('plugin.resumed', () => {
+                    refreshIfDayChanged();
+                    scheduleDayChangeTimer();
+                });
+            }
+        }

@@ -223,6 +223,7 @@
             await initReminder();
             await checkAutoBackup();
             scheduleMidnightBackupCheck();
+            startDayChangeWatch();
             _appReadyForBackupOpen = true;
             tryOpenRequestedBackup();
 
