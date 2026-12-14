@@ -987,7 +987,12 @@
             });
 
             // מיון מהחדש לישן
-            validMonths.sort((a, b) => b.localeCompare(a));
+            const monthStart = key => {
+                const d = getGregorianStartForMonthKey(key);
+                return getHebrewDateComponents(d).key === key ? d.getTime() : 0;
+            };
+            const monthTimes = new Map(validMonths.map(key => [key, monthStart(key)]));
+            validMonths.sort((a, b) => monthTimes.get(b) - monthTimes.get(a));
 
             const rows = validMonths.map(monthKey => {
                 const pcts = selectedHabits.map(habit => calculateStatsForMonth(habit, monthKey).pct).filter(p => p !== null && !isNaN(p));
