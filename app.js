@@ -26,7 +26,7 @@
                 // ריצה ברקע (עליית אוצריא): רק מרעננים את תזמון התזכורות, בלי ממשק.
                 // אוצריא סוגרת את מופע הרקע לבד אחרי כשלוש דקות ללא פעילות.
                 if (payload && payload.app && payload.app.runMode === 'background') {
-                    await refreshRemindersInBackground();
+                    await startBackgroundReminders();
                     try { await runAutoBackupInBackground(); } catch (e) {}
                     return;
                 }

@@ -20,7 +20,8 @@
     "notifications.system",
     "events.subscribe:theme.changed",
     "app.startup_contributions",
-    "app.run_on_startup"
+    "app.run_on_startup",
+    "app.background_keep_alive"
   ],
   "contributes": {
     "toolTab": {
@@ -30,7 +31,8 @@
     "startup": {
       "activationEvents": [
         "app.startup"
-      ]
+      ],
+      "keepAlive": true
     }
   }
 }

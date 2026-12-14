@@ -25,133 +25,64 @@
             storageSaveAsync(REMINDER_STORAGE_KEY, config);
         }
 
-        // ---- תזמון התראות מראש ----
-        // התראה מתוזמנת (notifications.scheduleSystem) נשלחת ע"י אוצריא גם כשהתוסף סגור.
-        // היא חד-פעמית, ולכן בכל עליית אוצריא / פתיחת התוסף / שמירה מתזמנים מחדש את הימים הקרובים.
-        const REMINDER_SCHEDULE_DAYS_AHEAD = 7;
-        const REMINDER_SCHEDULE_MAX = 60; // תקרה לכמות ההתראות המתוזמנות בו-זמנית
-        let reminderFallbackActive = false; // true = התזמון נכשל ועובדים עם שעון, רק כשהתוסף פתוח
-        let reminderSyncChain = Promise.resolve();
+        // ---- תזכורות כהודעה בתוך אוצריא ----
+        const REMINDER_SHOWN_KEY = 'otzarya_reminders_shown';
+        const REMINDER_CHECK_MS = 30000;
+        // מופע המסך ממתין קצת, כדי שמופע הרקע יציג ראשון ולא תהיה הודעה כפולה
+        const REMINDER_FOREGROUND_GRACE_MS = 45000;
+        let reminderGraceMs = REMINDER_FOREGROUND_GRACE_MS;
+        let reminderCheckChain = Promise.resolve();
 
-        // מזהה קבוע לכל (תזכורת, רגע) — תזמון כפול מאותו מקור לא ייצור כפילות
-        function hashReminderSlot(str) {
-            let h = 5381;
-            for (let i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0;
-            return 500000000 + (h % 1000000000);
+        // תזכורות של היום ששעתן כבר עברה
+        function getDueReminderSlots(config, now, graceMs) {
+            return (config.reminders || [])
+                .filter(r => Number.isInteger(r.hour) && Number.isInteger(r.minute) && (r.days || []).includes(now.getDay()))
+                .map(r => ({
+                    reminder: r,
+                    key: `${r.id}-${r.hour}-${r.minute}`,
+                    when: new Date(now.getFullYear(), now.getMonth(), now.getDate(), r.hour, r.minute)
+                }))
+                .filter(slot => now - slot.when >= graceMs)
+                .sort((a, b) => a.when - b.when);
         }
 
-        function getUpcomingReminderSlots(config, now) {
-            const slots = [];
-            const horizon = now.getTime() + REMINDER_SCHEDULE_DAYS_AHEAD * 24 * 60 * 60 * 1000;
-            (config.reminders || []).forEach(reminder => {
-                if (!Number.isInteger(reminder.hour) || !Number.isInteger(reminder.minute)) return;
-                const days = reminder.days || [];
-                for (let offset = 0; offset <= REMINDER_SCHEDULE_DAYS_AHEAD; offset++) {
-                    const when = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, reminder.hour, reminder.minute, 0, 0);
-                    if (when.getTime() <= now.getTime() || when.getTime() > horizon) continue;
-                    if (!days.includes(when.getDay())) continue;
-                    slots.push({ reminder, when });
-                }
-            });
-            slots.sort((a, b) => a.when - b.when);
-            return slots.slice(0, REMINDER_SCHEDULE_MAX);
+        async function loadShownSlots(now) {
+            const saved = await storageGet(REMINDER_SHOWN_KEY);
+            return saved && saved.date === now.toDateString() ? saved.slots : [];
         }
 
-        // מבטל את ההתראות המתוזמנות הקודמות ומתזמן מחדש. מחזיר true אם התזמון עבד.
-        async function scheduleUpcomingReminders(configOverride) {
-            if (!HAS_OTZARIA) return false;
-            const config = configOverride || await loadRemindersConfig();
-
-            try { await Otzaria.call('notifications.cancelAll'); } catch(e) {}
-            if (!config.enabled || !config.reminders || config.reminders.length === 0) return true;
-
-            const slots = getUpcomingReminderSlots(config, new Date());
-            let okCount = 0;
-            for (const slot of slots) {
-                const r = slot.reminder;
-                const payload = {
-                    title: 'קניין הרגלים',
-                    body: (r.text && r.text.trim()) ? r.text.trim() : 'זמן לבדוק את ההרגלים שלך',
-                    scheduledTime: slot.when.toISOString()
-                };
-                const id = hashReminderSlot(`${r.id}|${slot.when.getTime()}`);
-                try {
-                    let res = await Otzaria.call('notifications.scheduleSystem', { ...payload, id });
-                    if (!res || !res.success) res = await Otzaria.call('notifications.scheduleSystem', payload);
-                    if (res && res.success) okCount++;
-                } catch(e) {}
-            }
-            return slots.length === 0 || okCount > 0;
+        async function markSlotsShown(slots, now) {
+            const shown = await loadShownSlots(now);
+            const all = [...new Set([...shown, ...slots.map(slot => slot.key)])];
+            await storageSaveAsync(REMINDER_SHOWN_KEY, { date: now.toDateString(), slots: all });
         }
 
-        // מריץ תזמון אחד בכל פעם (מונע ריצות חופפות באותו מופע)
-        function syncReminderSchedule(configOverride) {
-            reminderSyncChain = reminderSyncChain
-                .then(() => scheduleUpcomingReminders(configOverride))
-                .catch(() => false);
-            return reminderSyncChain;
-        }
-
-        // מתזמן מראש; אם התזמון נכשל — חוזרים לשעון הישן (עובד רק כשהתוסף פתוח)
-        async function refreshReminders(config) {
-            const ok = await syncReminderSchedule(config);
-            if (config.enabled && !ok) {
-                reminderFallbackActive = true;
-                startReminderInterval();
-            } else {
-                reminderFallbackActive = false;
-                stopReminderInterval();
-            }
-            return ok;
-        }
-
-        // נקרא ממופע הרקע שאוצריא מעירה בעליית האפליקציה
-        async function refreshRemindersInBackground() {
+        // כמה תזכורות שהוחמצו מוצגות כהודעה אחת (המאוחרת ביותר)
+        async function showDueReminders() {
             const config = await loadRemindersConfig();
-            if (config.enabled) await syncReminderSchedule(config);
-        }
-
-        async function ensureReminderNotificationPermission() {
-            try {
-                const check = await Otzaria.call('notifications.checkPermissions');
-                if (check && check.success && check.data && check.data.granted) return true;
-                const req = await Otzaria.call('notifications.requestPermissions');
-                return !!(req && req.success && req.data && req.data.granted);
-            } catch(e) {
-                return false;
-            }
-        }
-
-        async function checkAndFireReminders() {
-            const config = await loadRemindersConfig();
-            if (!config.enabled || !config.reminders || config.reminders.length === 0) return;
-
+            if (!config.enabled) return;
             const now = new Date();
-            const todayDow = now.getDay();
-
-            config.reminders.forEach(reminder => {
-                if (!reminder.days || !reminder.days.includes(todayDow)) return;
-                if (now.getHours() !== reminder.hour || now.getMinutes() !== reminder.minute) return;
-
-                const firedKey = `otzarya_rfired_${reminder.id}`;
-                const todayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${reminder.hour}-${reminder.minute}`;
-                // fired tracking נשאר ב-localStorage כי הוא זמני (session-based)
-                if (localStorage.getItem(firedKey) === todayKey) return;
-                localStorage.setItem(firedKey, todayKey);
-                sendReminderNotification(reminder.text);
+            const shown = await loadShownSlots(now);
+            const due = getDueReminderSlots(config, now, reminderGraceMs).filter(slot => !shown.includes(slot.key));
+            if (!due.length) return;
+            await markSlotsShown(due, now);
+            const text = (due[due.length - 1].reminder.text || '').trim() || 'זמן לבדוק את ההרגלים שלך';
+            await Otzaria.call('ui.showMessage', {
+                message: text,
+                tapPayload: { type: 'reminder' },
+                tapOpenPlugin: true
             });
         }
 
-        function sendReminderNotification(customText) {
-            const body = (customText && customText.trim()) ? customText.trim() : 'זמן לבדוק את ההרגלים שלך';
-            try {
-                Otzaria.call('notifications.sendSystem', { title: 'קניין הרגלים', body });
-            } catch(e) {}
+        function checkAndFireReminders() {
+            reminderCheckChain = reminderCheckChain.then(showDueReminders).catch(e => console.warn('reminders:', e));
+            return reminderCheckChain;
         }
 
         function startReminderInterval() {
-            if (reminderIntervalId) clearInterval(reminderIntervalId);
-            reminderIntervalId = setInterval(checkAndFireReminders, 30000);
+            if (!HAS_OTZARIA) return;
+            stopReminderInterval();
+            reminderIntervalId = setInterval(checkAndFireReminders, REMINDER_CHECK_MS);
             checkAndFireReminders();
         }
 
@@ -162,8 +93,25 @@
             }
         }
 
-        async function requestNotificationPermission() {
-            return true; // אוצריא מנהל הרשאות התראות בעצמה
+        // ביטול תזכורות ווינדוס שתוזמנו בגרסאות קודמות
+        async function cancelOldSystemReminders() {
+            try { await Otzaria.call('notifications.cancelAll'); } catch(e) {}
+        }
+
+        // נקרא ממופע הרקע: נשאר פעיל ומציג תזכורות בזמן
+        async function startBackgroundReminders() {
+            reminderGraceMs = 0;
+            await cancelOldSystemReminders();
+            startReminderInterval();
+        }
+
+        // לחיצה על ההודעה מובילה לדף הבית של התוסף
+        if (HAS_OTZARIA) {
+            Otzaria.on('ui.messageClicked', (data) => {
+                if (data?.payload?.type !== 'reminder') return;
+                _pendingRestoreState = null;
+                if (selectedHabitIdForView) closeMonthView();
+            });
         }
 
         // ---- בניית ממשק התזכורות ----
@@ -269,7 +217,7 @@
                 <div class="modal-card" style="max-width: 500px">
                     <h4>תזכורות</h4>
                     <p style="font-size: var(--text-meta); color: var(--color-on-surface-variant); margin: 0">
-                        הגדר תזכורת אחת או יותר. התזכורות מתוזמנות מראש ומתחדשות בכל פעם שאוצריא נפתחת.
+                        הגדר תזכורת אחת או יותר. התזכורת מופיעה כהודעה בתוך אוצריא. כדי לקבל אותה בזמן גם כשהתוסף לא על המסך, אשר בהגדרות התוסף את ההרשאה לריצה רציפה ברקע.
                     </p>
 
                     <label class="access-lock-toggle-row">
@@ -328,47 +276,32 @@
             }
 
             const config = { enabled, reminders };
-            saveRemindersConfig(config);
+            await storageSaveAsync(REMINDER_STORAGE_KEY, config);
 
-            const hasPermission = (enabled && HAS_OTZARIA) ? await ensureReminderNotificationPermission() : true;
-            const scheduled = await refreshReminders(config);
+            if (HAS_OTZARIA) {
+                // שעה שכבר עברה היום לא קופצת מיד אחרי השמירה
+                const now = new Date();
+                await markSlotsShown(getDueReminderSlots(config, now, 0), now);
+                if (enabled) startReminderInterval();
+                else stopReminderInterval();
+            }
 
-            if (enabled) {
-                if (statusMsg) {
-                    if (!hasPermission) {
-                        statusMsg.textContent = 'נשמר, אבל אין הרשאת התראות — אשר אותה בהגדרות מערכת ההפעלה';
-                        statusMsg.style.color = 'var(--color-error)';
-                    } else if (!scheduled) {
-                        statusMsg.textContent = 'נשמר, אבל לא ניתן לתזמן התראות מראש — התזכורות יגיעו רק כשהתוסף פתוח';
-                        statusMsg.style.color = 'var(--surface-warning)';
-                    } else {
-                        statusMsg.textContent = `נשמר — ${reminders.length} תזכורת${reminders.length !== 1 ? 'ות' : ''} פעיל${reminders.length !== 1 ? 'ות' : 'ה'}`;
-                        statusMsg.style.color = 'var(--color-primary)';
-                    }
-                }
-            } else {
-                if (statusMsg) {
-                    statusMsg.textContent = 'התזכורות כובו';
-                    statusMsg.style.color = 'var(--color-on-surface-variant)';
-                }
+            if (statusMsg) {
+                statusMsg.textContent = enabled
+                    ? `נשמר — ${reminders.length} תזכורת${reminders.length !== 1 ? 'ות' : ''} פעיל${reminders.length !== 1 ? 'ות' : 'ה'}`
+                    : 'התזכורות כובו';
+                statusMsg.style.color = enabled ? 'var(--color-primary)' : 'var(--color-on-surface-variant)';
             }
 
             setTimeout(closeReminderModal, 1500);
         }
 
         async function initReminder() {
-            const config = await loadRemindersConfig();
-            if (config.enabled) {
-                await refreshReminders(config);
-            }
-
             if (HAS_OTZARIA) {
-                // בהשהיה עוצרים את שעון הגיבוי (אם הופעל); בחזרה מרעננים את התזמון
-                Otzaria.on('plugin.suspended', () => { if (reminderFallbackActive) stopReminderInterval(); });
-                Otzaria.on('plugin.resumed', async () => {
-                    const current = await loadRemindersConfig();
-                    if (current.enabled) await refreshReminders(current);
-                });
+                await cancelOldSystemReminders();
+                startReminderInterval();
+                Otzaria.on('plugin.suspended', stopReminderInterval);
+                Otzaria.on('plugin.resumed', startReminderInterval);
             }
 
             const actionBar = document.querySelector('.action-bar');
