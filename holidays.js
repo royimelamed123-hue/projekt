@@ -1,5 +1,5 @@
         // ---- סימון אונס אוטומטי בחגים, לפי הלוח של אוצריא ----
-        const AUTO_EXCUSE_KINDS = ['yomTov', 'cholHamoed', 'taanit', 'special'];
+        const AUTO_EXCUSE_KINDS = ['yomTov', 'erevYomTov', 'cholHamoed', 'taanit', 'special'];
         const _jewishDayCache = {};
         let _holidayQueue = Promise.resolve();
 
@@ -66,13 +66,21 @@
             };
         }
 
-        async function getJewishDayInfo(iso) {
+        async function fetchJewishDay(iso) {
             if (!_jewishDayCache[iso]) {
                 const res = await Otzaria.call('calendar.getJewishDate', { date: iso });
                 if (!res || !res.success || !res.data) throw new Error('calendar unavailable');
                 _jewishDayCache[iso] = classifyJewishDay(res.data);
             }
             return _jewishDayCache[iso];
+        }
+
+        async function getJewishDayInfo(date) {
+            const today = await fetchJewishDay(isoLocalDate(date));
+            const tomorrow = await fetchJewishDay(isoLocalDate(addDays(date, 1)));
+            // ערב חג = מחר יום טוב והיום עצמו לא; לא נספר גם כ"ימים מיוחדים"
+            const erevYomTov = !today.yomTov && tomorrow.yomTov;
+            return { ...today, erevYomTov, special: today.special && !erevYomTov };
         }
 
         async function fillHolidayExcuses() {
@@ -84,7 +92,7 @@
                 for (let date = new Date(y, m - 1, d, 12); isoLocalDate(date) <= todayIso; date = addDays(date, 1)) {
                     const iso = isoLocalDate(date);
                     if (habit.autoExcused?.[iso]) continue; // כבר סומן פעם — לא דורסים שינוי ידני
-                    const info = await getJewishDayInfo(iso);
+                    const info = await getJewishDayInfo(date);
                     if (!AUTO_EXCUSE_KINDS.some(k => habit.autoExcuse?.[k] && info[k])) continue;
                     const month = getMonthHistory(habit, getHebrewDateComponents(date).key);
                     const i = hebrewDayIndex(date);
