@@ -88,7 +88,8 @@
         async function fillHolidayExcuses() {
             let changed = false;
             const viewed = [new Date(), browsingDatePointer, mainScreenDatePointer]
-                .map(d => getHebrewDateComponents(d).key);
+                .map(d => getHebrewDateComponents(d).key)
+                .concat(_reportExtraMonths);
             for (const habit of habits) {
                 if (!habit.autoExcuse) continue;
                 let done = _excusedMonths.get(habit);

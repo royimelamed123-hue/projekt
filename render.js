@@ -1,60 +1,130 @@
-        // ---- ייצוא לאקסל (חודש נוכחי בתצוגה) ----
-        function exportMonthToExcel() {
-            const habit = habits.find(h => h.id === selectedHabitIdForView);
-            if (!habit) return;
+        // ---- דוח להדפסה / PDF (החודש או השנה הנצפים) ----
+        let _reportExtraMonths = [];
 
-            const targetMonthComps = getHebrewDateComponents(browsingDatePointer);
-            const totalDays = calculateDaysInBrowsingMonth(browsingDatePointer);
-            const firstDayDate = getFirstHebrewDayDate(browsingDatePointer);
-            const startDayOfWeek = firstDayDate.getDay();
-            const monthHistory = peekMonthHistory(habit, targetMonthComps.key);
-
-            const weekdayNames = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
-
-            // בניית שורות הנתונים
-            const rows = [['יום', 'יום בשבוע', 'סטטוס', 'ציון']];
-
-            for (let i = 0; i < totalDays; i++) {
-                const cellDayOfWeek = (startDayOfWeek + i) % 7;
-                const status = monthHistory[i];
-                const target = getTargetForDay(habit, cellDayOfWeek);
-                const dayLabel = hebrewDays[i];
-                const weekdayLabel = weekdayNames[cellDayOfWeek];
-
-                let statusLabel = '-';
-                let scoreLabel = '';
-
-                if (status === 'N') { statusLabel = 'פספוס'; scoreLabel = '0%'; }
-                else if (status === 'Z') { statusLabel = 'אונס'; scoreLabel = '-'; }
-                else if (typeof status === 'number') {
-                    const t = habit.weeklyDayTargets?.[cellDayOfWeek] || 1;
-                    statusLabel = status >= t ? 'בוצע' : `${status}/${t}`;
-                    scoreLabel = `${Math.round((status / t) * 100)}%`;
-                }
-
-                rows.push([dayLabel, weekdayLabel, statusLabel, scoreLabel]);
-            }
-
-            // חישוב ציון חודשי
-            const mStats = calculateStatsForMonth(habit, targetMonthComps.key);
-            rows.push([]);
-            rows.push(['ציון חודשי', '', mStats.text, '']);
-
-            // המרה ל-CSV עם BOM לעברית
-            const bom = '\uFEFF';
-            const csv = bom + rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
-
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${habit.title} — ${targetMonthComps.key}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+        function escapeReportText(text) {
+            return String(text ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         }
-        // ---- סיום ייצוא לאקסל ----
+
+        // כל ימי א' של החודשים בשנה העברית שבה נמצא התאריך
+        function getHebrewYearMonthStarts(date) {
+            const yearOf = d => getHebrewDateComponents(d).year;
+            const year = yearOf(date);
+            let start = getFirstHebrewDayDate(date);
+            while (yearOf(addDays(start, -1)) === year) start = getFirstHebrewDayDate(addDays(start, -1));
+            const starts = [];
+            while (yearOf(start) === year) {
+                starts.push(start);
+                start = getFirstHebrewDayDate(addDays(start, 31));
+            }
+            return starts;
+        }
+
+        function buildReportMonth(habit, start) {
+            const comps = getHebrewDateComponents(start);
+            const history = peekMonthHistory(habit, comps.key);
+            const firstDow = start.getDay();
+            let done = 0, force = 0, miss = 0;
+            let cells = '<span></span>'.repeat(firstDow);
+            for (let i = 0; i < calculateDaysInBrowsingMonth(start); i++) {
+                const status = history[i];
+                const target = getTargetForDay(habit, (firstDow + i) % 7);
+                let cls = '', mark = '';
+                if (status === 'Z') { force++; cls = 'z'; mark = 'אונס'; }
+                else if (status === 'N') { miss++; cls = 'n'; mark = '✗'; }
+                else if (typeof status === 'number') {
+                    if (status >= target) { done++; cls = 'v'; mark = '✓'; }
+                    else { miss++; cls = 'p'; mark = `${status}/${target}`; }
+                }
+                cells += `<span class="day ${cls}"><b>${hebrewDays[i]}</b><i>${mark}</i></span>`;
+            }
+            const stats = calculateStatsForMonth(habit, comps.key);
+            const header = ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'].map(d => `<span class="head">${d}</span>`).join('');
+            const html = `<div class="report-month">
+                <div class="report-title">${comps.month} ${comps.year}</div>
+                <div>ציון: <b>${stats.text}</b> · הצלחות: ${done} · אונסים: ${force} · פספוסים: ${miss}</div>
+                <div class="report-grid">${header}${cells}</div>
+            </div>`;
+            return { html, stats };
+        }
+
+        function buildReport(range) {
+            const starts = range === 'year'
+                ? getHebrewYearMonthStarts(browsingDatePointer)
+                : [getFirstHebrewDayDate(browsingDatePointer)];
+            const comps = getHebrewDateComponents(browsingDatePointer);
+            const title = range === 'year' ? `דוח שנתי — ${comps.year}` : `דוח חודשי — ${comps.month} ${comps.year}`;
+
+            const sections = habits.filter(h => !h.archived).map(habit => {
+                const months = starts.map(start => buildReportMonth(habit, start));
+                const scored = months.filter(m => m.stats.text !== '-');
+                const average = scored.length ? Math.round(scored.reduce((sum, m) => sum + m.stats.pct, 0) / scored.length) + '%' : '-';
+                return `<section>
+                    <h2>${escapeReportText(habit.title)}${range === 'year' ? ` — ממוצע שנתי: ${average}` : ''}</h2>
+                    <div class="report-months ${range}">${months.map(m => m.html).join('')}</div>
+                </section>`;
+            }).join('');
+
+            let report = document.getElementById('printReport');
+            if (!report) {
+                report = document.createElement('div');
+                report.id = 'printReport';
+                document.body.appendChild(report);
+            }
+            report.innerHTML = `<h1>${title}</h1>${sections}`;
+            return title;
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportModal')?.remove();
+        }
+
+        function showReportModal(heading, buttons) {
+            closeReportModal();
+            const modal = document.createElement('div');
+            modal.id = 'reportModal';
+            modal.className = 'modal-overlay';
+            modal.style.display = 'flex';
+            modal.innerHTML = `<div class="modal-card" style="max-width:320px; text-align:center">
+                <h3>${heading}</h3>
+                ${buttons.map((b, i) => `<div class="type-radio-btn" data-i="${i}" style="padding:10px">${b.label}</div>`).join('')}
+                <button class="btn-back" onclick="closeReportModal()">סגור</button>
+            </div>`;
+            modal.querySelectorAll('[data-i]').forEach(el => { el.onclick = buttons[el.dataset.i].action; });
+            document.body.appendChild(modal);
+        }
+
+        function openReportModal() {
+            const comps = getHebrewDateComponents(browsingDatePointer);
+            showReportModal('איזה דוח?', [
+                { label: `החודש: ${comps.month} ${comps.year}`, action: () => prepareReport('month') },
+                { label: `כל שנת ${comps.year}`, action: () => prepareReport('year') }
+            ]);
+        }
+
+        async function prepareReport(range) {
+            showReportModal('מכין את הדוח...', []);
+            // משלימים סימוני חגים גם בחודשים שעוד לא נפתחו
+            if (range === 'year') _reportExtraMonths = getHebrewYearMonthStarts(browsingDatePointer).map(d => getHebrewDateComponents(d).key);
+            await applyHolidayExcuses();
+            _reportExtraMonths = [];
+            const title = buildReport(range);
+            // ההדפסה חייבת להתחיל מלחיצה של המשתמש, לכן מסך נוסף
+            showReportModal('הדוח מוכן', [
+                { label: 'שמור כ-PDF', action: () => outputReport('ui.exportPdf', title) },
+                { label: 'הדפס', action: () => outputReport('ui.print', title) }
+            ]);
+        }
+
+        async function outputReport(method, title) {
+            closeReportModal();
+            if (!HAS_OTZARIA) { window.print(); return; }
+            const params = { pageSize: 'a4', marginMm: 10, printBackgrounds: true };
+            if (method === 'ui.exportPdf') params.fileName = title;
+            else params.jobName = title;
+            const res = await Otzaria.call(method, params);
+            if (!res || !res.success) alert('לא ניתן להפיק את הדוח');
+        }
+        // ---- סיום דוח להדפסה ----
 
         // ---- יוצר את ה-dropdown של תפריט הכרטיס ----
         function createCardMenuHTML(habitId) {
@@ -414,20 +484,20 @@
             const firstDayDate = getFirstHebrewDayDate(browsingDatePointer);
             const startDayOfWeek = firstDayDate.getDay();
 
-            // כפתור ייצוא CSV — מעדכן את הטקסט לפי החודש המוצג
+            // כפתור הדוח
             let exportBtn = document.getElementById('btnExportMonthCsv');
             if (!exportBtn) {
                 exportBtn = document.createElement('button');
                 exportBtn.id = 'btnExportMonthCsv';
                 exportBtn.className = 'btn-edit-habit-trigger';
-                exportBtn.onclick = exportMonthToExcel;
+                exportBtn.onclick = openReportModal;
                 // מוסיף לפני כפתור "חזור" — מחפשים את שורת הכפתורים בראש מסך החודש
                 const backBtn = document.querySelector('#monthViewScreen .btn-back');
                 if (backBtn && backBtn.parentNode) {
                     backBtn.parentNode.insertBefore(exportBtn, backBtn);
                 }
             }
-            exportBtn.textContent = `ייצוא ${targetMonthComps.month} ל-CSV`;
+            exportBtn.textContent = 'דוח להדפסה / PDF';
 
             const mStats = calculateStatsForMonth(habit, targetMonthComps.key);
             const totalAvgText = calculateTotalHabitAvg(habit);

@@ -1133,3 +1133,25 @@ html, body {
             text-align: right;
         }
 
+
+/* ---- דוח להדפסה / PDF: מוצג רק בהדפסה ---- */
+#printReport { display: none; }
+@media print {
+    body { background: #fff !important; }
+    body > *:not(#printReport) { display: none !important; }
+    #printReport { display: block; direction: rtl; color: #000; font-size: 10pt; }
+    #printReport h1 { font-size: 16pt; text-align: center; margin: 0 0 8px; }
+    #printReport h2 { font-size: 12pt; margin: 12px 0 4px; border-bottom: 1px solid #999; break-after: avoid; }
+    #printReport .report-months { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    #printReport .report-months.year { grid-template-columns: 1fr 1fr; }
+    #printReport .report-month { break-inside: avoid; font-size: 8pt; }
+    #printReport .report-title { font-weight: 700; font-size: 10pt; }
+    #printReport .report-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: 3px; text-align: center; }
+    #printReport .head { font-weight: 700; }
+    #printReport .day { border: 1px solid #bbb; border-radius: 3px; min-height: 26px; }
+    #printReport .day i { display: block; font-style: normal; }
+    #printReport .day.v { background: #cdeed9; }
+    #printReport .day.p { background: #fdeec2; }
+    #printReport .day.n { background: #f8d0d0; }
+    #printReport .day.z { background: #e4e4e4; }
+}
