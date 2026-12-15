@@ -75,6 +75,7 @@
             document.getElementById('bookRefInput').value = _editedBookLink?.ref || '';
             document.getElementById('bookPlace').value = _editedBookLink?.ref ? 'ref' : 'last';
             refreshBookLinkUI();
+            document.getElementById('bookRefStatus').textContent = '';
         }
 
         function refreshBookLinkUI() {
@@ -102,9 +103,30 @@
                     _editedBookLink = { type: 'book', bookId: book.bookId, title: book.title };
                     list.innerHTML = '';
                     refreshBookLinkUI();
+                    validateBookPlace();
                 };
                 list.appendChild(item);
             });
+        }
+
+        // בודק מול אוצריא שהמקום שהוקלד קיים בספר. לא חוסם שמירה
+        let _placeCheckId = 0;
+        async function validateBookPlace() {
+            const status = document.getElementById('bookRefStatus');
+            const place = document.getElementById('bookRefInput').value.trim();
+            const checkId = ++_placeCheckId;
+            status.textContent = '';
+            if (!place || !_editedBookLink?.bookId || !HAS_OTZARIA) return;
+            await new Promise(resolve => setTimeout(resolve, 600)); // מחכים שהמשתמש יסיים להקליד
+            if (checkId !== _placeCheckId) return;
+            let hit = null;
+            try {
+                const found = await bookCall('library.resolveRef', { ref: `${_editedBookLink.title} ${place}`, limit: 5 });
+                hit = (found || []).find(item => item.bookId === _editedBookLink.bookId);
+            } catch (e) { return; } // אי אפשר לבדוק — לא מציגים כלום
+            if (checkId !== _placeCheckId) return;
+            status.textContent = hit ? `נמצא: ${hit.reference}` : 'המקום לא נמצא בספר';
+            status.style.color = hit ? 'var(--color-primary)' : 'var(--color-error, #b3261e)';
         }
 
         function readBookLinkUI() {

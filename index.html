@@ -269,7 +269,8 @@
                             <option value="last">במקום האחרון שהייתי בו</option>
                             <option value="ref">במקום מסוים</option>
                         </select>
-                        <input type="text" id="bookRefInput" placeholder="למשל: פרק ג" style="padding:6px 8px; border:1px solid var(--color-outline-variant); border-radius:var(--radius); background:var(--surface-card); color:var(--color-on-surface)">
+                        <input type="text" id="bookRefInput" oninput="validateBookPlace()" placeholder="למשל: פרק ג" style="padding:6px 8px; border:1px solid var(--color-outline-variant); border-radius:var(--radius); background:var(--surface-card); color:var(--color-on-surface)">
+                        <div id="bookRefStatus" style="min-height:16px; font-weight:700"></div>
                     </div>
                 </div>
             </div>

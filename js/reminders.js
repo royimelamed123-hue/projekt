@@ -253,6 +253,22 @@
             container.appendChild(div.firstElementChild);
         }
 
+        // מציג אזהרה כשההרשאה לריצה ברקע לא אושרה
+        async function refreshBackgroundWarning() {
+            const warning = document.getElementById('reminderBgWarning');
+            if (!warning || !HAS_OTZARIA) return;
+            let granted = true; // אם אי אפשר לברר — לא מפחידים סתם
+            try {
+                const res = await Otzaria.call('app.getGrantedPermissions');
+                if (res && res.success && res.data && Array.isArray(res.data.permissions)) {
+                    granted = res.data.permissions.includes('app.background_keep_alive');
+                }
+            } catch (e) {}
+            warning.style.display = granted ? 'none' : 'block';
+        }
+
+        if (HAS_OTZARIA) Otzaria.on('plugin.permissions_changed', refreshBackgroundWarning);
+
         async function openReminderModal() {
             let modal = document.getElementById('reminderModal');
             if (modal) modal.remove();
@@ -282,6 +298,9 @@
                         הגדר תזכורת אחת או יותר. התזכורת מופיעה כהודעה בתוך אוצריא. כדי לקבל אותה בזמן גם כשהתוסף לא על המסך, אשר בהגדרות התוסף את ההרשאה לריצה רציפה ברקע.
                         תזכורות לא נשלחות בשבתות ובימים טובים: מהשקיעה שלפניהם ועד צאת הכוכבים.
                     </p>
+                    <p id="reminderBgWarning" style="display:none; font-size: var(--text-meta); font-weight: 700; color: var(--color-error, #b3261e); margin: 0">
+                        אם לא תאשר ריצה ברקע, התזכורת תישלח רק כשהתוסף פתוח.
+                    </p>
 
                     <label class="access-lock-toggle-row">
                         <input type="checkbox" id="reminderEnabledCheckbox" ${enabledChecked}>
@@ -304,6 +323,7 @@
             `;
 
             document.body.appendChild(modal);
+            refreshBackgroundWarning();
             modal.style.display = 'flex';
         }
 
