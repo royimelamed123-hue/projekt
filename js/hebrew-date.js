@@ -424,7 +424,45 @@
             if (!match) return null;
             const hour = +match[1];
             const nextDay = daySwitchMode === 'chatzot' && hour < 12 ? 1 : 0;
+            const zone = _switchTimes && _switchTimes.zone;
+            if (zone) {
+                try {
+                    return zonedMoment(civilDate.getFullYear(), civilDate.getMonth(), civilDate.getDate() + nextDay, hour, +match[2], zone);
+                } catch (e) { /* אזור לא מוכר — נופלים לשעון המחשב */ }
+            }
             return new Date(civilDate.getFullYear(), civilDate.getMonth(), civilDate.getDate() + nextDay, hour, +match[2]);
+        }
+
+        // הלוח של אוצריא נותן שעות לפי אזור הזמן של העיר שנבחרה, לא של המחשב.
+        // ממירים שעה בעיר לרגע מדויק
+        function zoneOffsetMs(date, zone) {
+            const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+                timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric',
+                hour: 'numeric', minute: 'numeric', second: 'numeric'
+            }).formatToParts(date).map(part => [part.type, part.value]));
+            return Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(date.getTime() / 1000) * 1000;
+        }
+
+        function zonedMoment(year, month, day, hour, minute, zone) {
+            const wall = Date.UTC(year, month, day, hour, minute);
+            let t = wall;
+            for (let i = 0; i < 2; i++) t = wall - zoneOffsetMs(new Date(t), zone);
+            return new Date(t);
+        }
+
+        // אזור הזמן של העיר שנבחרה בלוח; null אם לא ידוע (ואז משתמשים בשעון המחשב)
+        let _cityZones = null;
+        async function getSelectedCityZone() {
+            try {
+                const city = await Otzaria.call('settings.get', { key: 'key-selected-city' });
+                if (!city || !city.success || !city.data) return null;
+                if (!_cityZones) {
+                    const list = await Otzaria.call('calendar.getCities');
+                    if (!list || !list.success || !Array.isArray(list.data)) return null;
+                    _cityZones = new Map(list.data.map(c => [c.name, c.timezone]));
+                }
+                return _cityZones.get(city.data) || null;
+            } catch (e) { return null; }
         }
 
         // [רגע ההחלפה של אתמול, רגע ההחלפה של היום]; ריק אם אין נתונים או 00:00
@@ -452,12 +490,13 @@
             if (_switchTimes && _switchTimes.date === now.toDateString()) return;
             const iso = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
             try {
+                const zone = await getSelectedCityZone();
                 const [today, yesterday] = await Promise.all([
                     Otzaria.call('calendar.getDailyTimes', { date: iso(now) }),
                     Otzaria.call('calendar.getDailyTimes', { date: iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)) })
                 ]);
                 if (today && today.success && today.data) {
-                    _switchTimes = { date: now.toDateString(), today: today.data, yesterday: (yesterday && yesterday.success && yesterday.data) || null };
+                    _switchTimes = { date: now.toDateString(), zone, today: today.data, yesterday: (yesterday && yesterday.success && yesterday.data) || null };
                 }
             } catch (e) { console.warn('daily times:', e); }
         }

@@ -13,6 +13,7 @@
   "entrypoint": "index.html",
   "permissions": [
     "calendar.read",
+    "settings.read",
     "events.subscribe:calendar.city_changed",
     "library.books.read",
     "reader.open",
