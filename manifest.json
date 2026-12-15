@@ -13,6 +13,9 @@
   "entrypoint": "index.html",
   "permissions": [
     "calendar.read",
+    "library.books.read",
+    "reader.open",
+    "history.read",
     "fs.user_files.write",
     "notifications.system",
     "app.startup_contributions",

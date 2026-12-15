@@ -2,6 +2,7 @@
         function openHabitConfigModal(editMode = false) {
             try {
             isModalEditMode = editMode;
+            loadBookLinkUI(editMode ? habits.find(h => h.id === selectedHabitIdForView) : null);
             loadAutoExcuseUI(editMode ? habits.find(h => h.id === selectedHabitIdForView) : null);
             
             document.getElementById('configHabitTitle').value = "";

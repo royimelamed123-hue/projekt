@@ -252,6 +252,26 @@
                     <label style="display:flex; align-items:center; gap:4px; cursor:pointer"><input type="checkbox" id="autoExcuse-taanit">תעניות</label>
                     <label style="display:flex; align-items:center; gap:4px; cursor:pointer"><input type="checkbox" id="autoExcuse-special">ימים מיוחדים</label>
                 </div>
+                <div style="display:flex; flex-direction:column; gap:6px; margin-top:10px; font-size:var(--text-body-sm)">
+                    <label>ספר מקושר:
+                        <select id="bookLinkType" style="padding:6px 8px; border:1px solid var(--color-outline-variant); border-radius:var(--radius); background:var(--surface-card); color:var(--color-on-surface)" onchange="refreshBookLinkUI()">
+                            <option value="">ללא</option>
+                            <option value="book">ספר לבחירתי</option>
+                            <option value="dafYomi">דף יומי</option>
+                            <option value="parasha">פרשת השבוע</option>
+                        </select>
+                    </label>
+                    <div id="bookPickArea" style="display:none">
+                        <input type="text" id="bookSearchInput" placeholder="חיפוש ספר..." style="padding:6px 8px; border:1px solid var(--color-outline-variant); border-radius:var(--radius); background:var(--surface-card); color:var(--color-on-surface)" oninput="searchBooks()">
+                        <div id="bookSearchResults" style="display:flex; flex-wrap:wrap; gap:4px; margin:4px 0"></div>
+                        <div id="bookChosen" style="font-weight:700; margin:4px 0"></div>
+                        <select id="bookPlace" style="padding:6px 8px; border:1px solid var(--color-outline-variant); border-radius:var(--radius); background:var(--surface-card); color:var(--color-on-surface)" onchange="refreshBookLinkUI()">
+                            <option value="last">במקום האחרון שהייתי בו</option>
+                            <option value="ref">במקום מסוים</option>
+                        </select>
+                        <input type="text" id="bookRefInput" placeholder="למשל: פרק ג" style="padding:6px 8px; border:1px solid var(--color-outline-variant); border-radius:var(--radius); background:var(--surface-card); color:var(--color-on-surface)">
+                    </div>
+                </div>
             </div>
 
 
@@ -358,6 +378,7 @@
     <script src="js/access-lock.js"></script>
     <script src="js/hebrew-date.js"></script>
     <script src="js/holidays.js"></script>
+    <script src="js/books.js"></script>
     <script src="js/storage-io.js"></script>
     <script src="js/modals-config.js"></script>
     <script src="js/stats-graph.js"></script>

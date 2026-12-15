@@ -71,6 +71,7 @@
                 const applyEdit = () => {
                     habit.title = title;
                     habit.description = desc;
+                    habit.bookLink = readBookLinkUI();
                     habit.type = 'weekly';
                     habit.workdays = [...configSelectedWeekdays];
                     habit.weeklyDayTargets = weeklyDayTargets;
@@ -130,6 +131,7 @@
                     id: Date.now().toString(),
                     title: title,
                     description: desc,
+                    bookLink: readBookLinkUI(),
                     type: 'weekly',
                     workdays: [...configSelectedWeekdays],
                     weeklyDayTargets: weeklyDayTargets,

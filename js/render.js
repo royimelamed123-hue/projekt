@@ -260,6 +260,9 @@
                         ${buttonsHTML}
                     </div>
                 </div>` +
+                (habit.bookLink
+                    ? `<div style="margin-top:8px; text-align:center"><button class="btn-jump-today" onclick="openHabitBook('${esc(habit.id)}', event)">פתח את הספר</button></div>`
+                    : '') +
                 createCardNotesHTML(habit.id);
 
             card.querySelector('[data-habit-title]').textContent = habit.title;
