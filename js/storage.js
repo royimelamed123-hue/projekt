@@ -1,18 +1,42 @@
 
         // ---- Otzaria Storage helpers (fallback ל-localStorage אם לא בסביבת אוצריא) ----
+        // מפתחות שקריאתם נכשלה: לא כותבים אליהם, כדי לא לדרוס מידע קיים בריק
+        const _failedReads = new Set();
+        let _lastStorageWarning = 0;
+
+        function warnStorage(message) {
+            if (Date.now() - _lastStorageWarning < 60000) return;
+            _lastStorageWarning = Date.now();
+            Promise.resolve(Otzaria.call('ui.showError', { message })).catch(() => {});
+        }
+
         async function storageGet(key) {
             if (HAS_OTZARIA) {
-                try {
-                    const res = await Otzaria.call('storage.get', { key });
-                    return res && res.success ? res.data : null;
-                } catch(e) { return null; }
+                for (let attempt = 0; attempt < 2; attempt++) {
+                    try {
+                        const res = await Otzaria.call('storage.get', { key });
+                        if (res && res.success) {
+                            _failedReads.delete(key);
+                            return res.data;
+                        }
+                    } catch(e) {}
+                }
+                _failedReads.add(key);
+                warnStorage('טעינת הנתונים נכשלה. שינויים לא יישמרו, כדי לא למחוק את הקיים. סגור את התוסף ופתח שוב.');
+                return null;
             }
             try { return JSON.parse(localStorage.getItem(key)); } catch(e) { return null; }
         }
 
         async function storageSet(key, value) {
             if (HAS_OTZARIA) {
-                try { await Otzaria.call('storage.set', { key, value }); } catch(e) {}
+                if (_failedReads.has(key)) {
+                    warnStorage('השינוי לא נשמר, כי טעינת הנתונים נכשלה. סגור את התוסף ופתח שוב.');
+                    return;
+                }
+                let ok = false;
+                try { const res = await Otzaria.call('storage.set', { key, value }); ok = !!(res && res.success); } catch(e) {}
+                if (!ok) warnStorage('השמירה נכשלה. השינוי האחרון לא נשמר.');
                 return;
             }
             localStorage.setItem(key, JSON.stringify(value));
