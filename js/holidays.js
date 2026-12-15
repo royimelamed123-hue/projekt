@@ -67,7 +67,7 @@
 
         async function fetchJewishDay(iso) {
             if (!_jewishDayCache[iso]) {
-                const res = await Otzaria.call('calendar.getJewishDate', { date: iso });
+                const res = await callWithRetry('calendar.getJewishDate', { date: iso });
                 if (!res || !res.success || !res.data) throw new Error('calendar unavailable');
                 _jewishDayCache[iso] = classifyJewishDay(res.data);
             }

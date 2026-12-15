@@ -68,8 +68,8 @@
             const iso = isoOf(date);
             if (!_quietDayCache[iso]) {
                 const [jewish, times] = await Promise.all([
-                    Otzaria.call('calendar.getJewishDate', { date: iso }),
-                    Otzaria.call('calendar.getDailyTimes', { date: iso })
+                    callWithRetry('calendar.getJewishDate', { date: iso }),
+                    callWithRetry('calendar.getDailyTimes', { date: iso })
                 ]);
                 if (!jewish || !jewish.success || !jewish.data || !times || !times.success || !times.data) throw new Error('calendar unavailable');
                 _quietDayCache[iso] = {

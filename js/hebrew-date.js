@@ -454,10 +454,10 @@
         let _cityZones = null;
         async function getSelectedCityZone() {
             try {
-                const city = await Otzaria.call('settings.get', { key: 'key-selected-city' });
+                const city = await callWithRetry('settings.get', { key: 'key-selected-city' });
                 if (!city || !city.success || !city.data) return null;
                 if (!_cityZones) {
-                    const list = await Otzaria.call('calendar.getCities');
+                    const list = await callWithRetry('calendar.getCities');
                     if (!list || !list.success || !Array.isArray(list.data)) return null;
                     _cityZones = new Map(list.data.map(c => [c.name, c.timezone]));
                 }
@@ -492,8 +492,8 @@
             try {
                 const zone = await getSelectedCityZone();
                 const [today, yesterday] = await Promise.all([
-                    Otzaria.call('calendar.getDailyTimes', { date: iso(now) }),
-                    Otzaria.call('calendar.getDailyTimes', { date: iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)) })
+                    callWithRetry('calendar.getDailyTimes', { date: iso(now) }),
+                    callWithRetry('calendar.getDailyTimes', { date: iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)) })
                 ]);
                 if (today && today.success && today.data) {
                     _switchTimes = { date: now.toDateString(), zone, today: today.data, yesterday: (yesterday && yesterday.success && yesterday.data) || null };

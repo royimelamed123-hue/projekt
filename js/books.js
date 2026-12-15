@@ -32,7 +32,7 @@
         }
 
         async function bookCall(method, params) {
-            const res = await Otzaria.call(method, params);
+            const res = await callWithRetry(method, params);
             if (!res || !res.success) throw new Error(method);
             return res.data;
         }

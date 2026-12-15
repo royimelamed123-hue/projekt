@@ -1,5 +1,22 @@
 
         // ---- Otzaria Storage helpers (fallback ל-localStorage אם לא בסביבת אוצריא) ----
+        // קריאה ל-SDK שמנסה שוב כשחורגים ממגבלת הקצב (כ-100 קריאות בשנייה)
+        async function callWithRetry(method, params) {
+            let res;
+            for (let attempt = 0; attempt < 5; attempt++) {
+                try {
+                    res = await Otzaria.call(method, params);
+                } catch (e) {
+                    if (!String((e && (e.code || e.message)) || '').includes('rate_limited')) throw e;
+                    res = { success: false, error: { code: 'error.rate_limited' } };
+                }
+                const limited = res && res.success === false && res.error && res.error.code === 'error.rate_limited';
+                if (!limited) return res;
+                await new Promise(resolve => setTimeout(resolve, 80 * (attempt + 1)));
+            }
+            return res;
+        }
+
         // מפתחות שקריאתם נכשלה: לא כותבים אליהם, כדי לא לדרוס מידע קיים בריק
         const _failedReads = new Set();
         let _lastStorageWarning = 0;
