@@ -386,6 +386,13 @@
             _dayWatchStarted = true;
             if (HAS_OTZARIA) {
                 Otzaria.on('plugin.suspended', stopDayChangeTimer);
+                // החלפת עיר בלוח של אוצריא משנה את זמני ההחלפה מיד
+                Otzaria.on('calendar.city_changed', async () => {
+                    _switchTimes = null;
+                    await loadSwitchTimes();
+                    refreshIfDayChanged();
+                    scheduleDayChangeTimer();
+                });
                 Otzaria.on('plugin.resumed', async () => {
                     await loadSwitchTimes();
                     refreshIfDayChanged();
