@@ -398,7 +398,7 @@
         const DAY_SWITCH_KEY = 'otzarya_day_switch';
         const DAY_SWITCH_OPTIONS = [
             ['midnight', '00:00 (מעבר תאריך לועזי)'],
-            ['chatzot', 'חצות (לפי שעות היום)'],
+            ['chatzot', 'חצות'],
             ['sunset', 'שקיעה'],
             ['tzet', 'צאת הכוכבים']
         ];
