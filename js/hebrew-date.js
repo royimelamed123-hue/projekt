@@ -371,9 +371,9 @@
         function scheduleDayChangeTimer() {
             stopDayChangeTimer();
             const now = new Date();
+            // תמיד מתעוררים גם ב-00:00, כדי לטעון את זמני היום החדש
             let next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
-            const switchTime = todaySwitchTime(now);
-            if (switchTime && switchTime > now) next = switchTime;
+            for (const moment of getSwitchMoments(now)) if (moment > now && moment < next) next = moment;
             _dayChangeTimer = setTimeout(async () => {
                 try { await loadSwitchTimes(); refreshIfDayChanged(); } finally { scheduleDayChangeTimer(); }
             }, next - now + 500);
@@ -394,23 +394,44 @@
             }
         }
 
-        // ---- מתי מתחלף היום: חצות / שקיעה / צאת הכוכבים ----
+        // ---- מתי מתחלף היום: 00:00 / חצות / שקיעה / צאת הכוכבים ----
         const DAY_SWITCH_KEY = 'otzarya_day_switch';
-        const DAY_SWITCH_OPTIONS = [['midnight', 'חצות'], ['sunset', 'שקיעה'], ['tzet', 'צאת הכוכבים']];
+        const DAY_SWITCH_OPTIONS = [
+            ['midnight', '00:00 (מעבר תאריך לועזי)'],
+            ['chatzot', 'חצות (לפי שעות היום)'],
+            ['sunset', 'שקיעה'],
+            ['tzet', 'צאת הכוכבים']
+        ];
+        const DAY_SWITCH_FIELD = { chatzot: 'chatzosLayla', sunset: 'sunset', tzet: 'tzet' };
         let daySwitchMode = 'midnight';
-        let _switchTimes = null; // זמני היום הנוכחי מהלוח של אוצריא
+        let _switchTimes = null; // { date, yesterday, today }: זמני היום מהלוח של אוצריא
 
-        function todaySwitchTime(now) {
-            if (daySwitchMode === 'midnight' || !_switchTimes || _switchTimes.date !== now.toDateString()) return null;
-            const match = /^(\d{1,2}):(\d{2})/.exec(_switchTimes[daySwitchMode] || '');
-            return match ? new Date(now.getFullYear(), now.getMonth(), now.getDate(), +match[1], +match[2]) : null;
+        // רגע ההחלפה של תאריך אזרחי. חצות הלילה שייך ללילה שאחרי התאריך,
+        // ובקיץ הוא יכול להיות כבר אחרי 00:00 של היום האזרחי הבא
+        function switchMomentOf(times, civilDate) {
+            const match = /^(\d{1,2}):(\d{2})/.exec((times && times[DAY_SWITCH_FIELD[daySwitchMode]]) || '');
+            if (!match) return null;
+            const hour = +match[1];
+            const nextDay = daySwitchMode === 'chatzot' && hour < 12 ? 1 : 0;
+            return new Date(civilDate.getFullYear(), civilDate.getMonth(), civilDate.getDate() + nextDay, hour, +match[2]);
         }
 
-        // "היום" של האפליקציה. אם אין זמן מהלוח — כמו חצות
+        // [רגע ההחלפה של אתמול, רגע ההחלפה של היום]; ריק אם אין נתונים או 00:00
+        function getSwitchMoments(now) {
+            if (daySwitchMode === 'midnight' || !_switchTimes || _switchTimes.date !== now.toDateString()) return [];
+            const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+            return [switchMomentOf(_switchTimes.yesterday, yesterday), switchMomentOf(_switchTimes.today, now)].filter(Boolean);
+        }
+
+        // "היום" של האפליקציה. אם אין זמן מהלוח — כמו 00:00
         function otzToday() {
             const now = new Date();
-            const switchTime = todaySwitchTime(now);
-            if (switchTime && now >= switchTime) now.setDate(now.getDate() + 1);
+            const [fromYesterday, fromToday] = (() => {
+                const moments = getSwitchMoments(now);
+                return moments.length === 2 ? moments : [null, moments[0] || null];
+            })();
+            if (fromYesterday && now < fromYesterday) now.setDate(now.getDate() - 1);
+            else if (fromToday && now >= fromToday) now.setDate(now.getDate() + 1);
             return now;
         }
 
@@ -418,13 +439,17 @@
             if (!HAS_OTZARIA || daySwitchMode === 'midnight') return;
             const now = new Date();
             if (_switchTimes && _switchTimes.date === now.toDateString()) return;
+            const iso = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
             try {
-                const iso = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
-                const res = await Otzaria.call('calendar.getDailyTimes', { date: iso });
-                if (res && res.success && res.data) _switchTimes = { date: now.toDateString(), sunset: res.data.sunset, tzet: res.data.tzet };
+                const [today, yesterday] = await Promise.all([
+                    Otzaria.call('calendar.getDailyTimes', { date: iso(now) }),
+                    Otzaria.call('calendar.getDailyTimes', { date: iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)) })
+                ]);
+                if (today && today.success && today.data) {
+                    _switchTimes = { date: now.toDateString(), today: today.data, yesterday: (yesterday && yesterday.success && yesterday.data) || null };
+                }
             } catch (e) { console.warn('daily times:', e); }
         }
-
         async function initDaySwitch() {
             const saved = await storageGet(DAY_SWITCH_KEY);
             if (DAY_SWITCH_OPTIONS.some(([mode]) => mode === saved)) daySwitchMode = saved;
