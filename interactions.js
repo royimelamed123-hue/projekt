@@ -571,14 +571,14 @@
         }
 
         function getComparisonMonthKey() {
-            const date = new Date();
+            const date = otzToday();
             date.setMonth(date.getMonth() + comparisonMonthOffset);
             const comps = getHebrewDateComponents(date);
             return comps.key;
         }
 
         function getComparisonMonthDisplay() {
-            const date = new Date();
+            const date = otzToday();
             date.setMonth(date.getMonth() + comparisonMonthOffset);
             const comps = getHebrewDateComponents(date);
             return comps.month;
@@ -882,14 +882,14 @@
         }
 
         function getGlobalComparisonMonthKey() {
-            const date = new Date();
+            const date = otzToday();
             date.setMonth(date.getMonth() + globalComparisonMonthOffset);
             const comps = getHebrewDateComponents(date);
             return comps.key;
         }
 
         function getGlobalComparisonMonthDisplay() {
-            const date = new Date();
+            const date = otzToday();
             date.setMonth(date.getMonth() + globalComparisonMonthOffset);
             const comps = getHebrewDateComponents(date);
             return comps.month;

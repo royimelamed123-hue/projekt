@@ -374,7 +374,7 @@
             const habit = habits.find(h => h.id === habitId);
             if(!habit) return;
             selectedHabitIdForView = habitId;
-            browsingDatePointer = new Date(); 
+            browsingDatePointer = otzToday(); 
             
             updateHabitDropdownDisplay();
             updateMonthNavigationDisplay();
@@ -403,7 +403,7 @@
         }
 
         function jumpToCurrentMonth() {
-            browsingDatePointer = new Date();
+            browsingDatePointer = otzToday();
             updateMonthNavigationDisplay();
             renderFullMonthGrid();
             renderMonthNotesList();
@@ -436,7 +436,7 @@
 
             showConfirm(`האם אתה בטוח שברצונך לאפס לחלוטין את כל היסטוריית הסימונים וההערות של ההרגל "${habit.title}" מכל החודשים?`, () => {
                 habit.history = {};
-                const currentMonthComps = getHebrewDateComponents(new Date());
+                const currentMonthComps = getHebrewDateComponents(otzToday());
                 habit.history[currentMonthComps.key] = Array(30).fill("");
                 applyAutomaticOffDaysForMonth(habit, currentMonthComps.key);
                 habit.notesLog = [];

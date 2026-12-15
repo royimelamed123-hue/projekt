@@ -86,7 +86,7 @@
                                 const monthStartDate = getGregorianStartForMonthKey(monthKey);
                                 startDayOfWeek = monthStartDate.getDay();
                             } catch(e) {
-                                startDayOfWeek = new Date().getDay();
+                                startDayOfWeek = otzToday().getDay();
                             }
                             for (let i = 0; i < habit.history[monthKey].length; i++) {
                                 let currentStatus = habit.history[monthKey][i];
@@ -144,7 +144,7 @@
                     lastTextareaVal: ""
                 };
                 
-                const currentMonthComps = getHebrewDateComponents(new Date());
+                const currentMonthComps = getHebrewDateComponents(otzToday());
                 newHabit.history[currentMonthComps.key] = Array(30).fill("");
                 applyAutomaticOffDaysForMonth(newHabit, currentMonthComps.key);
                 

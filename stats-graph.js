@@ -229,7 +229,7 @@
 
                 const rows = [];
                 if (compModeW === 'weeks') {
-                    const today = new Date(); today.setHours(0,0,0,0);
+                    const today = otzToday(); today.setHours(0,0,0,0);
                     let sunday = getSundayOfWeek(today);
                     for (let i = 0; i < 12; i++) {
                         const { doneScore, activeDays, remainingActive, weeklyFreq, anyActionTaken } = getWeeklyStatsForWeekByDate(habit, sunday);
@@ -263,7 +263,7 @@
                 rows.forEach(r => renderRow(r.label, r.pct, minPct, maxPct));
 
             } else {
-                let cursor = new Date();
+                let cursor = otzToday();
                 const rows = [];
                 for (let i = 0; i < 12; i++) {
                     const comps = getHebrewDateComponents(cursor);

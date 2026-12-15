@@ -107,7 +107,7 @@
                 badge.innerText = `${comps.month} ${comps.year}`;
             }
 
-            const currentRealComps = getHebrewDateComponents(new Date());
+            const currentRealComps = getHebrewDateComponents(otzToday());
             const isCurrentMonth = comps.key === currentRealComps.key;
             const btnMonthToday = document.getElementById('btnMonthJumpToday');
             if (btnMonthToday) {
@@ -188,7 +188,7 @@
         // ואז חזר למסך הראשי, החישובים של החודש הנוכחי יהיו תקינים.
         function getGregorianStartForMonthKey(monthKey) {
             // תמיד מתחילים מהיום האמיתי — לא מ-browsingDatePointer
-            const anchor = new Date();
+            const anchor = otzToday();
 
             // בדיקה מהירה: אם החודש המבוקש הוא החודש הנוכחי של ה-anchor
             const anchorComps = getHebrewDateComponents(anchor);
@@ -307,7 +307,7 @@
                 currentLetterDayOnly = letterDay;
                 document.getElementById('hebrewDateBadge').innerText = `${letterDay} ב${actualCurrentMonthName}`;
 
-                const isRealToday = new Date().toDateString() === mainScreenDatePointer.toDateString();
+                const isRealToday = otzToday().toDateString() === mainScreenDatePointer.toDateString();
                 const btnToday = document.getElementById('btnMainJumpToday');
                 btnToday.style.visibility = 'visible';
                 if (isRealToday) {
@@ -332,24 +332,24 @@
         }
 
         function resetMainScreenToToday() {
-            mainScreenDatePointer = new Date();
+            mainScreenDatePointer = otzToday();
             detectCurrentHebrewDay();
             renderHabits();
         }
 
         // ---- זיהוי החלפת יום: בחצות ובחזרה לתוסף ----
-        let _knownToday = new Date().toDateString();
+        let _knownToday = new Date().toDateString(); // מתעדכן באתחול
         let _dayChangeTimer = null;
         let _dayWatchStarted = false;
 
         function refreshIfDayChanged() {
-            const today = new Date().toDateString();
+            const today = otzToday().toDateString();
             if (today === _knownToday) return;
             // מי שדפדף בכוונה ליום אחר נשאר בו
             const wasOnToday = mainScreenDatePointer.toDateString() === _knownToday;
             _knownToday = today;
             applyHolidayExcuses();
-            if (wasOnToday) mainScreenDatePointer = new Date();
+            if (wasOnToday) mainScreenDatePointer = otzToday();
             detectCurrentHebrewDay();
             renderHabits();
             if (document.getElementById('monthViewScreen')?.style.display === 'block') {
@@ -367,10 +367,12 @@
         function scheduleDayChangeTimer() {
             stopDayChangeTimer();
             const now = new Date();
-            const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
-            _dayChangeTimer = setTimeout(() => {
-                try { refreshIfDayChanged(); } finally { scheduleDayChangeTimer(); }
-            }, nextMidnight - now);
+            let next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+            const switchTime = todaySwitchTime(now);
+            if (switchTime && switchTime > now) next = switchTime;
+            _dayChangeTimer = setTimeout(async () => {
+                try { await loadSwitchTimes(); refreshIfDayChanged(); } finally { scheduleDayChangeTimer(); }
+            }, next - now + 500);
         }
 
         function startDayChangeWatch() {
@@ -380,9 +382,78 @@
             _dayWatchStarted = true;
             if (HAS_OTZARIA) {
                 Otzaria.on('plugin.suspended', stopDayChangeTimer);
-                Otzaria.on('plugin.resumed', () => {
+                Otzaria.on('plugin.resumed', async () => {
+                    await loadSwitchTimes();
                     refreshIfDayChanged();
                     scheduleDayChangeTimer();
                 });
             }
+        }
+
+        // ---- מתי מתחלף היום: חצות / שקיעה / צאת הכוכבים ----
+        const DAY_SWITCH_KEY = 'otzarya_day_switch';
+        const DAY_SWITCH_OPTIONS = [['midnight', 'חצות'], ['sunset', 'שקיעה'], ['tzet', 'צאת הכוכבים']];
+        let daySwitchMode = 'midnight';
+        let _switchTimes = null; // זמני היום הנוכחי מהלוח של אוצריא
+
+        function todaySwitchTime(now) {
+            if (daySwitchMode === 'midnight' || !_switchTimes || _switchTimes.date !== now.toDateString()) return null;
+            const match = /^(\d{1,2}):(\d{2})/.exec(_switchTimes[daySwitchMode] || '');
+            return match ? new Date(now.getFullYear(), now.getMonth(), now.getDate(), +match[1], +match[2]) : null;
+        }
+
+        // "היום" של האפליקציה. אם אין זמן מהלוח — כמו חצות
+        function otzToday() {
+            const now = new Date();
+            const switchTime = todaySwitchTime(now);
+            if (switchTime && now >= switchTime) now.setDate(now.getDate() + 1);
+            return now;
+        }
+
+        async function loadSwitchTimes() {
+            if (!HAS_OTZARIA || daySwitchMode === 'midnight') return;
+            const now = new Date();
+            if (_switchTimes && _switchTimes.date === now.toDateString()) return;
+            try {
+                const iso = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+                const res = await Otzaria.call('calendar.getDailyTimes', { date: iso });
+                if (res && res.success && res.data) _switchTimes = { date: now.toDateString(), sunset: res.data.sunset, tzet: res.data.tzet };
+            } catch (e) { console.warn('daily times:', e); }
+        }
+
+        async function initDaySwitch() {
+            const saved = await storageGet(DAY_SWITCH_KEY);
+            if (DAY_SWITCH_OPTIONS.some(([mode]) => mode === saved)) daySwitchMode = saved;
+            await loadSwitchTimes();
+            mainScreenDatePointer = otzToday();
+            _knownToday = mainScreenDatePointer.toDateString();
+        }
+
+        async function chooseDaySwitch(mode) {
+            const wasOnToday = mainScreenDatePointer.toDateString() === otzToday().toDateString();
+            daySwitchMode = mode;
+            await storageSaveAsync(DAY_SWITCH_KEY, mode);
+            await loadSwitchTimes();
+            _knownToday = otzToday().toDateString();
+            if (wasOnToday) mainScreenDatePointer = otzToday();
+            detectCurrentHebrewDay();
+            renderHabits();
+            scheduleDayChangeTimer();
+            document.getElementById('daySwitchModal')?.remove();
+        }
+
+        function openDaySwitchModal() {
+            document.getElementById('daySwitchModal')?.remove();
+            const modal = document.createElement('div');
+            modal.id = 'daySwitchModal';
+            modal.className = 'modal-overlay';
+            modal.style.display = 'flex';
+            const buttons = DAY_SWITCH_OPTIONS.map(([mode, label]) =>
+                `<div class="type-radio-btn${mode === daySwitchMode ? ' active' : ''}" style="padding:10px" onclick="chooseDaySwitch('${mode}')">${label}</div>`).join('');
+            modal.innerHTML = `<div class="modal-card" style="max-width:320px; text-align:center">
+                <h3>מתי מתחלף היום?</h3>
+                <div style="display:flex; flex-direction:column; gap:8px; margin:12px 0">${buttons}</div>
+                <button class="btn-back" onclick="document.getElementById('daySwitchModal').remove()">סגור</button>
+            </div>`;
+            document.body.appendChild(modal);
         }

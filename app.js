@@ -73,7 +73,7 @@
             if (habit.type === 'monthly' && (habit.monthlyAllowedSkips === undefined || habit.monthlyAllowedSkips === null)) {
                 const oldTarget = (typeof habit.monthlyFreq === 'number' && habit.monthlyFreq > 0) ? habit.monthlyFreq : 1;
                 let daysInMonth = 30;
-                try { daysInMonth = calculateDaysInBrowsingMonth(new Date()); } catch(e) { daysInMonth = 30; }
+                try { daysInMonth = calculateDaysInBrowsingMonth(otzToday()); } catch(e) { daysInMonth = 30; }
                 let skips = daysInMonth - oldTarget;
                 if (skips < 0) skips = 0;
                 habit.monthlyAllowedSkips = skips;
@@ -212,6 +212,7 @@
             habits = Array.isArray(habitsData) ? habitsData : [];
             migrateAllHabits(habits);
             bookmarkLabels = (bookmarkData && typeof bookmarkData === 'object') ? bookmarkData : {};
+            await initDaySwitch();
 
             // טעינת נעילה
             accessLockConfig = await loadAccessLockConfig();
