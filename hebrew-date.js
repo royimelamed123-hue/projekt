@@ -197,12 +197,12 @@
             }
 
             // חיפוש עד 24 חודשים קדימה ואחורה
-            for (let i = 1; i <= 24; i++) {
-                const forwardCheck = addDays(anchor, i * 30);
+            for (let i = 1; i <= 25; i++) {
+                const forwardCheck = addDays(anchor, i * 29);
                 if (getHebrewDateComponents(forwardCheck).key === monthKey) {
                     return getFirstHebrewDayDate(forwardCheck);
                 }
-                const backwardCheck = addDays(anchor, -i * 30);
+                const backwardCheck = addDays(anchor, -i * 29);
                 if (getHebrewDateComponents(backwardCheck).key === monthKey) {
                     return getFirstHebrewDayDate(backwardCheck);
                 }
@@ -214,12 +214,12 @@
             if (browsingComps.key === monthKey) {
                 return getFirstHebrewDayDate(browsingAnchor);
             }
-            for (let i = 1; i <= 24; i++) {
-                const forwardCheck = addDays(browsingAnchor, i * 30);
+            for (let i = 1; i <= 25; i++) {
+                const forwardCheck = addDays(browsingAnchor, i * 29);
                 if (getHebrewDateComponents(forwardCheck).key === monthKey) {
                     return getFirstHebrewDayDate(forwardCheck);
                 }
-                const backwardCheck = addDays(browsingAnchor, -i * 30);
+                const backwardCheck = addDays(browsingAnchor, -i * 29);
                 if (getHebrewDateComponents(backwardCheck).key === monthKey) {
                     return getFirstHebrewDayDate(backwardCheck);
                 }
