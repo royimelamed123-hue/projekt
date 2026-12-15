@@ -47,11 +47,11 @@
             return { html, stats };
         }
 
-        function buildReport(range) {
+        function buildReport(range, anchor) {
             const starts = range === 'year'
-                ? getHebrewYearMonthStarts(mainScreenDatePointer)
-                : [getFirstHebrewDayDate(mainScreenDatePointer)];
-            const comps = getHebrewDateComponents(mainScreenDatePointer);
+                ? getHebrewYearMonthStarts(anchor)
+                : [getFirstHebrewDayDate(anchor)];
+            const comps = getHebrewDateComponents(anchor);
             const title = range === 'year' ? `דוח שנתי — ${comps.year}` : `דוח חודשי — ${comps.month} ${comps.year}`;
 
             const sections = habits.filter(h => !h.archived).map(habit => {
@@ -78,7 +78,7 @@
             document.getElementById('reportModal')?.remove();
         }
 
-        function showReportModal(heading, buttons) {
+        function showReportModal(heading, buttons, columns = 1) {
             closeReportModal();
             const modal = document.createElement('div');
             modal.id = 'reportModal';
@@ -86,7 +86,9 @@
             modal.style.display = 'flex';
             modal.innerHTML = `<div class="modal-card" style="max-width:320px; text-align:center">
                 <h3>${heading}</h3>
-                ${buttons.map((b, i) => `<div class="type-radio-btn" data-i="${i}" style="padding:10px">${b.label}</div>`).join('')}
+                <div style="display:grid; grid-template-columns:repeat(${columns}, 1fr); gap:8px; margin:10px 0">
+                    ${buttons.map((b, i) => `<div class="type-radio-btn" data-i="${i}" style="padding:10px">${b.label}</div>`).join('')}
+                </div>
                 <button class="btn-back" onclick="closeReportModal()">סגור</button>
             </div>`;
             modal.querySelectorAll('[data-i]').forEach(el => { el.onclick = buttons[el.dataset.i].action; });
@@ -94,20 +96,38 @@
         }
 
         function openReportModal() {
-            const comps = getHebrewDateComponents(mainScreenDatePointer);
             showReportModal('איזה דוח?', [
-                { label: `החודש: ${comps.month} ${comps.year}`, action: () => prepareReport('month') },
-                { label: `כל שנת ${comps.year}`, action: () => prepareReport('year') }
+                { label: 'חודש', action: chooseReportMonth },
+                { label: 'שנה', action: chooseReportYear }
             ]);
         }
 
-        async function prepareReport(range) {
+        // כל החודשים של השנה הנוכחית (12, או 13 בשנה מעוברת)
+        function chooseReportMonth() {
+            const buttons = getHebrewYearMonthStarts(otzToday()).map(start => ({
+                label: getHebrewDateComponents(start).month,
+                action: () => prepareReport('month', start)
+            }));
+            showReportModal(`איזה חודש ב${getHebrewDateComponents(otzToday()).year}?`, buttons, 3);
+        }
+
+        function chooseReportYear() {
+            const current = getHebrewYearMonthStarts(otzToday())[0];
+            const previous = addDays(current, -1);
+            showReportModal('איזו שנה?', [
+                { label: `השנה הנוכחית (${getHebrewDateComponents(current).year})`, action: () => prepareReport('year', current) },
+                { label: `שנה קודמת (${getHebrewDateComponents(previous).year})`, action: () => prepareReport('year', previous) }
+            ]);
+        }
+
+        async function prepareReport(range, anchor) {
             showReportModal('מכין את הדוח...', []);
             // משלימים סימוני חגים גם בחודשים שעוד לא נפתחו
-            if (range === 'year') _reportExtraMonths = getHebrewYearMonthStarts(mainScreenDatePointer).map(d => getHebrewDateComponents(d).key);
+            const starts = range === 'year' ? getHebrewYearMonthStarts(anchor) : [anchor];
+            _reportExtraMonths = starts.map(d => getHebrewDateComponents(d).key);
             await applyHolidayExcuses();
             _reportExtraMonths = [];
-            const title = buildReport(range);
+            const title = buildReport(range, anchor);
             // ההדפסה חייבת להתחיל מלחיצה של המשתמש, לכן מסך נוסף
             showReportModal('הדוח מוכן', [
                 { label: 'שמור כ-PDF', action: () => outputReport('ui.exportPdf', title) },
