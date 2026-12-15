@@ -207,7 +207,7 @@
             const renderRow = (label, pct, minPct, maxPct) => {
                 const row = document.createElement('div');
                 row.style.cssText = `display:flex; justify-content:space-between; align-items:center; padding:11px 16px; border-radius: var(--radius); ${getNeutralPanelStyle()}`;
-                row.innerHTML = `<span style="font-size:0.8125rem; color:${getMutedTextColor()}; font-weight:600">${label}</span><span style="font-size:var(--text-body); font-weight:700; color:${getRelativeSpectrumColor(pct, minPct, maxPct)}">${pct}%</span>`;
+                row.innerHTML = `<span style="font-size:0.8125rem; color:${getMutedTextColor()}; font-weight:600">${esc(label)}</span><span style="font-size:var(--text-body); font-weight:700; color:${getRelativeSpectrumColor(pct, minPct, maxPct)}">${pct}%</span>`;
                 container.appendChild(row);
             };
 
