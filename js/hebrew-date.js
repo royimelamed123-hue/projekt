@@ -374,6 +374,10 @@
             // תמיד מתעוררים גם ב-00:00, כדי לטעון את זמני היום החדש
             let next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
             for (const moment of getSwitchMoments(now)) if (moment > now && moment < next) next = moment;
+            // אם הזמנים מהלוח לא נטענו, מנסים שוב בעוד 5 דקות במקום להישאר על 00:00
+            const missingTimes = daySwitchMode !== 'midnight' && !(_switchTimes && _switchTimes.date === now.toDateString());
+            const retryAt = new Date(now.getTime() + 5 * 60000);
+            if (missingTimes && retryAt < next) next = retryAt;
             _dayChangeTimer = setTimeout(async () => {
                 try { await loadSwitchTimes(); refreshIfDayChanged(); } finally { scheduleDayChangeTimer(); }
             }, next - now + 500);
