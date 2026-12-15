@@ -164,6 +164,7 @@
 
             pushUndoAction({ type: 'note', habitId, previousNotesLog: JSON.parse(JSON.stringify(habit.notesLog || [])), previousLastTextareaVal: habit.lastTextareaVal });
         habit.lastTextareaVal = textVal;
+        delete habit.noteDraft; // נשמר רגיל — הטיוטה כבר לא נחוצה
 
         if(!habit.notesLog) habit.notesLog = [];
             

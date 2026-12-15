@@ -189,11 +189,28 @@
                 </div>`;
         }
 
+        // ---- טיוטת הערה: מה שהוקלד ולא נשמר נשאר גם אחרי רענון הכרטיס ואחרי סגירת הלשונית ----
+        function noteDraftKey() {
+            return `${actualCurrentMonthKey}:${currentLetterDayOnly}`;
+        }
+
+        function noteTextForCard(habit, savedNote) {
+            if (habit.noteDraft && habit.noteDraft.day === noteDraftKey()) return habit.noteDraft.text;
+            return savedNote ? savedNote.text : '';
+        }
+
+        function saveNoteDraft(habitId, text) {
+            const habit = habits.find(h => h.id === habitId);
+            if (!habit) return;
+            habit.noteDraft = { day: noteDraftKey(), text };
+            _debouncedSave(); // שומר בלי לצייר מחדש את הכרטיסים
+        }
+
         // ---- יוצר את אזור ההערות של כרטיס ----
         function createCardNotesHTML(habitId) {
             return `
                 <div class="card-notes-container" onclick="event.stopPropagation();">
-                    <textarea id="noteText-${esc(habitId)}" class="card-notes-textarea" placeholder="רשום הערה ליום זה..."></textarea>
+                    <textarea id="noteText-${esc(habitId)}" class="card-notes-textarea" placeholder="רשום הערה ליום זה..." oninput="saveNoteDraft('${esc(habitId)}', this.value)"></textarea>
                     <button class="btn-card-notes-save" onclick="saveCardNote('${esc(habitId)}', event)">שמור</button>
                 </div>`;
         }
@@ -353,7 +370,7 @@
             if (!habit.notesLog) habit.notesLog = [];
             const dayNoteObj = habit.notesLog.find(n => n.dateStr === currentLetterDayOnly && n.monthKey === actualCurrentMonthKey);
             const textarea = card.querySelector(`#noteText-${CSS.escape(habitId)}`);
-            if (textarea) textarea.value = dayNoteObj ? dayNoteObj.text : '';
+            if (textarea) textarea.value = noteTextForCard(habit, dayNoteObj);
 
             updateStatsOnly();
         }
@@ -461,7 +478,7 @@
 
                 if (!habit.notesLog) habit.notesLog = [];
                 const dayNoteObj = habit.notesLog.find(n => n.dateStr === currentLetterDayOnly && n.monthKey === actualCurrentMonthKey);
-                const currentDayTextVal = dayNoteObj ? dayNoteObj.text : "";
+                const currentDayTextVal = noteTextForCard(habit, dayNoteObj);
 
                 let card;
 
