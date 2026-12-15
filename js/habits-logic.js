@@ -130,6 +130,22 @@
             saveToStorageForHabit(habitId);
         }
 
+        // פתיחת הספר המקושר מעלה את המספר של היום ב-1, עד היעד. לא מאפסת הצלחה, ולא דורסת אונס
+        function addBookProgress(habitId) {
+            const habit = habits.find(h => h.id === habitId);
+            if (!habit || !habit.workdays || !habit.workdays[currentDayOfWeek]) return;
+            const monthHistory = getMonthHistory(habit, actualCurrentMonthKey);
+            const current = monthHistory[currentHebrewDayIndex];
+            if (current === 'Z') return;
+            const target = getTargetForDay(habit, currentDayOfWeek);
+            const count = typeof current === 'number' ? current : 0;
+            if (count >= target) return;
+            pushUndoAction({ type: 'status', habitId, monthKey: actualCurrentMonthKey, dayIndex: currentHebrewDayIndex, previousValue: current });
+            monthHistory[currentHebrewDayIndex] = count + 1;
+            invalidateStatsCache(habitId);
+            saveToStorageForHabit(habitId);
+        }
+
         function saveCardNote(habitId, event) {
             if(event) event.stopPropagation();
             const habit = habits.find(h => h.id === habitId);

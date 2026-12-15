@@ -60,6 +60,7 @@
                     const last = (history || []).find(item => item.bookId === link.bookId);
                     await bookCall('reader.openBook', { bookId: link.bookId, index: last?.index || 0 });
                 }
+                addBookProgress(habitId); // רק אם הספר נפתח בהצלחה
             } catch (e) {
                 Promise.resolve(Otzaria.call('ui.showError', { message: 'לא הצלחתי לפתוח את הספר' })).catch(() => {});
             }
