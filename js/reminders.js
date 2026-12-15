@@ -57,14 +57,76 @@
             await storageSaveAsync(REMINDER_SHOWN_KEY, { date: now.toDateString(), slots: all });
         }
 
+        // ---- אין תזכורות בשבתות ובימים טובים: מהשקיעה שלפניהם ועד צאת הכוכבים ----
+        const _quietDayCache = {};
+
+        function isoOf(date) {
+            return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+        }
+
+        async function getQuietDay(date) {
+            const iso = isoOf(date);
+            if (!_quietDayCache[iso]) {
+                const [jewish, times] = await Promise.all([
+                    Otzaria.call('calendar.getJewishDate', { date: iso }),
+                    Otzaria.call('calendar.getDailyTimes', { date: iso })
+                ]);
+                if (!jewish || !jewish.success || !jewish.data || !times || !times.success || !times.data) throw new Error('calendar unavailable');
+                _quietDayCache[iso] = {
+                    holy: !!jewish.data.isShabbat || (jewish.data.holidays || []).some(h => h.kind === 'yomTov'),
+                    sunset: times.data.sunset,
+                    tzet: times.data.tzet
+                };
+            }
+            return _quietDayCache[iso];
+        }
+
+        function quietMoment(timeText, date, zone) {
+            const match = /^(\d{1,2}):(\d{2})/.exec(timeText || '');
+            if (!match) return null;
+            if (zone) {
+                try { return zonedMoment(date.getFullYear(), date.getMonth(), date.getDate(), +match[1], +match[2], zone); } catch (e) {}
+            }
+            return new Date(date.getFullYear(), date.getMonth(), date.getDate(), +match[1], +match[2]);
+        }
+
+        async function isQuietMoment(moment) {
+            try {
+                const zone = await getSelectedCityZone();
+                for (const offset of [0, 1]) { // אחרי השקיעה כבר נכנס היום הבא
+                    const day = new Date(moment.getFullYear(), moment.getMonth(), moment.getDate() + offset);
+                    const info = await getQuietDay(day);
+                    if (!info.holy) continue;
+                    const before = await getQuietDay(new Date(day.getFullYear(), day.getMonth(), day.getDate() - 1));
+                    const start = quietMoment(before.sunset, new Date(day.getFullYear(), day.getMonth(), day.getDate() - 1), zone);
+                    const end = quietMoment(info.tzet || info.sunset, day, zone);
+                    if (start && end && moment >= start && moment <= end) return true;
+                }
+                return false;
+            } catch (e) {
+                // אין נתונים מהלוח: שבת בלבד, בקירוב (שישי מ-16:00 עד שבת 20:00)
+                const day = moment.getDay(), hour = moment.getHours();
+                return (day === 5 && hour >= 16) || (day === 6 && hour < 20);
+            }
+        }
+
         // כמה תזכורות שהוחמצו מוצגות כהודעה אחת (המאוחרת ביותר)
         async function showDueReminders() {
             const config = await loadRemindersConfig();
             if (!config.enabled) return;
             const now = new Date();
             const shown = await loadShownSlots(now);
-            const due = getDueReminderSlots(config, now, reminderGraceMs).filter(slot => !shown.includes(slot.key));
+            let due = getDueReminderSlots(config, now, reminderGraceMs).filter(slot => !shown.includes(slot.key));
             if (!due.length) return;
+            if (await isQuietMoment(now)) return; // עכשיו שבת/יום טוב — לא מקפיצים כלום
+            // תזכורת ששעתה חלה בשבת או ביום טוב מסומנת כמוצגת ולא תקפוץ אחר כך
+            const quiet = [];
+            for (const slot of due) if (await isQuietMoment(slot.when)) quiet.push(slot);
+            if (quiet.length) {
+                due = due.filter(slot => !quiet.includes(slot));
+                await markSlotsShown(quiet, now);
+                if (!due.length) return;
+            }
             await markSlotsShown(due, now);
             const text = (due[due.length - 1].reminder.text || '').trim() || 'זמן לבדוק את ההרגלים שלך';
             await Otzaria.call('ui.showMessage', {
@@ -218,6 +280,7 @@
                     <h4>תזכורות</h4>
                     <p style="font-size: var(--text-meta); color: var(--color-on-surface-variant); margin: 0">
                         הגדר תזכורת אחת או יותר. התזכורת מופיעה כהודעה בתוך אוצריא. כדי לקבל אותה בזמן גם כשהתוסף לא על המסך, אשר בהגדרות התוסף את ההרשאה לריצה רציפה ברקע.
+                        תזכורות לא נשלחות בשבתות ובימים טובים: מהשקיעה שלפניהם ועד צאת הכוכבים.
                     </p>
 
                     <label class="access-lock-toggle-row">
