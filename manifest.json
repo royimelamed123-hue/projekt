@@ -12,13 +12,9 @@
   "minAppVersion": "0.9.98.1",
   "entrypoint": "index.html",
   "permissions": [
-    "plugin.storage.read",
     "calendar.read",
-    "plugin.storage.write",
-    "ui.feedback",
     "fs.user_files.write",
     "notifications.system",
-    "events.subscribe:theme.changed",
     "app.startup_contributions",
     "app.run_on_startup",
     "app.background_keep_alive"
