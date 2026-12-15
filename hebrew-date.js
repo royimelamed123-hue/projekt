@@ -123,7 +123,11 @@
         }
 
         function adjustBrowsingMonth(monthOffset) {
-            browsingDatePointer.setDate(browsingDatePointer.getDate() + (monthOffset * 30));
+            // עוברים חודש-חודש דרך א' בחודש, כדי לא לדלג על חודש בן 29 יום
+            for (let i = 0; i < Math.abs(monthOffset); i++) {
+                const start = getFirstHebrewDayDate(browsingDatePointer);
+                browsingDatePointer = addDays(start, monthOffset > 0 ? 31 : -1);
+            }
             updateMonthNavigationDisplay();
             renderFullMonthGrid();
             renderMonthNotesList();
