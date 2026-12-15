@@ -130,18 +130,26 @@
             saveToStorageForHabit(habitId);
         }
 
-        // פתיחת הספר המקושר מעלה את המספר של היום ב-1, עד היעד. לא מאפסת הצלחה, ולא דורסת אונס
+        // פתיחת הספר המקושר מעלה את המספר של היום ב-1, פעם אחת ביום.
+        // ביום פעיל שמסומן אונס או פספוס לא נוגעים. ביום לא פעיל, האונס הופך למספר
         function addBookProgress(habitId) {
             const habit = habits.find(h => h.id === habitId);
-            if (!habit || !habit.workdays || !habit.workdays[currentDayOfWeek]) return;
+            if (!habit || !habit.workdays) return;
+            const dayKey = `${actualCurrentMonthKey}:${currentHebrewDayIndex}`;
+            if (habit.bookCountedOn === dayKey) return;
             const monthHistory = getMonthHistory(habit, actualCurrentMonthKey);
             const current = monthHistory[currentHebrewDayIndex];
-            if (current === 'Z') return;
-            const target = getTargetForDay(habit, currentDayOfWeek);
-            const count = typeof current === 'number' ? current : 0;
-            if (count >= target) return;
+            const isActiveDay = !!habit.workdays[currentDayOfWeek];
+            if (current === 'N' || (current === 'Z' && isActiveDay)) return;
+            let next = 1;
+            if (typeof current === 'number') {
+                next = current + 1;
+                const target = getTargetForDay(habit, currentDayOfWeek);
+                if (target > 0 && current >= target) return;
+            }
             pushUndoAction({ type: 'status', habitId, monthKey: actualCurrentMonthKey, dayIndex: currentHebrewDayIndex, previousValue: current });
-            monthHistory[currentHebrewDayIndex] = count + 1;
+            monthHistory[currentHebrewDayIndex] = next;
+            habit.bookCountedOn = dayKey;
             invalidateStatsCache(habitId);
             saveToStorageForHabit(habitId);
         }
