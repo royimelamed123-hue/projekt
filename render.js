@@ -49,9 +49,9 @@
 
         function buildReport(range) {
             const starts = range === 'year'
-                ? getHebrewYearMonthStarts(browsingDatePointer)
-                : [getFirstHebrewDayDate(browsingDatePointer)];
-            const comps = getHebrewDateComponents(browsingDatePointer);
+                ? getHebrewYearMonthStarts(mainScreenDatePointer)
+                : [getFirstHebrewDayDate(mainScreenDatePointer)];
+            const comps = getHebrewDateComponents(mainScreenDatePointer);
             const title = range === 'year' ? `דוח שנתי — ${comps.year}` : `דוח חודשי — ${comps.month} ${comps.year}`;
 
             const sections = habits.filter(h => !h.archived).map(habit => {
@@ -94,7 +94,7 @@
         }
 
         function openReportModal() {
-            const comps = getHebrewDateComponents(browsingDatePointer);
+            const comps = getHebrewDateComponents(mainScreenDatePointer);
             showReportModal('איזה דוח?', [
                 { label: `החודש: ${comps.month} ${comps.year}`, action: () => prepareReport('month') },
                 { label: `כל שנת ${comps.year}`, action: () => prepareReport('year') }
@@ -104,7 +104,7 @@
         async function prepareReport(range) {
             showReportModal('מכין את הדוח...', []);
             // משלימים סימוני חגים גם בחודשים שעוד לא נפתחו
-            if (range === 'year') _reportExtraMonths = getHebrewYearMonthStarts(browsingDatePointer).map(d => getHebrewDateComponents(d).key);
+            if (range === 'year') _reportExtraMonths = getHebrewYearMonthStarts(mainScreenDatePointer).map(d => getHebrewDateComponents(d).key);
             await applyHolidayExcuses();
             _reportExtraMonths = [];
             const title = buildReport(range);
@@ -484,20 +484,6 @@
             const firstDayDate = getFirstHebrewDayDate(browsingDatePointer);
             const startDayOfWeek = firstDayDate.getDay();
 
-            // כפתור הדוח
-            let exportBtn = document.getElementById('btnExportMonthCsv');
-            if (!exportBtn) {
-                exportBtn = document.createElement('button');
-                exportBtn.id = 'btnExportMonthCsv';
-                exportBtn.className = 'btn-edit-habit-trigger';
-                exportBtn.onclick = openReportModal;
-                // מוסיף לפני כפתור "חזור" — מחפשים את שורת הכפתורים בראש מסך החודש
-                const backBtn = document.querySelector('#monthViewScreen .btn-back');
-                if (backBtn && backBtn.parentNode) {
-                    backBtn.parentNode.insertBefore(exportBtn, backBtn);
-                }
-            }
-            exportBtn.textContent = 'דוח להדפסה / PDF';
 
             const mStats = calculateStatsForMonth(habit, targetMonthComps.key);
             const totalAvgText = calculateTotalHabitAvg(habit);

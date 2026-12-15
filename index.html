@@ -57,6 +57,9 @@
             <button class="btn-edit-habit-trigger" onclick="openAvgHabitsModal()" style="font-size: var(--text-body-sm); padding: 8px 18px">
                 ממוצע הרגלים ספציפיים
             </button>
+            <button class="btn-edit-habit-trigger" onclick="openReportModal()" style="font-size: var(--text-body-sm); padding: 8px 18px">
+                דוח להדפסה / PDF
+            </button>
         </div>
 
         <div style="text-align:center; margin-bottom:10px">
@@ -69,11 +72,11 @@
 
         <div id="monthViewScreen" class="month-view-container">
         <div class="month-view-header">
-            <div style="display: flex; align-items: center; gap: 8px; justify-content: center; margin-bottom: 10px">
-                <span style="font-size: 1.25rem; font-weight: 700; color: var(--text-color, var(--color-on-surface)); white-space: nowrap">מציג הרגל:</span>
-                <select id="habitSelectDropdown" class="month-select-dropdown" style="font-size: 1.25rem; font-weight: 700; min-width: 200px" onchange="onHabitSelectChange()"></select>
-            </div>
             <div style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap; justify-content: center; margin-bottom: 10px">
+                <div style="display: flex; align-items: center; gap: 6px">
+                    <span style="font-size: var(--text-body-sm); font-weight: 700; color: var(--text-color, var(--color-on-surface)); white-space: nowrap">מציג הרגל:</span>
+                    <select id="habitSelectDropdown" class="month-select-dropdown" style="font-size: var(--text-body-sm); font-weight: 700; min-width: 150px" onchange="onHabitSelectChange()"></select>
+                </div>
                 <div class="day-navigation-container" style="margin-bottom: 0;">
                     <button class="btn-day-nav" onclick="adjustBrowsingMonth(-1)" title="חודש קודם">→</button>
                     <div id="monthDisplayBadge" class="date-badge">טוען חודש...</div>
