@@ -48,7 +48,7 @@
         }
 
         function hebrewDayIndex(date) {
-            return parseInt(new Intl.DateTimeFormat('he-IL-u-ca-hebrew', { day: 'numeric' }).format(date).replace(/[^\d]/g, ''), 10) - 1;
+            return parseInt(hebrewFormatter({ day: 'numeric' }).format(date).replace(/[^\d]/g, ''), 10) - 1;
         }
 
         function classifyJewishDay(day) {

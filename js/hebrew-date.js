@@ -26,10 +26,17 @@
             return result;
         }
 
+        // כלי עיצוב תאריך עברי נוצרים פעם אחת לכל סוג, כי יצירתם איטית (פי 88 מהפורמט עצמו)
+        const _hebrewFormatters = {};
+        function hebrewFormatter(options, locale = 'he-IL-u-ca-hebrew') {
+            const key = locale + JSON.stringify(options);
+            return _hebrewFormatters[key] || (_hebrewFormatters[key] = new Intl.DateTimeFormat(locale, options));
+        }
+
         function getHebrewDateComponents(date) {
             try {
-                const monthFormatter = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', { month: 'long' });
-                const yearFormatter = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', { year: 'numeric' });
+                const monthFormatter = hebrewFormatter({ month: 'long' });
+                const yearFormatter = hebrewFormatter({ year: 'numeric' });
                 const monthName = monthFormatter.format(date).replace(/"/g, "'").trim();
                 const rawYearStr = yearFormatter.format(date).replace(/[^\d]/g, '');
                 return {
@@ -172,11 +179,11 @@
         function getFirstHebrewDayDate(date) {
             try {
                 let tempDate = new Date(date.getTime());
-                const currentMonthFormatter = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', { month: 'long', year: 'numeric' });
+                const currentMonthFormatter = hebrewFormatter({ month: 'long', year: 'numeric' });
                 let targetMonthStr = currentMonthFormatter.format(tempDate);
                 for (let i = 0; i < 45; i++) {
                     let checkDate = addDays(tempDate, -i);
-                    let dayNumFormatter = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', { day: 'numeric' });
+                    let dayNumFormatter = hebrewFormatter({ day: 'numeric' });
                     let dayNum = parseInt(dayNumFormatter.format(checkDate).replace(/[^\d]/g, ''), 10);
                     if (dayNum === 1 && currentMonthFormatter.format(checkDate) === targetMonthStr) {
                         return checkDate;
@@ -296,7 +303,7 @@
         function detectCurrentHebrewDay() {
             try {
                 currentDayOfWeek = mainScreenDatePointer.getDay();
-                const dayNum = parseInt(new Intl.DateTimeFormat('he-IL-u-ca-hebrew', { day: 'numeric' }).format(mainScreenDatePointer).replace(/[^\d]/g, ''), 10);
+                const dayNum = parseInt(hebrewFormatter({ day: 'numeric' }).format(mainScreenDatePointer).replace(/[^\d]/g, ''), 10);
                 const comps = getHebrewDateComponents(mainScreenDatePointer);
                 actualCurrentMonthName = comps.month;
                 actualCurrentMonthKey = comps.key;
@@ -436,10 +443,10 @@
         // הלוח של אוצריא נותן שעות לפי אזור הזמן של העיר שנבחרה, לא של המחשב.
         // ממירים שעה בעיר לרגע מדויק
         function zoneOffsetMs(date, zone) {
-            const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+            const p = Object.fromEntries(hebrewFormatter({
                 timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric',
                 hour: 'numeric', minute: 'numeric', second: 'numeric'
-            }).formatToParts(date).map(part => [part.type, part.value]));
+            }, 'en-US').formatToParts(date).map(part => [part.type, part.value]));
             return Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(date.getTime() / 1000) * 1000;
         }
 
