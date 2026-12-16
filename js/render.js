@@ -47,6 +47,23 @@
             return { html, stats };
         }
 
+        // סיכומים יומיים לדוח: רק חודשים שיש בהם סיכום
+        function buildReportDailyNotes(starts, range) {
+            const months = starts.map(start => {
+                const comps = getHebrewDateComponents(start);
+                const items = [];
+                for (let i = 0; i < calculateDaysInBrowsingMonth(start); i++) {
+                    const text = dailyNotes[`${comps.key}:${i}`];
+                    if (!text) continue;
+                    const date = addDays(start, i);
+                    items.push(`<div class="report-day-note"><b>${escapeReportText(hebrewFullDateLabel(date))} · ${escapeReportText(gregorianDateLabel(date))}</b><div>${escapeReportText(text)}</div></div>`);
+                }
+                if (!items.length) return '';
+                return (range === 'year' ? `<div class="report-title">${escapeReportText(comps.month)} ${escapeReportText(String(comps.year))}</div>` : '') + items.join('');
+            }).join('');
+            return months ? `<section><h2>סיכומים יומיים</h2>${months}</section>` : '';
+        }
+
         function buildReport(range, anchor) {
             const starts = range === 'year'
                 ? getHebrewYearMonthStarts(anchor)
@@ -64,13 +81,15 @@
                 </section>`;
             }).join('');
 
+            const dayNotesHtml = buildReportDailyNotes(starts, range);
+
             let report = document.getElementById('printReport');
             if (!report) {
                 report = document.createElement('div');
                 report.id = 'printReport';
                 document.body.appendChild(report);
             }
-            report.innerHTML = `<h1>${title}</h1>${sections}`;
+            report.innerHTML = `<h1>${title}</h1>${sections}${dayNotesHtml}`;
             return title;
         }
 
@@ -400,6 +419,7 @@
 
         function renderHabits() {
             applyHolidayExcuses();
+            renderDailySummary();
             const grid = document.getElementById('habitsGrid');
             grid.innerHTML = "";
 

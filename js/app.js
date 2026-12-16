@@ -213,6 +213,7 @@
             migrateAllHabits(habits);
             bookmarkLabels = (bookmarkData && typeof bookmarkData === 'object') ? bookmarkData : {};
             await initDaySwitch();
+            await loadDailyNotes();
 
             // טעינת נעילה
             accessLockConfig = await loadAccessLockConfig();

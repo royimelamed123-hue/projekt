@@ -69,7 +69,7 @@
 
         // ---- שמירת גיבוי ----
         function buildBackupJson() {
-            return JSON.stringify({ habits: habits, exportedAt: new Date().toISOString() }, null, 2);
+            return JSON.stringify({ habits: habits, dailyNotes: dailyNotes, exportedAt: new Date().toISOString() }, null, 2);
         }
 
         // מתרגם קוד שגיאה של אוצריא לסיבה, כדי שנוכל להסביר למשתמש מה לתקן
@@ -193,6 +193,8 @@
 
                     // שמור את ההרגלים המיובאים לשימוש אחרי בחירת המשתמש
                     window._pendingImportHabits = importedHabits;
+                    // גיבוי ישן, בלי סיכומים יומיים: לא נוגעים בסיכומים הקיימים
+                    window._pendingImportDailyNotes = (Array.isArray(parsed) || parsed.dailyNotes === undefined) ? null : normalizeDailyNotes(parsed.dailyNotes);
                     window._pendingImportEvent = event;
 
                     // הצג מודאל בחירה
@@ -303,6 +305,7 @@
             if (!Array.isArray(habitsData) || habitsData.length === 0) return;
             habits = habitsData;
             migrateAllHabits(habits);
+            await loadDailyNotes();
             await checkAutoBackup();
         }
 
@@ -464,6 +467,18 @@ ${failBlock}
                 migrateHabitToAllowedSkips(h);
                 habits.push(h);
             });
+
+            // סיכומים יומיים: בהחלפה — מהקובץ; בשילוב — מוסיפים רק ימים שאין בהם סיכום
+            const importedNotes = window._pendingImportDailyNotes;
+            if (importedNotes) {
+                if (mode === 'overwrite') dailyNotes = {};
+                for (const [key, text] of Object.entries(importedNotes)) {
+                    if (!dailyNotes[key]) dailyNotes[key] = text;
+                }
+                _dailySavePending = true;
+                flushDailyNotes();
+            }
+            window._pendingImportDailyNotes = null;
 
             window._pendingImportHabits = null;
             window._pendingImportEvent = null;

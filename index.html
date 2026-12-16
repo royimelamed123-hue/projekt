@@ -66,8 +66,33 @@
             <button class="btn-jump-today" onclick="openDaySwitchModal()">בחר מתי מתחלף יום</button>
         </div>
 
+        <div id="dailySummaryCard" class="daily-summary-card">
+            <div class="daily-summary-head">
+                <h2 class="daily-summary-title">סיכום יומי</h2>
+                <span id="dailySummaryDate" class="daily-summary-date"></span>
+                <button class="btn-jump-today" onclick="openJournal()">פתח יומן</button>
+            </div>
+            <div class="card-notes-container daily-summary-box">
+                <textarea id="dailySummaryText" class="daily-summary-text" placeholder="איך עבר היום? סיכום, תובנות, מחשבות..." oninput="onDailySummaryInput(this.value)"></textarea>
+            </div>
+        </div>
+
         <div id="habitsGrid" class="habits-grid"></div>
         <div id="archiveSection" style="margin-top: 20px; display: none"></div>
+    </div>
+
+        <div id="journalScreen" class="month-view-container">
+        <h1 class="journal-title">יומן</h1>
+        <div class="journal-controls">
+            <button class="btn-back" onclick="closeJournal()">חזור ←</button>
+            <div class="day-navigation-container" style="margin-bottom: 0;">
+                <button class="btn-day-nav" onclick="flipJournal(-1)" title="דפים קודמים">→</button>
+                <div id="journalRangeBadge" class="date-badge"></div>
+                <button class="btn-day-nav" onclick="flipJournal(1)" title="דפים הבאים">←</button>
+            </div>
+            <button class="btn-jump-today" onclick="journalToToday()">חזרה להיום</button>
+        </div>
+        <div id="journalBook" class="journal-book"></div>
     </div>
 
         <div id="monthViewScreen" class="month-view-container">
@@ -380,6 +405,7 @@
     <script src="js/hebrew-date.js"></script>
     <script src="js/holidays.js"></script>
     <script src="js/books.js"></script>
+    <script src="js/journal.js"></script>
     <script src="js/storage-io.js"></script>
     <script src="js/modals-config.js"></script>
     <script src="js/stats-graph.js"></script>
