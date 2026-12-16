@@ -475,79 +475,6 @@
         let comparisonSelectedHabits = new Set();
         let comparisonMonthOffset = 0; // 0 = חודש נוכחי, -1 = חודש קודם, וכו'
 
-        function openComparisonModal() {
-            comparisonSelectedHabits.clear();
-            comparisonMonthOffset = 0;
-            showComparisonSelectionScreen();
-            document.getElementById('comparisonModal').style.display = 'flex';
-        }
-
-        function closeComparisonModal() {
-            document.getElementById('comparisonModal').style.display = 'none';
-            comparisonSelectedHabits.clear();
-        }
-
-        function showComparisonSelectionScreen() {
-            const content = document.getElementById('comparisonModalContent');
-            const bgColor = 'var(--surface-panel)';
-            const borderColor = 'var(--color-outline-variant)';
-            const textColor = 'var(--color-on-surface-variant)';
-
-            const activeHabits = habits.filter(h => !h.archived);
-            const archivedHabits = habits.filter(h => h.archived);
-
-            let html = `
-                <h3 style="margin: 0 0 20px 0; font-size: 1.25rem; color: var(--color-on-surface)">בחר הרגלים להשוואה</h3>
-                <div style="margin-bottom: 20px">
-            `;
-
-            // הרגלים פעילים
-            if (activeHabits.length > 0) {
-                html += `<div style="margin-bottom: 20px">`;
-                activeHabits.forEach(habit => {
-                    const isChecked = comparisonSelectedHabits.has(habit.id);
-                    const themeColor = getThemeColor(habit.theme);
-                    html += `
-                        <label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: ${bgColor}; border: 1px solid ${borderColor}; border-radius: var(--radius); margin-bottom: 8px; cursor: pointer; transition: background 0.15s" onmouseover="this.style.background='var(--color-surface-container)'" onmouseout="this.style.background='${bgColor}'">
-                            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleComparisonHabit('${esc(habit.id)}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--color-primary)">
-                            <span style="width: 10px; height: 10px; border-radius: 50%; background: ${themeColor}; flex-shrink: 0"></span>
-                            <span style="flex: 1; font-size: var(--text-body-sm); font-weight: 600; color: var(--color-on-surface)">${esc(habit.title)}</span>
-                        </label>
-                    `;
-                });
-                html += `</div>`;
-            }
-
-            // כותרת ארכיון
-            if (archivedHabits.length > 0) {
-                html += `<div style="font-size: var(--text-body-sm); font-weight: 700; color: ${textColor}; margin: 16px 0 12px 0; padding-bottom: 8px; border-bottom: 2px solid ${borderColor}">ארכיון</div>`;
-                
-                archivedHabits.forEach(habit => {
-                    const isChecked = comparisonSelectedHabits.has(habit.id);
-                    const themeColor = getThemeColor(habit.theme);
-                    html += `
-                        <label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: ${bgColor}; border: 1px solid ${borderColor}; border-radius: var(--radius); margin-bottom: 8px; cursor: pointer; opacity: 0.85; transition: background 0.15s" onmouseover="this.style.background='var(--color-surface-container)'" onmouseout="this.style.background='${bgColor}'">
-                            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleComparisonHabit('${esc(habit.id)}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--color-primary)">
-                            <span style="width: 10px; height: 10px; border-radius: 50%; background: ${themeColor}; flex-shrink: 0"></span>
-                            <span style="flex: 1; font-size: var(--text-body-sm); font-weight: 600; color: ${textColor}">${esc(habit.title)}</span>
-                        </label>
-                    `;
-                });
-            }
-
-            html += `</div>`;
-
-            // כפתורי פעולה
-            html += `
-                <div class="modal-actions" style="display: flex; gap: 10px; justify-content: flex-end">
-                    <button class="btn-modal-cancel" onclick="closeComparisonModal()">ביטול</button>
-                    <button class="btn-modal-save" onclick="showComparisonTableScreen()" ${comparisonSelectedHabits.size < 2 ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>השווה (${comparisonSelectedHabits.size})</button>
-                </div>
-            `;
-
-            content.innerHTML = html;
-        }
-
         function toggleComparisonHabit(habitId) {
             if (comparisonSelectedHabits.has(habitId)) {
                 comparisonSelectedHabits.delete(habitId);
@@ -555,14 +482,6 @@
                 comparisonSelectedHabits.add(habitId);
             }
             showComparisonSelectionScreen();
-        }
-
-        function showComparisonTableScreen() {
-            if (comparisonSelectedHabits.size < 2) {
-                alert('אנא בחר לפחות 2 הרגלים להשוואה');
-                return;
-            }
-            renderComparisonModalTable();
         }
 
         function adjustComparisonMonth(direction) {

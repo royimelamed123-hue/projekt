@@ -201,11 +201,6 @@
                     if (msg) msg.textContent = `נמצאו ${importedHabits.length} הרגלים בקובץ. ${habits.length} הרגלים קיימים כרגע.`;
                     if (modal) modal.style.display = 'flex';
                     return; // המשך ב-confirmImport
-
-                    invalidateAllStatsCache();
-                    saveToStorage();
-                    closeBackupModal();
-                    alert(`יובאו בהצלחה ${importedHabits.length} הרגלים.`);
                 } catch(err) {
                     alert('שגיאה בקריאת קובץ הגיבוי: ' + err.message);
                 } finally {
