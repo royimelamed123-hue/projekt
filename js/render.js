@@ -146,28 +146,38 @@
 
             const list = document.createElement('div');
             list.style.cssText = 'max-height:50vh; overflow-y:auto; text-align:right; display:flex; flex-direction:column; gap:6px; margin:10px 0';
-            const boxes = [];
+            const boxes = []; // [{ habit, box }]
             if (!habits.length) {
                 const empty = document.createElement('div');
                 empty.textContent = 'אין הרגלים. בדוח יופיעו רק הסיכומים היומיים.';
                 list.appendChild(empty);
             }
-            habits.forEach(habit => {
+            const addRow = habit => {
                 const row = document.createElement('label');
                 row.style.cssText = 'display:flex; align-items:center; gap:8px; cursor:pointer';
                 const box = document.createElement('input');
                 box.type = 'checkbox';
                 box.checked = selected.has(habit.id);
                 box.onchange = () => { box.checked ? selected.add(habit.id) : selected.delete(habit.id); };
-                boxes.push(box);
+                boxes.push({ habit, box });
                 const name = document.createElement('span');
-                name.textContent = habit.title + (habit.archived ? ' (בארכיון)' : '');
+                name.textContent = habit.title;
                 row.append(box, name);
                 list.appendChild(row);
-            });
+            };
+            // קודם ההרגלים הפעילים, ואחריהם כותרת "בארכיון" וההרגלים שבארכיון
+            habits.filter(h => !h.archived).forEach(addRow);
+            const archived = habits.filter(h => h.archived);
+            if (archived.length) {
+                const title = document.createElement('div');
+                title.textContent = 'בארכיון';
+                title.style.cssText = 'font-weight:700; color:var(--color-on-surface-variant); margin-top:8px; padding-top:8px; border-top:1px solid var(--color-outline-variant)';
+                list.appendChild(title);
+                archived.forEach(addRow);
+            }
             card.appendChild(list);
 
-            const setAll = value => boxes.forEach((box, i) => { box.checked = value; value ? selected.add(habits[i].id) : selected.delete(habits[i].id); });
+            const setAll = value => boxes.forEach(({ habit, box }) => { box.checked = value; value ? selected.add(habit.id) : selected.delete(habit.id); });
             const makeButton = (label, action) => {
                 const button = document.createElement('div');
                 button.className = 'type-radio-btn';
