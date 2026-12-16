@@ -1,0 +1,14 @@
+{
+  "root": true,
+  "env": { "browser": true, "es2022": true },
+  "parserOptions": { "sourceType": "script" },
+  "extends": "eslint:recommended",
+  "globals": { "Otzaria": "readonly", "applyTheme": "readonly" },
+  "rules": {
+    "no-unused-vars": "off",
+    "no-prototype-builtins": "off",
+    "no-empty": "off",
+    "no-useless-escape": "off",
+    "no-inner-declarations": "off"
+  }
+}

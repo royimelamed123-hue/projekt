@@ -347,17 +347,6 @@
                 return;
             }
 
-            if (enabled && !HAS_OTZARIA) {
-                const granted = await requestNotificationPermission();
-                if (!granted) {
-                    if (statusMsg) {
-                        statusMsg.textContent = 'לא ניתן לשלוח התראות — בדוק הגדרות דפדפן';
-                        statusMsg.style.color = 'var(--color-error)';
-                    }
-                    return;
-                }
-            }
-
             const config = { enabled, reminders };
             await storageSaveAsync(REMINDER_STORAGE_KEY, config);
 

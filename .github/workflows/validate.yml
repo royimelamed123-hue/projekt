@@ -11,3 +11,24 @@ jobs:
       - uses: Otzaria/otzaria-plugin-validator@v1
         with:
           publish: 'false' # בדיקה בלבד, אף פעם לא מפרסם לחנות
+
+  # כל קבצי ה-JS נטענים לאותו עמוד, ולכן בודקים אותם כתוכנית אחת, לפי סדר הטעינה ב-index.html.
+  # תופס שמות שלא הוגדרו, פונקציות שהוגדרו פעמיים וקוד שלא ניתן להגיע אליו
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: איחוד הקבצים לפי סדר הטעינה
+        run: |
+          python3 - <<'PY'
+          import re
+          order = re.findall(r'<script src="(js/[^"]+)"', open('index.html', encoding='utf-8').read())
+          with open('all-scripts.js', 'w', encoding='utf-8') as out:
+              for f in order:
+                  out.write(f'/* FILE {f} */\n' + open(f, encoding='utf-8').read() + '\n')
+          PY
+      - name: בדיקת קוד
+        run: npx --yes eslint@8 --no-eslintrc -c .github/eslint-ci.json all-scripts.js
