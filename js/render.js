@@ -71,7 +71,7 @@
             const comps = getHebrewDateComponents(anchor);
             const title = range === 'year' ? `דוח שנתי — ${comps.year}` : `דוח חודשי — ${comps.month} ${comps.year}`;
 
-            const sections = habits.filter(h => !h.archived).map(habit => {
+            const sections = reportHabits().map(habit => {
                 const months = starts.map(start => buildReportMonth(habit, start));
                 const scored = months.filter(m => m.stats.text !== '-');
                 const average = scored.length ? Math.round(scored.reduce((sum, m) => sum + m.stats.pct, 0) / scored.length) + '%' : '-';
@@ -116,9 +116,78 @@
 
         function openReportModal() {
             showReportModal('איזה דוח?', [
-                { label: 'חודש', action: chooseReportMonth },
-                { label: 'שנה', action: chooseReportYear }
+                { label: 'חודש', action: () => chooseReportHabits(chooseReportMonth) },
+                { label: 'שנה', action: () => chooseReportHabits(chooseReportYear) }
             ]);
+        }
+
+        // ההרגלים שייכנסו לדוח. אם לא נבחר — כל ההרגלים שאינם בארכיון
+        let _reportHabitIds = null;
+
+        function reportHabits() {
+            return habits.filter(h => _reportHabitIds ? _reportHabitIds.has(h.id) : !h.archived);
+        }
+
+        // שלב "בחר הרגלים": מוצגים כל ההרגלים, גם אלה שבארכיון
+        function chooseReportHabits(next) {
+            const selected = new Set(_reportHabitIds || habits.filter(h => !h.archived).map(h => h.id));
+            closeReportModal();
+            const modal = document.createElement('div');
+            modal.id = 'reportModal';
+            modal.className = 'modal-overlay';
+            modal.style.display = 'flex';
+
+            const card = document.createElement('div');
+            card.className = 'modal-card';
+            card.style.cssText = 'max-width:340px; text-align:center';
+            const heading = document.createElement('h3');
+            heading.textContent = 'בחר הרגלים';
+            card.appendChild(heading);
+
+            const list = document.createElement('div');
+            list.style.cssText = 'max-height:50vh; overflow-y:auto; text-align:right; display:flex; flex-direction:column; gap:6px; margin:10px 0';
+            const boxes = [];
+            if (!habits.length) {
+                const empty = document.createElement('div');
+                empty.textContent = 'אין הרגלים. בדוח יופיעו רק הסיכומים היומיים.';
+                list.appendChild(empty);
+            }
+            habits.forEach(habit => {
+                const row = document.createElement('label');
+                row.style.cssText = 'display:flex; align-items:center; gap:8px; cursor:pointer';
+                const box = document.createElement('input');
+                box.type = 'checkbox';
+                box.checked = selected.has(habit.id);
+                box.onchange = () => { box.checked ? selected.add(habit.id) : selected.delete(habit.id); };
+                boxes.push(box);
+                const name = document.createElement('span');
+                name.textContent = habit.title + (habit.archived ? ' (בארכיון)' : '');
+                row.append(box, name);
+                list.appendChild(row);
+            });
+            card.appendChild(list);
+
+            const setAll = value => boxes.forEach((box, i) => { box.checked = value; value ? selected.add(habits[i].id) : selected.delete(habits[i].id); });
+            const makeButton = (label, action) => {
+                const button = document.createElement('div');
+                button.className = 'type-radio-btn';
+                button.style.padding = '10px';
+                button.textContent = label;
+                button.onclick = action;
+                return button;
+            };
+            const tools = document.createElement('div');
+            tools.style.cssText = 'display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px';
+            tools.append(makeButton('בחר הכל', () => setAll(true)), makeButton('נקה הכל', () => setAll(false)));
+            card.append(tools, makeButton('המשך', () => { _reportHabitIds = new Set(selected); next(); }));
+
+            const close = document.createElement('button');
+            close.className = 'btn-back';
+            close.textContent = 'סגור';
+            close.onclick = closeReportModal;
+            card.appendChild(close);
+            modal.appendChild(card);
+            document.body.appendChild(modal);
         }
 
         // כל החודשים של השנה הנוכחית (12, או 13 בשנה מעוברת)
