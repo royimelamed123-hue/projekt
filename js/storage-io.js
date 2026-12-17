@@ -125,6 +125,45 @@
             return out;
         }
 
+        // צירוף הגדרות מגיבוי: מוסיפים רק מה שחסר, ולא דורסים מה שכבר הוגדר אצלך
+        async function mergeImportedSettings(settings) {
+            if (settings.bookmarkLabels) {
+                const merged = { ...bookmarkLabels };
+                for (const [key, value] of Object.entries(settings.bookmarkLabels)) {
+                    if (!merged[key]) merged[key] = value;
+                }
+                bookmarkLabels = merged;
+                await storageSaveAsync('otzarya_bookmark_labels', bookmarkLabels);
+            }
+            if (settings.reminders) {
+                const current = await loadRemindersConfig();
+                const signature = r => `${r.hour}:${r.minute}:${r.text}:${[...r.days].sort().join(',')}`;
+                const known = new Set((current.reminders || []).map(signature));
+                const usedIds = new Set((current.reminders || []).map(r => r.id));
+                const added = settings.reminders.reminders.filter(r => !known.has(signature(r))).map(r => {
+                    const id = usedIds.has(r.id) ? Date.now().toString() + Math.random().toString(36).slice(2, 6) : r.id;
+                    usedIds.add(id);
+                    return { ...r, id };
+                });
+                if (added.length) {
+                    // מצב ההפעלה הכללי של התזכורות נשאר כמו שהוא אצלך
+                    const merged = { enabled: current.enabled === true, reminders: [...(current.reminders || []), ...added] };
+                    await storageSaveAsync(REMINDER_STORAGE_KEY, merged);
+                    if (HAS_OTZARIA && merged.enabled) {
+                        const now = new Date();
+                        await markSlotsShown(getDueReminderSlots(merged, now, 0), now);
+                        startReminderInterval();
+                    }
+                }
+            }
+            // ערכים בודדים: לוקחים מהקובץ רק אם עוד לא נבחר אצלך
+            const unset = async key => { const value = await storageGet(key); return value === null || value === undefined; };
+            if (settings.scoreDefaults && await unset(SCORE_DEFAULTS_KEY)) await storageSaveAsync(SCORE_DEFAULTS_KEY, settings.scoreDefaults);
+            if (settings.scoreMethodDefault && await unset(SCORE_METHOD_DEFAULTS_KEY)) await storageSaveAsync(SCORE_METHOD_DEFAULTS_KEY, settings.scoreMethodDefault);
+            if (settings.daySwitch && await unset(DAY_SWITCH_KEY)) await chooseDaySwitch(settings.daySwitch);
+            renderHabits();
+        }
+
         // החזרת הגדרות מגיבוי (רק בהחלפה). מעדכן גם את מה שכבר פתוח על המסך
         async function applyImportedSettings(settings) {
             if (settings.bookmarkLabels) {
@@ -269,7 +308,7 @@
                     window._pendingImportHabits = importedHabits;
                     // גיבוי ישן, בלי סיכומים יומיים: לא נוגעים בסיכומים הקיימים
                     window._pendingImportDailyNotes = (Array.isArray(parsed) || parsed.dailyNotes === undefined) ? null : normalizeDailyNotes(parsed.dailyNotes);
-                    // הגדרות מוחזרות רק בהחלפה, ורק אם הן קיימות בקובץ
+                    // הגדרות: בהחלפה מוחלפות, בצירוף מתווספות רק אם חסרות. בגיבוי ישן אין מה לעשות
                     window._pendingImportSettings = (Array.isArray(parsed) || parsed.settings === undefined) ? null : sanitizeImportedSettings(parsed.settings);
                     window._pendingImportEvent = event;
 
@@ -554,7 +593,10 @@ ${failBlock}
                 _dailySavePending = true;
                 flushDailyNotes();
             }
-            if (mode === 'overwrite' && window._pendingImportSettings) applyImportedSettings(window._pendingImportSettings).catch(e => console.warn('settings restore:', e));
+            if (window._pendingImportSettings) {
+                const applySettings = mode === 'overwrite' ? applyImportedSettings : mergeImportedSettings;
+                applySettings(window._pendingImportSettings).catch(e => console.warn('settings restore:', e));
+            }
             window._pendingImportSettings = null;
             window._pendingImportDailyNotes = null;
 
