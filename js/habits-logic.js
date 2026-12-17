@@ -31,6 +31,16 @@
                     invalidateStatsCache(action.habitId);
                     saveToStorage();
                 }
+            } else if (action.type === 'rangeExcuse') {
+                for (const change of action.changes) {
+                    const habit = habits.find(h => h.id === change.habitId);
+                    const month = habit && habit.history && habit.history[change.monthKey];
+                    if (month && month[change.dayIndex] === 'Z') {
+                        month[change.dayIndex] = '';
+                        invalidateStatsCache(change.habitId);
+                    }
+                }
+                saveToStorage();
             } else if (action.type === 'archive') {
                 const habit = habits.find(h => h.id === action.habitId);
                 if (habit) {

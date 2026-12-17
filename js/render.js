@@ -130,7 +130,15 @@
 
         // שלב "בחר הרגלים": מוצגים כל ההרגלים, גם אלה שבארכיון
         function chooseReportHabits(next) {
-            const selected = new Set(_reportHabitIds || habits.filter(h => !h.archived).map(h => h.id));
+            pickHabitsModal({
+                initial: _reportHabitIds || new Set(habits.filter(h => !h.archived).map(h => h.id)),
+                onConfirm: selected => { _reportHabitIds = new Set(selected); next(); }
+            });
+        }
+
+        // חלון בחירת הרגלים כללי: הפעילים קודם, ואחריהם "בארכיון"
+        function pickHabitsModal({ initial, onConfirm }) {
+            const selected = new Set(initial);
             closeReportModal();
             const modal = document.createElement('div');
             modal.id = 'reportModal';
@@ -189,7 +197,7 @@
             const tools = document.createElement('div');
             tools.style.cssText = 'display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px';
             tools.append(makeButton('בחר הכל', () => setAll(true)), makeButton('נקה הכל', () => setAll(false)));
-            card.append(tools, makeButton('המשך', () => { _reportHabitIds = new Set(selected); next(); }));
+            card.append(tools, makeButton('המשך', () => onConfirm(new Set(selected))));
 
             const close = document.createElement('button');
             close.className = 'btn-back';
