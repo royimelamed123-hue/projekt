@@ -49,19 +49,20 @@
             if (HAS_OTZARIA) {
                 if (_failedReads.has(key)) {
                     warnStorage('השינוי לא נשמר, כי טעינת הנתונים נכשלה. סגור את התוסף ופתח שוב.');
-                    return;
+                    return false;
                 }
                 let ok = false;
                 try { const res = await Otzaria.call('storage.set', { key, value }); ok = !!(res && res.success); } catch(e) {}
                 if (!ok) warnStorage('השמירה נכשלה. השינוי האחרון לא נשמר.');
-                return;
+                return ok;
             }
             localStorage.setItem(key, JSON.stringify(value));
+            return true;
         }
 
         // Sync wrapper לשמירה (נקרא מ-saveToStorage שאינה async)
         function storageSaveAsync(key, value) {
-            storageSet(key, value).catch(e => console.error('storage save error', e));
+            return storageSet(key, value).catch(e => { console.error('storage save error', e); return false; });
         }
 
         let habits = [];

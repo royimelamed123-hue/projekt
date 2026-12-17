@@ -29,13 +29,23 @@
             _dailySaveTimer = null;
             if (!_dailySavePending) return;
             _dailySavePending = false;
-            storageSaveAsync(DAILY_NOTES_KEY, dailyNotes);
+            return Promise.resolve(storageSaveAsync(DAILY_NOTES_KEY, dailyNotes)).then(ok => showDailySaveStatus(ok ? 'saved' : 'error'));
+        }
+
+        // חיווי קטן ליד הכותרת: טרם נשמר / נשמר / לא נשמר
+        function showDailySaveStatus(state) {
+            const texts = { typing: 'טרם נשמר…', saved: 'נשמר ✓', error: 'לא נשמר!' };
+            document.querySelectorAll('.daily-save-status').forEach(el => {
+                el.textContent = state ? texts[state] : '';
+                el.classList.toggle('error', state === 'error');
+            });
         }
 
         function setDailyNote(key, text) {
             if (text.trim()) dailyNotes[key] = text;
             else delete dailyNotes[key];
             _dailySavePending = true;
+            showDailySaveStatus('typing');
             if (_dailySaveTimer) clearTimeout(_dailySaveTimer);
             _dailySaveTimer = setTimeout(flushDailyNotes, 500);
         }
@@ -63,6 +73,7 @@
             if (!box) return;
             const label = document.getElementById('dailySummaryDate');
             if (label) label.textContent = hebrewFullDateLabel(mainScreenDatePointer);
+            if (!_dailySavePending) showDailySaveStatus('');
             // לא נוגעים בתיבה בזמן שמקלידים בה
             if (document.activeElement !== box) box.value = dailyNotes[dailyNoteKey(mainScreenDatePointer)] || '';
         }
@@ -113,6 +124,7 @@
             const book = document.getElementById('journalBook');
             if (!book) return;
             book.innerHTML = '';
+            if (!_dailySavePending) showDailySaveStatus('');
             const pages = journalPagesPerSpread();
             for (let i = 0; i < pages; i++) book.appendChild(buildJournalPage(addDays(journalStart, i)));
             document.getElementById('journalRangeBadge').textContent = (() => {

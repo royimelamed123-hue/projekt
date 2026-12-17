@@ -68,8 +68,82 @@
         let otzariaPlatform = '';
 
         // ---- שמירת גיבוי ----
-        function buildBackupJson() {
-            return JSON.stringify({ habits: habits, dailyNotes: dailyNotes, exportedAt: new Date().toISOString() }, null, 2);
+        // הגדרות שנכנסות לגיבוי. סיסמת הנעילה של האפליקציה נשארת בכוונה בחוץ
+        async function collectBackupSettings() {
+            const settings = {};
+            const add = async (name, key) => {
+                try {
+                    const value = await storageGet(key);
+                    if (value !== null && value !== undefined) settings[name] = value;
+                } catch (e) {}
+            };
+            await add('bookmarkLabels', 'otzarya_bookmark_labels');
+            await add('reminders', REMINDER_STORAGE_KEY);
+            await add('daySwitch', DAY_SWITCH_KEY);
+            await add('scoreDefaults', SCORE_DEFAULTS_KEY);
+            await add('scoreMethodDefault', SCORE_METHOD_DEFAULTS_KEY);
+            return settings;
+        }
+
+        async function buildBackupJson() {
+            const settings = await collectBackupSettings();
+            return JSON.stringify({ habits: habits, dailyNotes: dailyNotes, settings: settings, exportedAt: new Date().toISOString() }, null, 2);
+        }
+
+        // בדיקת הגדרות שהגיעו מקובץ: רק צורות ידועות וערכים סבירים
+        function sanitizeImportedSettings(raw) {
+            const out = {};
+            if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+            const text = (value, max) => (typeof value === 'string' ? value.slice(0, max) : '');
+            const int = (value, min, max) => (Number.isInteger(value) && value >= min && value <= max ? value : null);
+            if (raw.bookmarkLabels && typeof raw.bookmarkLabels === 'object' && !Array.isArray(raw.bookmarkLabels)) {
+                out.bookmarkLabels = {};
+                for (const [key, value] of Object.entries(raw.bookmarkLabels).slice(0, 50)) {
+                    if (typeof value === 'string') out.bookmarkLabels[text(key, 40)] = text(value, 40);
+                }
+            }
+            if (raw.reminders && typeof raw.reminders === 'object' && Array.isArray(raw.reminders.reminders)) {
+                out.reminders = {
+                    enabled: raw.reminders.enabled === true,
+                    reminders: raw.reminders.reminders.slice(0, 50).map(r => ({
+                        id: text(r && r.id, 40),
+                        hour: int(r && r.hour, 0, 23),
+                        minute: int(r && r.minute, 0, 59),
+                        text: text(r && r.text, 200),
+                        days: Array.isArray(r && r.days) ? r.days.filter(d => int(d, 0, 6) !== null) : []
+                    })).filter(r => r.id && r.hour !== null && r.minute !== null && r.days.length)
+                };
+            }
+            if (DAY_SWITCH_OPTIONS.some(([mode]) => mode === raw.daySwitch)) out.daySwitch = raw.daySwitch;
+            if (raw.scoreDefaults && typeof raw.scoreDefaults === 'object') {
+                const pick = value => (typeof value === 'number' && value >= 0 && value <= 100 ? value : null);
+                out.scoreDefaults = { passingScore: pick(raw.scoreDefaults.passingScore), minScore: pick(raw.scoreDefaults.minScore) };
+            }
+            if (raw.scoreMethodDefault && typeof raw.scoreMethodDefault.scoreMethod === 'string' && /^[A-Za-z_]{1,30}$/.test(raw.scoreMethodDefault.scoreMethod)) {
+                out.scoreMethodDefault = { scoreMethod: raw.scoreMethodDefault.scoreMethod };
+            }
+            return out;
+        }
+
+        // החזרת הגדרות מגיבוי (רק בהחלפה). מעדכן גם את מה שכבר פתוח על המסך
+        async function applyImportedSettings(settings) {
+            if (settings.bookmarkLabels) {
+                bookmarkLabels = settings.bookmarkLabels;
+                await storageSaveAsync('otzarya_bookmark_labels', bookmarkLabels);
+            }
+            if (settings.scoreDefaults) await storageSaveAsync(SCORE_DEFAULTS_KEY, settings.scoreDefaults);
+            if (settings.scoreMethodDefault) await storageSaveAsync(SCORE_METHOD_DEFAULTS_KEY, settings.scoreMethodDefault);
+            if (settings.reminders) {
+                await storageSaveAsync(REMINDER_STORAGE_KEY, settings.reminders);
+                if (HAS_OTZARIA) {
+                    // שעות שכבר עברו היום לא יקפצו מיד אחרי השחזור
+                    const now = new Date();
+                    await markSlotsShown(getDueReminderSlots(settings.reminders, now, 0), now);
+                    if (settings.reminders.enabled) startReminderInterval(); else stopReminderInterval();
+                }
+            }
+            if (settings.daySwitch) await chooseDaySwitch(settings.daySwitch);
+            renderHabits();
         }
 
         // מתרגם קוד שגיאה של אוצריא לסיבה, כדי שנוכל להסביר למשתמש מה לתקן
@@ -99,7 +173,7 @@
         // כותב גיבוי דרך אוצריא: חלון "שמור בשם" של המערכת, או שמירה שקטה על קובץ קיים אם נמסר targetToken.
         // מחזיר { status: 'saved' | 'cancelled' | 'failed', token, name }
         async function writeBackupViaOtzaria(targetToken) {
-            const blob = new Blob([buildBackupJson()], { type: 'application/json' });
+            const blob = new Blob([await buildBackupJson()], { type: 'application/json' });
             let writeToken = null;
             try {
                 const begin = await Otzaria.call('fs.beginBinaryWrite', { purpose: 'user-file', expectedSize: blob.size });
@@ -134,7 +208,7 @@
                 // דפדפן רגיל (מחוץ לאוצריא): הורדת קובץ כמו קודם
                 try {
                     const dateStr = new Date().toISOString().slice(0, 10);
-                    const blob = new Blob([buildBackupJson()], { type: 'application/json' });
+                    const blob = new Blob([await buildBackupJson()], { type: 'application/json' });
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.href = url;
@@ -195,6 +269,8 @@
                     window._pendingImportHabits = importedHabits;
                     // גיבוי ישן, בלי סיכומים יומיים: לא נוגעים בסיכומים הקיימים
                     window._pendingImportDailyNotes = (Array.isArray(parsed) || parsed.dailyNotes === undefined) ? null : normalizeDailyNotes(parsed.dailyNotes);
+                    // הגדרות מוחזרות רק בהחלפה, ורק אם הן קיימות בקובץ
+                    window._pendingImportSettings = (Array.isArray(parsed) || parsed.settings === undefined) ? null : sanitizeImportedSettings(parsed.settings);
                     window._pendingImportEvent = event;
 
                     // הצג מודאל בחירה
@@ -478,6 +554,8 @@ ${failBlock}
                 _dailySavePending = true;
                 flushDailyNotes();
             }
+            if (mode === 'overwrite' && window._pendingImportSettings) applyImportedSettings(window._pendingImportSettings).catch(e => console.warn('settings restore:', e));
+            window._pendingImportSettings = null;
             window._pendingImportDailyNotes = null;
 
             window._pendingImportHabits = null;
@@ -494,5 +572,7 @@ ${failBlock}
             if (modal) modal.style.display = 'none';
             if (window._pendingImportEvent) window._pendingImportEvent.target.value = '';
             window._pendingImportHabits = null;
+            window._pendingImportDailyNotes = null;
+            window._pendingImportSettings = null;
             window._pendingImportEvent = null;
         }

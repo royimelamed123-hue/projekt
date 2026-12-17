@@ -1286,3 +1286,14 @@ html, body {
     #printReport .report-day-note { break-inside: avoid; margin-bottom: 6px; font-size: 9pt; }
     #printReport .report-day-note div { white-space: pre-wrap; }
 }
+
+.daily-save-status {
+    display: inline-block;
+    min-width: 64px;
+    font-size: var(--text-meta);
+    font-weight: 600;
+    color: var(--color-on-surface-variant);
+}
+.daily-save-status.error {
+    color: var(--color-error, #b3261e);
+}

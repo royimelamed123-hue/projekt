@@ -939,3 +939,55 @@
         }
         // ---- סיום מודל ממוצע הרגלים ספציפיים ----
 
+
+        // ---- מקלדת ונגישות ----
+        // Escape סוגר את החלון הפתוח העליון. אם הסמן בתוך שדה כתיבה, הלחיצה הראשונה רק יוצאת
+        // מהשדה (כדי לא לאבד טקסט בטעות), והשנייה סוגרת. מסך הנעילה של האפליקציה לא ברשימה בכוונה
+        const ESCAPE_CLOSERS = [
+            ['confirmModal', () => document.getElementById('confirmModalCancel')?.click()],
+            ['importChoiceModal', () => cancelImport()],
+            ['applyScoreModal', () => { document.getElementById('applyScoreModal').style.display = 'none'; }],
+            ['addNoteModal', () => closeAddNoteModal()],
+            ['habitConfigModal', () => closeHabitConfigModal()],
+            ['comparisonModal', () => closeComparisonModal()],
+            ['avgHabitsModal', () => closeAvgHabitsModal()],
+            ['reportModal', () => closeReportModal()],
+            ['daySwitchModal', () => document.getElementById('daySwitchModal')?.remove()],
+            ['reminderModal', () => closeReminderModal()],
+            ['backupModal', () => closeBackupModal()],
+            ['accessLockModal', () => closeAccessLockModal()]
+        ];
+
+        function closeTopModalOnEscape(event) {
+            if (event.key !== 'Escape') return;
+            const open = ESCAPE_CLOSERS
+                .map(([id, close]) => ({ el: document.getElementById(id), close }))
+                .filter(item => item.el && getComputedStyle(item.el).display !== 'none');
+            if (!open.length) return;
+            event.preventDefault();
+            const active = document.activeElement;
+            if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) && active.type !== 'checkbox' && active.type !== 'radio') {
+                active.blur();
+                return;
+            }
+            // אישור קודם לכל; בין השאר — החלון האחרון ב-DOM
+            const confirm = open.find(item => item.el.id === 'confirmModal');
+            const top = confirm || open.reduce((a, b) => (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? b : a));
+            top.close();
+        }
+        document.addEventListener('keydown', closeTopModalOnEscape);
+
+        // כפתורי חצים שיש להם רק title מקבלים aria-label, כדי שקורא מסך יקריא אותם
+        function labelIconButtons(root) {
+            (root || document).querySelectorAll('button[title]:not([aria-label])').forEach(button => {
+                button.setAttribute('aria-label', button.getAttribute('title'));
+            });
+        }
+        labelIconButtons(document);
+        new MutationObserver(mutations => {
+            for (const m of mutations) m.addedNodes.forEach(node => {
+                if (node.nodeType !== 1) return;
+                if (node.matches('button[title]:not([aria-label])')) node.setAttribute('aria-label', node.getAttribute('title'));
+                labelIconButtons(node);
+            });
+        }).observe(document.body, { childList: true, subtree: true });

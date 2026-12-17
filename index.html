@@ -70,6 +70,7 @@
             <div class="daily-summary-head">
                 <h2 class="daily-summary-title">סיכום יומי</h2>
                 <span id="dailySummaryDate" class="daily-summary-date"></span>
+                <span class="daily-save-status" aria-live="polite"></span>
                 <button class="btn-jump-today" onclick="openJournal()">פתח יומן</button>
             </div>
             <div class="card-notes-container daily-summary-box">
@@ -91,6 +92,7 @@
                 <button class="btn-day-nav" onclick="flipJournal(1)" title="דפים הבאים">←</button>
             </div>
             <button class="btn-jump-today" onclick="journalToToday()">חזרה להיום</button>
+            <span class="daily-save-status" aria-live="polite"></span>
         </div>
         <div id="journalBook" class="journal-book"></div>
     </div>
