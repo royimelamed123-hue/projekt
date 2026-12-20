@@ -56,7 +56,7 @@
                     const text = dailyNotes[`${comps.key}:${i}`];
                     if (!text) continue;
                     const date = addDays(start, i);
-                    items.push(`<div class="report-day-note"><b>${escapeReportText(hebrewFullDateLabel(date))} · ${escapeReportText(gregorianDateLabel(date))}</b><div>${escapeReportText(text)}</div></div>`);
+                    items.push(`<div class="report-day-note"><b>${escapeReportText(hebrewFullDateLabel(date))}</b><div>${escapeReportText(text)}</div></div>`);
                 }
                 if (!items.length) return '';
                 return (range === 'year' ? `<div class="report-title">${escapeReportText(comps.month)} ${escapeReportText(String(comps.year))}</div>` : '') + items.join('');

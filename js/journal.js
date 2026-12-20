@@ -63,10 +63,6 @@
             return `${hebrewDayLabel(date)} ב${comps.month} ${String(comps.year).replace(/"/g, '״')}`;
         }
 
-        function gregorianDateLabel(date) {
-            return date.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' });
-        }
-
         // ---- כרטיס הסיכום היומי בדף הבית ----
         // שומרים הפניה לכרטיס, כי ציור הרשת מוחק את תוכנה ואחר כך מחזיר אותו בסוף
         const dailySummaryEl = document.getElementById('dailySummaryCard');
