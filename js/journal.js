@@ -35,7 +35,7 @@
         // חיווי קטן ליד הכותרת: טרם נשמר / נשמר / לא נשמר
         function showDailySaveStatus(state) {
             const texts = { typing: 'טרם נשמר…', saved: 'נשמר ✓', error: 'לא נשמר!' };
-            document.querySelectorAll('.daily-save-status').forEach(el => {
+            new Set([...document.querySelectorAll('.daily-save-status'), ...dailySummaryEl.querySelectorAll('.daily-save-status')]).forEach(el => {
                 el.textContent = state ? texts[state] : '';
                 el.classList.toggle('error', state === 'error');
             });
@@ -68,18 +68,36 @@
         }
 
         // ---- כרטיס הסיכום היומי בדף הבית ----
+        // שומרים הפניה לכרטיס, כי ציור הרשת מוחק את תוכנה ואחר כך מחזיר אותו בסוף
+        const dailySummaryEl = document.getElementById('dailySummaryCard');
+
         function renderDailySummary() {
-            const box = document.getElementById('dailySummaryText');
+            const box = dailySummaryEl.querySelector('#dailySummaryText');
             if (!box) return;
-            const label = document.getElementById('dailySummaryDate');
+            const label = dailySummaryEl.querySelector('#dailySummaryDate');
             if (label) label.textContent = hebrewFullDateLabel(mainScreenDatePointer);
             if (!_dailySavePending) showDailySaveStatus('');
             // לא נוגעים בתיבה בזמן שמקלידים בה
-            if (document.activeElement !== box) box.value = dailyNotes[dailyNoteKey(mainScreenDatePointer)] || '';
+            if (document.activeElement !== box) {
+                box.value = dailyNotes[dailyNoteKey(mainScreenDatePointer)] || '';
+                box.scrollTop = box.scrollHeight; // מציגים את סוף הטקסט
+            }
         }
 
         function onDailySummaryInput(value) {
             setDailyNote(dailyNoteKey(mainScreenDatePointer), value);
+            // כמו הערה יומית: כשכותבים בסוף הטקסט, הגלילה יורדת אוטומטית
+            const box = dailySummaryEl.querySelector('#dailySummaryText');
+            if (box && box.selectionStart === box.value.length) box.scrollTop = box.scrollHeight;
+        }
+
+        function clearDailySummary() {
+            const box = dailySummaryEl.querySelector('#dailySummaryText');
+            if (!box || !box.value.trim()) return;
+            showConfirm('למחוק את כל הסיכום של היום הזה?', () => {
+                box.value = '';
+                onDailySummaryInput('');
+            });
         }
 
         // ---- מסך היומן ----
@@ -116,7 +134,21 @@
             text.value = dailyNotes[key] || '';
             text.addEventListener('input', () => setDailyNote(key, text.value));
 
-            page.append(head, text);
+            const foot = document.createElement('div');
+            foot.className = 'journal-page-foot';
+            const clear = document.createElement('button');
+            clear.className = 'btn-edit-habit-trigger';
+            clear.textContent = 'נקה את המלל';
+            clear.onclick = () => {
+                if (!text.value.trim()) return;
+                showConfirm('למחוק את כל הטקסט של היום הזה?', () => {
+                    text.value = '';
+                    setDailyNote(key, '');
+                });
+            };
+            foot.appendChild(clear);
+
+            page.append(head, text, foot);
             return page;
         }
 

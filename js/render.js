@@ -504,9 +504,16 @@
             document.getElementById('statTodaySuccess').innerText = todayActive > 0 ? `${Math.round((todayV / todayActive) * 100)}%` : '-';
         }
 
+        // הסיכום היומי הוא תמיד הכרטיס האחרון ברשת, בלי קשר למסננים, לחיפוש או לתצוגת הארכיון
         function renderHabits() {
-            applyHolidayExcuses();
+            renderHabitsCore();
+            const grid = document.getElementById('habitsGrid');
+            if (grid && dailySummaryEl) grid.appendChild(dailySummaryEl);
             renderDailySummary();
+        }
+
+        function renderHabitsCore() {
+            applyHolidayExcuses();
             const grid = document.getElementById('habitsGrid');
             grid.innerHTML = "";
 

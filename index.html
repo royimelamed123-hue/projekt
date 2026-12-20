@@ -57,19 +57,22 @@
 
         <div id="dragHintMessage" style="display:none; text-align: center; font-size: var(--text-meta); color: var(--color-on-surface-variant); margin-bottom: 12px">💡 ניתן לשנות את סדר ההרגלים על ידי גרירת הידית <span style="letter-spacing: -2px">⠿⠿</span></div>
 
-        <div id="dailySummaryCard" class="daily-summary-card">
-            <div class="daily-summary-head">
-                <h2 class="daily-summary-title">סיכום יומי</h2>
-                <span id="dailySummaryDate" class="daily-summary-date"></span>
-                <span class="daily-save-status" aria-live="polite"></span>
-                <button class="btn-jump-today" onclick="openJournal()">פתח יומן</button>
-            </div>
-            <div class="card-notes-container daily-summary-box">
-                <textarea id="dailySummaryText" class="daily-summary-text" placeholder="איך עבר היום? סיכום, תובנות, מחשבות..." oninput="onDailySummaryInput(this.value)"></textarea>
+        <div id="habitsGrid" class="habits-grid">
+            <div id="dailySummaryCard" class="daily-summary-card">
+                <div class="daily-summary-head">
+                    <h2 class="daily-summary-title">סיכום יומי</h2>
+                    <span id="dailySummaryDate" class="daily-summary-date"></span>
+                    <button class="btn-jump-today" onclick="openJournal()">פתח יומן</button>
+                </div>
+                <div class="card-notes-container daily-summary-box">
+                    <textarea id="dailySummaryText" class="daily-summary-text" placeholder="איך עבר היום? סיכום, תובנות, מחשבות..." oninput="onDailySummaryInput(this.value)"></textarea>
+                </div>
+                <div class="daily-summary-foot">
+                    <span class="daily-save-status" aria-live="polite"></span>
+                    <button class="btn-edit-habit-trigger" onclick="clearDailySummary()">נקה את המלל</button>
+                </div>
             </div>
         </div>
-
-        <div id="habitsGrid" class="habits-grid"></div>
         <div id="archiveSection" style="margin-top: 20px; display: none"></div>
     </div>
 

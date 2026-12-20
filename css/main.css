@@ -1159,13 +1159,11 @@ html, body {
 /* ---- סיכום יומי: כרטיס רחב בגובה כרטיס רגיל, ממלא את כל השורה ---- */
 .daily-summary-card {
     box-sizing: border-box;
-    width: 100%;
     min-height: 250px;
     display: flex;
     flex-direction: column;
     gap: 10px;
     padding: 16px 18px;
-    margin-bottom: 14px;
     background: var(--surface-card);
     border: 1px solid var(--color-outline-variant);
     border-radius: var(--radius);
@@ -1296,4 +1294,15 @@ html, body {
 }
 .daily-save-status.error {
     color: var(--color-error, #b3261e);
+}
+
+.daily-summary-foot, .journal-page-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.journal-page-foot {
+    justify-content: flex-end;
+    margin-top: 8px;
 }
