@@ -1197,9 +1197,20 @@ html, body {
 }
 
 /* ---- יומן: ספר פתוח ---- */
-.journal-title {
+.journal-title-row {
+    position: relative;
     text-align: center;
-    margin: 0 0 12px;
+    margin-bottom: 12px;
+}
+.journal-title {
+    margin: 0;
+}
+/* חיווי השמירה בקצה השורה, כדי שלא ירחיק את כפתורי הניווט זה מזה */
+.journal-title-row .daily-save-status {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
 }
 .journal-controls {
     display: flex;
