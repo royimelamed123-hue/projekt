@@ -363,6 +363,7 @@
             if (wasOnToday) mainScreenDatePointer = otzToday();
             detectCurrentHebrewDay();
             renderHabits();
+            if (journalOpen) updateJournalTodayButton();
             if (document.getElementById('monthViewScreen')?.style.display === 'block') {
                 updateMonthNavigationDisplay();
                 renderFullMonthGrid();

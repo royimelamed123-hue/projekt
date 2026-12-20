@@ -1191,11 +1191,9 @@ html, body {
     display: flex;
 }
 .daily-summary-text {
-    flex: 1;
+    flex: none; /* הגובה נקבע לפי הטקסט (autoResize), לא נמתח */
     width: 100%;
     min-height: 140px;
-    resize: none;
-    overflow-y: auto;
 }
 
 /* ---- יומן: ספר פתוח ---- */
@@ -1264,7 +1262,6 @@ html, body {
     flex: 1;
     width: 100%;
     min-height: 420px;
-    resize: none;
     overflow-y: auto;
     line-height: 28px;
     background-image: repeating-linear-gradient(transparent 0, transparent 27px, color-mix(in srgb, var(--color-on-surface) 12%, transparent) 27px, color-mix(in srgb, var(--color-on-surface) 12%, transparent) 28px);
@@ -1305,4 +1302,10 @@ html, body {
 .journal-page-foot {
     justify-content: flex-end;
     margin-top: 8px;
+}
+
+.btn-jump-today:disabled {
+    opacity: 0.45;
+    cursor: default;
+    pointer-events: none;
 }

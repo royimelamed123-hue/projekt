@@ -78,17 +78,18 @@
             if (label) label.textContent = hebrewFullDateLabel(mainScreenDatePointer);
             if (!_dailySavePending) showDailySaveStatus('');
             // לא נוגעים בתיבה בזמן שמקלידים בה
-            if (document.activeElement !== box) {
-                box.value = dailyNotes[dailyNoteKey(mainScreenDatePointer)] || '';
-                box.scrollTop = box.scrollHeight; // מציגים את סוף הטקסט
+            // הקופסה גדלה עם הטקסט, כמו הערה יומית בהרגל: רואים את כל הכתוב בלי לגלול
+            if (!box._autoResizeReady) {
+                box._autoResizeReady = true;
+                initAutoResize(box);
+                window.addEventListener('resize', () => autoResize(box));
             }
+            if (document.activeElement !== box) box.value = dailyNotes[dailyNoteKey(mainScreenDatePointer)] || '';
+            autoResize(box);
         }
 
         function onDailySummaryInput(value) {
             setDailyNote(dailyNoteKey(mainScreenDatePointer), value);
-            // כמו הערה יומית: כשכותבים בסוף הטקסט, הגלילה יורדת אוטומטית
-            const box = dailySummaryEl.querySelector('#dailySummaryText');
-            if (box && box.selectionStart === box.value.length) box.scrollTop = box.scrollHeight;
         }
 
         function clearDailySummary() {
@@ -97,6 +98,7 @@
             showConfirm('למחוק את כל הסיכום של היום הזה?', () => {
                 box.value = '';
                 onDailySummaryInput('');
+                autoResize(box);
             });
         }
 
@@ -125,11 +127,11 @@
             bsd.textContent = 'בס״ד';
             const dates = document.createElement('span');
             dates.className = 'journal-dates';
-            dates.textContent = `${hebrewFullDateLabel(date)} · ${gregorianDateLabel(date)}`;
+            dates.textContent = hebrewFullDateLabel(date);
             head.append(bsd, dates);
 
             const text = document.createElement('textarea');
-            text.className = 'journal-text';
+            text.className = 'card-notes-textarea journal-text';
             text.placeholder = 'כתוב כאן...';
             text.value = dailyNotes[key] || '';
             text.addEventListener('input', () => setDailyNote(key, text.value));
@@ -159,15 +161,21 @@
             if (!_dailySavePending) showDailySaveStatus('');
             const pages = journalPagesPerSpread();
             for (let i = 0; i < pages; i++) book.appendChild(buildJournalPage(addDays(journalStart, i)));
-            document.getElementById('journalRangeBadge').textContent = (() => {
-                const comps = getHebrewDateComponents(journalStart);
-                return `${comps.month} ${String(comps.year).replace(/"/g, '״')}`;
-            })();
+            updateJournalTodayButton();
             book.classList.remove('flip-next', 'flip-prev');
             if (direction) {
                 void book.offsetWidth; // מאתחל את האנימציה
                 book.classList.add(direction > 0 ? 'flip-next' : 'flip-prev');
             }
+        }
+
+        // "חזרה להיום" מאפור כשהיום כבר מוצג באחד העמודים
+        function updateJournalTodayButton() {
+            const button = document.getElementById('btnJournalToday');
+            if (!button || !journalStart) return;
+            const today = atNoon(otzToday()).toDateString();
+            const shown = Array.from({ length: journalPagesPerSpread() }, (_, i) => addDays(journalStart, i).toDateString());
+            button.disabled = shown.includes(today);
         }
 
         function openJournal() {
