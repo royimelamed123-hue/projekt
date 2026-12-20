@@ -481,6 +481,33 @@
             updateStatsOnly();
         }
 
+        // ציון שבועי ושנתי כולל לדף הבית (ממוצע של כל ההרגלים הפעילים)
+        function updateWeekAndYearScoreCards(activeHabitsList) {
+            const weekEl = document.getElementById('statWeekSuccess');
+            const yearEl = document.getElementById('statYearSuccess');
+            if (!weekEl || !yearEl) return;
+
+            const sunday = getSundayOfWeek(mainScreenDatePointer);
+            let weekSum = 0, weekCount = 0;
+            activeHabitsList.forEach(habit => {
+                const w = calcWeekScore(habit, sunday);
+                if (w && w.pct !== null && w.pct !== undefined) { weekSum += w.pct; weekCount++; }
+            });
+            weekEl.innerText = weekCount > 0 ? `${Math.round(weekSum / weekCount)}%` : '-';
+
+            const monthKeys = getHebrewYearMonthStarts(mainScreenDatePointer).map(d => getHebrewDateComponents(d).key);
+            let yearSum = 0, yearCount = 0;
+            activeHabitsList.forEach(habit => {
+                let hSum = 0, hCount = 0;
+                monthKeys.forEach(key => {
+                    const m = calculateStatsForMonth(habit, key);
+                    if (m.text !== '-') { hSum += m.pct; hCount++; }
+                });
+                if (hCount > 0) { yearSum += hSum / hCount; yearCount++; }
+            });
+            yearEl.innerText = yearCount > 0 ? `${Math.round(yearSum / yearCount)}%` : '-';
+        }
+
         // ---- עדכון סטטיסטיקות כלליות בלבד ----
         function updateStatsOnly() {
             const activeHabitsList = habits.filter(h => !h.archived);
@@ -499,7 +526,7 @@
                 else if (todayStatus === 'N') { todayActive += 1; }
             });
 
-            document.getElementById('statTotalHabits').innerText = activeHabitsList.length;
+            updateWeekAndYearScoreCards(activeHabitsList);
             document.getElementById('statAvgSuccess').innerText = countMonthAverages > 0 ? `${Math.round(sumMonthAverages / countMonthAverages)}%` : '-';
             document.getElementById('statTodaySuccess').innerText = todayActive > 0 ? `${Math.round((todayV / todayActive) * 100)}%` : '-';
         }
@@ -531,7 +558,7 @@
 
             if (habits.length === 0) {
                 grid.innerHTML = `<div class="empty-state-message">לא הוגדרו הרגלים, אנא לחץ על כפתור "הוסף הרגל" כדי להתחיל.</div>`;
-                document.getElementById('statTotalHabits').innerText = 0;
+                updateWeekAndYearScoreCards([]);
                 document.getElementById('statAvgSuccess').innerText = "-";
                 document.getElementById('statTodaySuccess').innerText = "-";
                 return;
@@ -553,7 +580,7 @@
                 if (grid.children.length === 0) {
                     grid.innerHTML = `<div class="empty-state-message">אין הרגלים פעילים כרגע (יתכן שהם בארכיון).</div>`;
                 }
-                document.getElementById('statTotalHabits').innerText = 0;
+                updateWeekAndYearScoreCards([]);
                 document.getElementById('statAvgSuccess').innerText = "-";
                 document.getElementById('statTodaySuccess').innerText = "-";
                 return;
@@ -604,7 +631,7 @@
                 if (isVisibleInSearch) { grid.appendChild(card); attachDragHandle(card, habit.id); }
             });
 
-            document.getElementById('statTotalHabits').innerText = activeHabitsList.length;
+            updateWeekAndYearScoreCards(activeHabitsList);
             document.getElementById('statAvgSuccess').innerText = countMonthAverages > 0 ? `${Math.round(sumMonthAverages / countMonthAverages)}%` : "-";
             document.getElementById('statTodaySuccess').innerText = todayActive > 0 ? `${Math.round((todayV / todayActive) * 100)}%` : "-";
         }

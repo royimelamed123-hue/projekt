@@ -25,23 +25,26 @@
 
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="label">הרגלים במעקב</div>
-                <div id="statTotalHabits" class="value">0</div>
+                <div class="label">ציון ליום זה</div>
+                <div id="statTodaySuccess" class="value">-</div>
             </div>
             <div class="stat-card">
-                <div class="label">ציון כולל לחודש זה</div>
+                <div class="label">ציון לשבוע זה</div>
+                <div id="statWeekSuccess" class="value">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">ציון לחודש זה</div>
                 <div id="statAvgSuccess" class="value">-</div>
             </div>
             <div class="stat-card">
-                <div class="label">ציון יומי</div>
-                <div id="statTodaySuccess" class="value">-</div>
+                <div class="label">ציון לשנה זו</div>
+                <div id="statYearSuccess" class="value">-</div>
             </div>
         </div>
 
         <div class="action-bar" style="gap: 8px">
             <button class="btn-primary" onclick="openHabitConfigModal(false)">הוסף הרגל</button>
             <button class="btn-edit-habit-trigger" onclick="openBackupModal()" title="ייבוא, ייצוא וגיבוי אוטומטי">ייבוא / ייצוא</button>
-            <button class="btn-edit-habit-trigger" onclick="toggleArchiveView()" id="btnShowArchive">פתח ארכיון</button>
             <span id="actionBarExtras" style="display: contents">
                 <button class="btn-edit-habit-trigger" onclick="openComparisonModal()">השווה הרגלים</button>
                 <button class="btn-edit-habit-trigger" onclick="openAvgHabitsModal()">ממוצע הרגלים ספציפיים</button>
@@ -72,6 +75,9 @@
                     <button class="btn-edit-habit-trigger" onclick="clearDailySummary()">נקה את המלל</button>
                 </div>
             </div>
+        </div>
+        <div style="text-align: center; margin-top: 20px">
+            <button class="btn-edit-habit-trigger" onclick="toggleArchiveView()" id="btnShowArchive">פתח ארכיון</button>
         </div>
         <div id="archiveSection" style="margin-top: 20px; display: none"></div>
     </div>
