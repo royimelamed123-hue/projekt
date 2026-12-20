@@ -42,6 +42,13 @@
             <button class="btn-primary" onclick="openHabitConfigModal(false)">הוסף הרגל</button>
             <button class="btn-edit-habit-trigger" onclick="openBackupModal()" title="ייבוא, ייצוא וגיבוי אוטומטי">ייבוא / ייצוא</button>
             <button class="btn-edit-habit-trigger" onclick="toggleArchiveView()" id="btnShowArchive">פתח ארכיון</button>
+            <span id="actionBarExtras" style="display: contents">
+                <button class="btn-edit-habit-trigger" onclick="openComparisonModal()">השווה הרגלים</button>
+                <button class="btn-edit-habit-trigger" onclick="openAvgHabitsModal()">ממוצע הרגלים ספציפיים</button>
+                <button class="btn-edit-habit-trigger" onclick="openReportModal()">דוח להדפסה / PDF</button>
+                <button class="btn-edit-habit-trigger" onclick="openRangeExcuse()">סמן טווח כאונס</button>
+                <button class="btn-edit-habit-trigger" onclick="openDaySwitchModal()">בחר מתי מתחלף יום</button>
+            </span>
         </div>
 
         <div style="margin-bottom: 14px">
@@ -49,25 +56,6 @@
         </div>
 
         <div id="dragHintMessage" style="display:none; text-align: center; font-size: var(--text-meta); color: var(--color-on-surface-variant); margin-bottom: 12px">💡 ניתן לשנות את סדר ההרגלים על ידי גרירת הידית <span style="letter-spacing: -2px">⠿⠿</span></div>
-
-        <div style="text-align: center; margin-bottom: 14px">
-            <button class="btn-edit-habit-trigger" onclick="openComparisonModal()" style="font-size: var(--text-body-sm); padding: 8px 18px">
-                השווה הרגלים
-            </button>
-            <button class="btn-edit-habit-trigger" onclick="openAvgHabitsModal()" style="font-size: var(--text-body-sm); padding: 8px 18px">
-                ממוצע הרגלים ספציפיים
-            </button>
-            <button class="btn-edit-habit-trigger" onclick="openReportModal()" style="font-size: var(--text-body-sm); padding: 8px 18px">
-                דוח להדפסה / PDF
-            </button>
-            <button class="btn-edit-habit-trigger" onclick="openRangeExcuse()" style="font-size: var(--text-body-sm); padding: 8px 18px">
-                סמן טווח כאונס
-            </button>
-        </div>
-
-        <div style="text-align:center; margin-bottom:10px">
-            <button class="btn-jump-today" onclick="openDaySwitchModal()">בחר מתי מתחלף יום</button>
-        </div>
 
         <div id="dailySummaryCard" class="daily-summary-card">
             <div class="daily-summary-head">

@@ -226,6 +226,10 @@
             restoreViewState();
             applyHolidayExcuses(); // בלי await — לא מעכב את העלייה
             await initReminder();
+            // כפתורי הנעילה והתזכורות נוספו כעת בסוף השורה העליונה; הקבוצה שלנו באה אחריהם
+            const actionBar = document.querySelector('.action-bar');
+            const extras = document.getElementById('actionBarExtras');
+            if (actionBar && extras) actionBar.appendChild(extras);
             await checkAutoBackup();
             scheduleMidnightBackupCheck();
             startDayChangeWatch();
