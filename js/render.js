@@ -497,13 +497,13 @@
 
             const monthKeys = getHebrewYearMonthStarts(mainScreenDatePointer).map(d => getHebrewDateComponents(d).key);
             let yearSum = 0, yearCount = 0;
-            activeHabitsList.forEach(habit => {
-                let hSum = 0, hCount = 0;
-                monthKeys.forEach(key => {
+            monthKeys.forEach(key => {
+                let mSum = 0, mCount = 0;
+                activeHabitsList.forEach(habit => {
                     const m = calculateStatsForMonth(habit, key);
-                    if (m.text !== '-') { hSum += m.pct; hCount++; }
+                    if (m.text !== '-') { mSum += m.pct; mCount++; }
                 });
-                if (hCount > 0) { yearSum += hSum / hCount; yearCount++; }
+                if (mCount > 0) { yearSum += mSum / mCount; yearCount++; }
             });
             yearEl.innerText = yearCount > 0 ? `${Math.round(yearSum / yearCount)}%` : '-';
         }
