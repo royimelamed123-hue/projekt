@@ -1194,6 +1194,9 @@ html, body {
     flex: none; /* הגובה נקבע לפי הטקסט (autoResize), לא נמתח */
     width: 100%;
     min-height: 140px;
+    line-height: 28px;
+    background-image: repeating-linear-gradient(transparent 0, transparent 27px, color-mix(in srgb, var(--color-on-surface) 12%, transparent) 27px, color-mix(in srgb, var(--color-on-surface) 12%, transparent) 28px);
+    background-attachment: local;
 }
 
 /* ---- יומן: ספר פתוח ---- */
