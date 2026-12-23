@@ -130,7 +130,7 @@
             text.className = 'card-notes-textarea journal-text';
             text.placeholder = 'כתוב כאן...';
             text.value = dailyNotes[key] || '';
-            text.addEventListener('input', () => setDailyNote(key, text.value));
+            text.addEventListener('input', () => { setDailyNote(key, text.value); resizeJournalTexts(); });
 
             const foot = document.createElement('div');
             foot.className = 'journal-page-foot';
@@ -142,6 +142,7 @@
                 showConfirm('למחוק את כל הטקסט של היום הזה?', () => {
                     text.value = '';
                     setDailyNote(key, '');
+                    resizeJournalTexts();
                 });
             };
             foot.appendChild(clear);
@@ -150,6 +151,16 @@
             return page;
         }
 
+        // גובה כל עמודי היומן נקבע לפי הטקסט הארוך מביניהם (במקום גלילה פנימית)
+        function resizeJournalTexts() {
+            const texts = Array.from(document.querySelectorAll('#journalBook .journal-text'));
+            if (!texts.length) return;
+            texts.forEach(t => { t.style.height = 'auto'; });
+            const height = Math.max(...texts.map(t => t.scrollHeight));
+            texts.forEach(t => { t.style.height = height + 'px'; });
+        }
+        window.addEventListener('resize', resizeJournalTexts);
+
         function renderJournal(direction) {
             const book = document.getElementById('journalBook');
             if (!book) return;
@@ -157,6 +168,7 @@
             if (!_dailySavePending) showDailySaveStatus('');
             const pages = journalPagesPerSpread();
             for (let i = 0; i < pages; i++) book.appendChild(buildJournalPage(addDays(journalStart, i)));
+            resizeJournalTexts();
             updateJournalTodayButton();
             book.classList.remove('flip-next', 'flip-prev');
             if (direction) {

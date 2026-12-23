@@ -1273,10 +1273,10 @@ html, body {
     font-weight: 600;
 }
 .journal-text {
-    flex: 1;
+    flex: 1 0 auto; /* הגובה נקבע לפי הטקסט (resizeJournalTexts) ושני העמודים באותו גובה */
     width: 100%;
     min-height: 420px;
-    overflow-y: auto;
+    overflow: hidden;
     line-height: 28px;
     background-image: repeating-linear-gradient(transparent 0, transparent 27px, color-mix(in srgb, var(--color-on-surface) 12%, transparent) 27px, color-mix(in srgb, var(--color-on-surface) 12%, transparent) 28px);
     background-attachment: local;
