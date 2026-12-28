@@ -103,13 +103,13 @@
                     <span style="font-size: var(--text-body-sm); font-weight: 700; color: var(--text-color, var(--color-on-surface)); white-space: nowrap">מציג הרגל:</span>
                     <select id="habitSelectDropdown" class="month-select-dropdown" style="font-size: var(--text-body-sm); font-weight: 700; min-width: 150px" onchange="onHabitSelectChange()"></select>
                 </div>
+                <button class="btn-edit-habit-trigger" onclick="openHabitConfigModal(true)">ערוך הרגל זה</button>
                 <div class="day-navigation-container" style="margin-bottom: 0;">
                     <button class="btn-day-nav" onclick="adjustBrowsingMonth(-1)" title="חודש קודם">→</button>
                     <div id="monthDisplayBadge" class="date-badge">טוען חודש...</div>
                     <button class="btn-day-nav" onclick="adjustBrowsingMonth(1)" title="חודש הבא">←</button>
                 </div>
                 <button id="btnMonthJumpToday" class="btn-jump-today" onclick="jumpToCurrentMonth()">חזרה לחודש הנוכחי</button>
-                <button class="btn-edit-habit-trigger" onclick="openHabitConfigModal(true)">ערוך הרגל זה</button>
                 <button class="btn-month-action-archive" onclick="archiveCurrentHabitFromMonthView()">הוסף לארכיון</button>
                 <button class="btn-reset-action" onclick="resetCurrentMonthData()">אפס חודש</button>
                 <button class="btn-reset-action" onclick="resetTotalHabitData()">אפס הרגל</button>
