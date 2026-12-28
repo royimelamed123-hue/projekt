@@ -199,12 +199,15 @@
                 </div>
                 <div>
                     <div class="modal-section-title">2. תוכן ההערה:</div>
-                    <textarea id="modalNoteText" class="modal-textarea" placeholder="הקלד את ההערה כאן..." style="min-height: 66px" oninput="autoResize(this)"></textarea>
+                    <textarea id="modalNoteText" class="modal-textarea" placeholder="הקלד את ההערה כאן..." style="min-height: 66px" oninput="onModalNoteInput(this)"></textarea>
+                    <div class="modal-note-foot">
+                        <span id="modalNoteStatus" class="note-save-status" aria-live="polite"></span>
+                        <button class="btn-edit-habit-trigger" onclick="clearModalNote()">נקה את המלל</button>
+                    </div>
                 </div>
             </div>
             <div class="modal-actions">
-                <button class="btn-modal-cancel" onclick="closeAddNoteModal()">ביטול</button>
-                <button class="btn-modal-save" onclick="saveModalNote()">שמור</button>
+                <button class="btn-modal-save" onclick="closeAddNoteModal()">סגור</button>
             </div>
         </div>
     </div>

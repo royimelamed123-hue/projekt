@@ -1296,18 +1296,18 @@ html, body {
     #printReport .report-day-note div { white-space: pre-wrap; }
 }
 
-.daily-save-status {
+.daily-save-status, .note-save-status {
     display: inline-block;
     min-width: 64px;
     font-size: var(--text-meta);
     font-weight: 600;
     color: var(--color-on-surface-variant);
 }
-.daily-save-status.error {
+.daily-save-status.error, .note-save-status.error {
     color: var(--color-error, #b3261e);
 }
 
-.daily-summary-foot, .journal-page-foot {
+.daily-summary-foot, .journal-page-foot, .card-note-foot, .modal-note-foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1316,6 +1316,9 @@ html, body {
 .journal-page-foot {
     justify-content: flex-end;
     margin-top: 8px;
+}
+.card-note-foot, .modal-note-foot {
+    margin-top: 6px;
 }
 
 .btn-jump-today:disabled {

@@ -305,19 +305,15 @@
             return savedNote ? savedNote.text : '';
         }
 
-        function saveNoteDraft(habitId, text) {
-            const habit = habits.find(h => h.id === habitId);
-            if (!habit) return;
-            habit.noteDraft = { day: noteDraftKey(), text };
-            _debouncedSave(); // שומר בלי לצייר מחדש את הכרטיסים
-        }
-
         // ---- יוצר את אזור ההערות של כרטיס ----
         function createCardNotesHTML(habitId) {
             return `
                 <div class="card-notes-container" onclick="event.stopPropagation();">
-                    <textarea id="noteText-${esc(habitId)}" class="card-notes-textarea" placeholder="רשום הערה ליום זה..." oninput="saveNoteDraft('${esc(habitId)}', this.value)"></textarea>
-                    <button class="btn-card-notes-save" onclick="saveCardNote('${esc(habitId)}', event)">שמור</button>
+                    <textarea id="noteText-${esc(habitId)}" class="card-notes-textarea" placeholder="רשום הערה ליום זה..." oninput="onCardNoteInput('${esc(habitId)}', this.value)"></textarea>
+                </div>
+                <div class="card-note-foot" onclick="event.stopPropagation();">
+                    <span class="note-save-status" aria-live="polite"></span>
+                    <button class="btn-edit-habit-trigger" onclick="clearCardNote('${esc(habitId)}', event)">נקה את המלל</button>
                 </div>`;
         }
 

@@ -164,33 +164,63 @@
             saveToStorageForHabit(habitId);
         }
 
-        function saveCardNote(habitId, event) {
-            if(event) event.stopPropagation();
-            const habit = habits.find(h => h.id === habitId);
-            if(!habit) return;
+        // ---- הערות נשמרות אוטומטית, כמו הסיכום היומי ----
+        const NOTE_STATUS_TEXTS = { typing: 'טרם נשמר…', saved: 'נשמר ✓', error: 'לא נשמר!' };
+        const _cardNoteTimers = {};
 
-            const textarea = document.getElementById(`noteText-${habitId}`);
-            const textVal = textarea.value.trim();
+        function showNoteStatus(el, state) {
+            if (!el) return;
+            el.textContent = state ? NOTE_STATUS_TEXTS[state] : '';
+            el.classList.toggle('error', state === 'error');
+        }
 
-            pushUndoAction({ type: 'note', habitId, previousNotesLog: JSON.parse(JSON.stringify(habit.notesLog || [])), previousLastTextareaVal: habit.lastTextareaVal });
-        habit.lastTextareaVal = textVal;
-        delete habit.noteDraft; // נשמר רגיל — הטיוטה כבר לא נחוצה
-
-        if(!habit.notesLog) habit.notesLog = [];
-            
-            habit.notesLog = habit.notesLog.filter(n => !(n.dateStr === currentLetterDayOnly && n.monthKey === actualCurrentMonthKey));
-            
+        // מעדכן או מוחק את ההערה של יום מסוים בהרגל (טקסט ריק מוחק את ההערה)
+        function setHabitDayNote(habit, dateStr, monthKey, text) {
+            if (!habit.notesLog) habit.notesLog = [];
+            const isSameDay = n => n.dateStr === dateStr && n.monthKey === monthKey;
+            const previous = habit.notesLog.find(isSameDay);
+            const textVal = text.trim();
+            habit.notesLog = habit.notesLog.filter(n => !isSameDay(n));
             if (textVal !== "") {
                 habit.notesLog.push({
-                    id: Date.now().toString() + Math.random().toString(36).substr(2, 5), 
+                    id: previous ? previous.id : Date.now().toString() + Math.random().toString(36).substr(2, 5),
                     text: textVal,
-                    dateStr: currentLetterDayOnly,
-                    monthKey: actualCurrentMonthKey,
+                    dateStr: dateStr,
+                    monthKey: monthKey,
                     timestamp: Date.now()
                 });
             }
-            
-            saveToStorage();
+        }
+
+        function onCardNoteInput(habitId, value) {
+            const habit = habits.find(h => h.id === habitId);
+            if (!habit) return;
+            setHabitDayNote(habit, currentLetterDayOnly, actualCurrentMonthKey, value);
+            habit.lastTextareaVal = value.trim();
+            delete habit.noteDraft;
+            _debouncedSave(); // גם אם התוסף עובר להשהיה, הנתונים נשמרים
+            const statusEl = () => {
+                const box = document.getElementById(`noteText-${habitId}`);
+                const card = box && box.closest('.habit-card');
+                return card && card.querySelector('.note-save-status');
+            };
+            showNoteStatus(statusEl(), 'typing');
+            if (_cardNoteTimers[habitId]) clearTimeout(_cardNoteTimers[habitId]);
+            _cardNoteTimers[habitId] = setTimeout(() => {
+                delete _cardNoteTimers[habitId];
+                Promise.resolve(storageSaveAsync('otzarya_habits', habits)).then(ok => showNoteStatus(statusEl(), ok ? 'saved' : 'error'));
+            }, 500);
+        }
+
+        function clearCardNote(habitId, event) {
+            if (event) event.stopPropagation();
+            const box = document.getElementById(`noteText-${habitId}`);
+            if (!box || !box.value.trim()) return;
+            showConfirm('למחוק את כל ההערה של היום הזה?', () => {
+                box.value = '';
+                onCardNoteInput(habitId, '');
+                autoResize(box);
+            });
         }
 
         function deleteNote(noteId) {
@@ -331,8 +361,10 @@
 
                 dayBtn.onclick = () => {
                     document.querySelectorAll('.modal-day-btn').forEach(b => b.classList.remove('selected'));
+                    flushModalNote();
                     dayBtn.classList.add('selected');
                     modalSelectedDayIndex = i;
+                    loadModalNoteForSelectedDay();
                 };
 
                 grid.appendChild(dayBtn);
@@ -359,50 +391,87 @@
                 addNoteInner.style.setProperty('overflow-x', 'hidden', 'important');
                 addNoteInner.style.setProperty('max-height', (maxH - 60) + 'px', 'important');
             }
+            loadModalNoteForSelectedDay();
             document.getElementById('modalNoteText').focus();
         }
 
         function closeAddNoteModal() {
+            flushModalNote();
             document.getElementById('addNoteModal').style.display = 'none';
             modalSelectedDayIndex = null;
         }
 
-        function saveModalNote() {
-            const habit = habits.find(h => h.id === selectedHabitIdForView);
-            if (!habit || modalSelectedDayIndex === null) return;
-
-            const textVal = document.getElementById('modalNoteText').value.trim();
-            if (!textVal) {
-                alert("אנא הקלד תוכן להערה.");
-                return;
-            }
-
-            const targetMonthComps = getHebrewDateComponents(browsingDatePointer);
-            
-            let letterDay = hebrewDays[modalSelectedDayIndex];
+        function letterDayForIndex(index) {
+            let letterDay = hebrewDays[index];
             if (letterDay.length === 1) letterDay += "'";
             else if (letterDay.length === 2 && letterDay !== "טו" && letterDay !== "טז") letterDay = letterDay.charAt(0) + '"' + letterDay.charAt(1);
             else if (letterDay === "טו") letterDay = 'ט"ו';
             else if (letterDay === "טז") letterDay = 'ט"ז';
+            return letterDay;
+        }
 
-            pushUndoAction({ type: 'note', habitId: habit.id, previousNotesLog: JSON.parse(JSON.stringify(habit.notesLog || [])), previousLastTextareaVal: habit.lastTextareaVal });
-        if(!habit.notesLog) habit.notesLog = [];
+        function modalNoteContext() {
+            const habit = habits.find(h => h.id === selectedHabitIdForView);
+            if (!habit || modalSelectedDayIndex === null) return null;
+            return { habit, dateStr: letterDayForIndex(modalSelectedDayIndex), monthKey: getHebrewDateComponents(browsingDatePointer).key };
+        }
 
-            habit.notesLog = habit.notesLog.filter(n => !(n.dateStr === letterDay && n.monthKey === targetMonthComps.key));
-            habit.notesLog.push({
-                id: Date.now().toString() + Math.random().toString(36).substr(2, 5), 
-                text: textVal,
-                dateStr: letterDay,
-                monthKey: targetMonthComps.key,
-                timestamp: Date.now()
-            });
+        // מציג בתיבה את ההערה הקיימת של היום שנבחר (או תיבה ריקה)
+        function loadModalNoteForSelectedDay() {
+            const box = document.getElementById('modalNoteText');
+            const ctx = modalNoteContext();
+            const note = ctx && (ctx.habit.notesLog || []).find(n => n.dateStr === ctx.dateStr && n.monthKey === ctx.monthKey);
+            box.value = note ? note.text : "";
+            autoResize(box);
+            showNoteStatus(document.getElementById('modalNoteStatus'), '');
+        }
 
-            if (targetMonthComps.key === actualCurrentMonthKey && modalSelectedDayIndex === currentHebrewDayIndex) {
-                habit.lastTextareaVal = textVal;
+        let _modalNoteTimer = null;
+        let _modalNotePending = false;
+
+        function onModalNoteInput(box) {
+            autoResize(box);
+            const statusEl = document.getElementById('modalNoteStatus');
+            const ctx = modalNoteContext();
+            if (!ctx) {
+                showNoteStatus(statusEl, 'error');
+                statusEl.textContent = 'בחר יום קודם';
+                return;
             }
+            setHabitDayNote(ctx.habit, ctx.dateStr, ctx.monthKey, box.value);
+            if (ctx.monthKey === actualCurrentMonthKey && modalSelectedDayIndex === currentHebrewDayIndex) {
+                ctx.habit.lastTextareaVal = box.value.trim();
+                delete ctx.habit.noteDraft;
+            }
+            _debouncedSave(); // גם אם התוסף עובר להשהיה, הנתונים נשמרים
+            _modalNotePending = true;
+            showNoteStatus(statusEl, 'typing');
+            if (_modalNoteTimer) clearTimeout(_modalNoteTimer);
+            _modalNoteTimer = setTimeout(flushModalNote, 500);
+        }
 
-            closeAddNoteModal();
-            saveToStorage();
+        function flushModalNote() {
+            if (_modalNoteTimer) clearTimeout(_modalNoteTimer);
+            _modalNoteTimer = null;
+            if (!_modalNotePending) return;
+            _modalNotePending = false;
+            return Promise.resolve(storageSaveAsync('otzarya_habits', habits)).then(ok => {
+                showNoteStatus(document.getElementById('modalNoteStatus'), ok ? 'saved' : 'error');
+                renderHabits();
+                if (selectedHabitIdForView) {
+                    renderFullMonthGrid();
+                    renderMonthNotesList();
+                }
+            });
+        }
+
+        function clearModalNote() {
+            const box = document.getElementById('modalNoteText');
+            if (!box.value.trim()) return;
+            showConfirm('למחוק את כל ההערה של היום הזה?', () => {
+                box.value = "";
+                onModalNoteInput(box);
+            });
         }
 
         function openMonthView(habitId) {
