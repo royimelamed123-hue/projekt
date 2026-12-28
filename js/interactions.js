@@ -270,21 +270,15 @@
         function updateArchiveButtonCount() {
             const btn = document.getElementById('btnShowArchive');
             if (!btn) return;
-            const archivedCount = habits.filter(h => h.archived).length;
-            const countSuffix = archivedCount ? ` (${archivedCount})` : '';
-            btn.innerText = archiveViewOpen ? `סגור ארכיון${countSuffix}` : `פתח ארכיון${countSuffix}`;
+            btn.innerText = archiveViewOpen ? 'סגור ארכיון' : 'פתח ארכיון';
         }
 
         function toggleArchiveView() {
             archiveViewOpen = !archiveViewOpen;
             const section = document.getElementById('archiveSection');
             if (section) section.style.display = archiveViewOpen ? 'block' : 'none';
-            const btn = document.getElementById('btnShowArchive');
-            if (btn) {
-                const archivedCount = habits.filter(h => h.archived).length;
-                const countSuffix = archivedCount ? ` (${archivedCount})` : '';
-                btn.innerText = archiveViewOpen ? `סגור ארכיון${countSuffix}` : `פתח ארכיון${countSuffix}`;
-            }
+            // מציירים את הארכיון מיד בפתיחה, ולא מחכים לציור מחדש של דף הבית
+            renderArchiveSection(habits.filter(h => h.archived));
         }
 
         let _lastArchiveState = null;
@@ -294,7 +288,7 @@
             if (!container) return;
 
             const btn = document.getElementById('btnShowArchive');
-            if (btn) btn.innerText = `${archiveViewOpen ? 'סגור ארכיון' : 'פתח ארכיון'}${archivedList.length ? ` (${archivedList.length})` : ''}`;
+            if (btn) btn.innerText = archiveViewOpen ? 'סגור ארכיון' : 'פתח ארכיון';
 
             // דלג על בנייה מחדש אם הארכיון סגור או שהמצב לא השתנה
             if (!archiveViewOpen) { _lastArchiveState = null; return; }
@@ -307,21 +301,13 @@
                 return;
             }
 
-            // כותרת ארכיון
-            const headerDiv = document.createElement('div');
-            headerDiv.innerHTML = `
-                <div style="display:flex; justify-content:center; align-items:center; margin-bottom:12px">
-                    <div style="font-size:var(--text-body); color:${getMutedTextColor()}; font-weight:700; text-align:center">ארכיון (${archivedList.length})</div>
-                </div>
-            `;
-            
+            // הכפתור "סגור ארכיון" משמש ככותרת, לכן אין כותרת נוספת
             container.innerHTML = '';
-            container.appendChild(headerDiv);
-            
+
             // יצירת grid לכרטיסי הארכיון
             const archiveGrid = document.createElement('div');
             archiveGrid.className = 'habits-grid';
-            archiveGrid.style.marginTop = '16px';
+            archiveGrid.style.marginTop = '0';
             container.appendChild(archiveGrid);
             
             // רינדור כל הרגל בארכיון
@@ -344,7 +330,7 @@
                     <div id="cardMenu-${esc(habit.id)}" class="card-menu-dropdown">
                         <div class="card-menu-item" onclick="editHabitFromHome('${esc(habit.id)}', event); closeAllCardMenus();">ערוך הרגל</div>
                         <div class="card-menu-item" onclick="duplicateHabit('${esc(habit.id)}', event); closeAllCardMenus();">שכפל הרגל</div>
-                        <div class="card-menu-item" onclick="toggleHabitArchive('${esc(habit.id)}', event); closeAllCardMenus();">הסר מארכיון</div>
+                        <div class="card-menu-item" onclick="toggleHabitArchive('${esc(habit.id)}', event); closeAllCardMenus();">הוצא מהארכיון</div>
                         <div class="card-menu-item danger" onclick="deleteHabit('${esc(habit.id)}', event); closeAllCardMenus();">מחק הרגל</div>
                     </div>
                     <div class="habit-header">
