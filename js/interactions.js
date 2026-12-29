@@ -292,7 +292,7 @@
 
             // דלג על בנייה מחדש אם הארכיון סגור או שהמצב לא השתנה
             if (!archiveViewOpen) { _lastArchiveState = null; return; }
-            const currentState = JSON.stringify(archivedList.map(h => ({ id: h.id, archived: h.archived, theme: h.theme })));
+            const currentState = JSON.stringify({ week: getSundayOfWeek(mainScreenDatePointer).getTime(), month: actualCurrentMonthKey, list: archivedList.map(h => ({ id: h.id, archived: h.archived, theme: h.theme })) });
             if (_lastArchiveState === currentState) return;
             _lastArchiveState = currentState;
 
@@ -313,8 +313,7 @@
             // רינדור כל הרגל בארכיון
             archivedList.forEach(habit => {
                 const mStats = calculateStatsForMonth(habit, actualCurrentMonthKey);
-                const firstDayDate = getFirstHebrewDayDate(mainScreenDatePointer);
-                const wStats = getWeeklyStatsForWeekByDate(habit, getSundayOfWeek(firstDayDate));
+                const wStats = calcWeekScore(habit, getSundayOfWeek(mainScreenDatePointer));
                 const totalText = calculateTotalHabitAvg(habit);
                 const totalPct = parseInt(totalText, 10);
 
