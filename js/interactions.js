@@ -297,7 +297,7 @@
             _lastArchiveState = currentState;
 
             if (!archivedList || archivedList.length === 0) {
-                container.innerHTML = `<div style="text-align:center; color:${getMutedTextColor()}; font-size:0.8125rem; padding:10px">הארכיון ריק.</div>`;
+                container.innerHTML = `<div class="empty-state-message">אין הרגלים בארכיון. הרגלים שתעביר לארכיון יופיעו כאן.</div>`;
                 return;
             }
 
