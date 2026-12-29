@@ -599,6 +599,15 @@
             globalComparisonMonthOffset = 0;
         }
 
+        // ---- רשימות בחירת הרגלים: מראה אחיד (תיבת סימון, עיגול בצבע הסימניה ושם) ----
+        const HABIT_PICK_LIST_STYLE = 'max-height:50vh; overflow-y:auto; text-align:right; display:flex; flex-direction:column; gap:6px; margin:0 0 20px 0';
+        const HABIT_PICK_ARCHIVE_TITLE = '<div style="font-weight:700; color:var(--color-on-surface-variant); margin-top:8px; padding-top:8px; border-top:1px solid var(--color-outline-variant)">בארכיון</div>';
+
+        function habitPickRowHTML(habit, isChecked, onchangeCode) {
+            const themeColor = getThemeColor(habit.theme);
+            return `<label style="display:flex; align-items:center; gap:8px; cursor:pointer"><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="${onchangeCode}"><span style="width:10px; height:10px; border-radius:50%; background:${themeColor}; flex-shrink:0"></span><span>${esc(habit.title)}</span></label>`;
+        }
+
         function showComparisonSelectionScreen() {
             const content = document.getElementById('comparisonModalContent');
             if (!content) return;
@@ -611,38 +620,19 @@
                 <h3 style="margin: 0 0 20px 0; text-align: center; font-size: 1.25rem; color: var(--color-on-surface)">
                     בחר הרגלים להשוואה
                 </h3>
-                <div style="margin-bottom: 20px">
+                <div style="${HABIT_PICK_LIST_STYLE}">
             `;
 
             // הרגלים פעילים
-            if (activeHabits.length > 0) {
-                html += `<div style="margin-bottom: 16px; font-size: var(--text-body-sm); font-weight: 600; color: ${mutedColor}">הרגלים פעילים:</div>`;
-                activeHabits.forEach(habit => {
-                    const isChecked = globalComparisonSelectedHabits.has(habit.id);
-                    const themeColor = getThemeColor(habit.theme);
-                    html += `
-                        <label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface-panel); border: 1px solid var(--color-outline-variant); border-radius: var(--radius); margin-bottom: 8px; cursor: pointer; transition: background 0.15s" onmouseover="this.style.background='var(--color-surface-container)'" onmouseout="this.style.background='var(--surface-panel)'">
-                            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleGlobalComparisonHabit('${esc(habit.id)}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: ${themeColor}">
-                            <span style="width: 10px; height: 10px; border-radius: 50%; background: ${themeColor}; flex-shrink: 0"></span>
-                            <span style="flex: 1; font-size: var(--text-body-sm); color: var(--color-on-surface); font-weight: 500">${esc(habit.title)}</span>
-                        </label>
-                    `;
-                });
-            }
+            activeHabits.forEach(habit => {
+                html += habitPickRowHTML(habit, globalComparisonSelectedHabits.has(habit.id), `toggleGlobalComparisonHabit('${esc(habit.id)}')`);
+            });
 
             // הרגלים בארכיון
             if (archivedHabits.length > 0) {
-                html += `<div style="margin: 24px 0 16px 0; font-size: var(--text-body-sm); font-weight: 600; color: ${mutedColor}">ארכיון:</div>`;
+                html += HABIT_PICK_ARCHIVE_TITLE;
                 archivedHabits.forEach(habit => {
-                    const isChecked = globalComparisonSelectedHabits.has(habit.id);
-                    const themeColor = getThemeColor(habit.theme);
-                    html += `
-                        <label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface-panel); border: 1px solid var(--color-outline-variant); border-radius: var(--radius); margin-bottom: 8px; cursor: pointer; opacity: 0.85; transition: background 0.15s, opacity 0.15s" onmouseover="this.style.background='var(--color-surface-container)'; this.style.opacity='1'" onmouseout="this.style.background='var(--surface-panel)'; this.style.opacity='0.85'">
-                            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleGlobalComparisonHabit('${esc(habit.id)}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: ${themeColor}">
-                            <span style="width: 10px; height: 10px; border-radius: 50%; background: ${themeColor}; flex-shrink: 0"></span>
-                            <span style="flex: 1; font-size: var(--text-body-sm); color: var(--color-on-surface-variant); font-weight: 500">${esc(habit.title)}</span>
-                        </label>
-                    `;
+                    html += habitPickRowHTML(habit, globalComparisonSelectedHabits.has(habit.id), `toggleGlobalComparisonHabit('${esc(habit.id)}')`);
                 });
             }
 
@@ -828,23 +818,16 @@
             const activeHabits = habits.filter(h => !h.archived);
             const archivedHabits = habits.filter(h => h.archived);
 
-            let html = `<h3 style="margin: 0 0 20px 0; text-align: center; font-size: 1.25rem; color: var(--color-on-surface)">בחר הרגלים לממוצע</h3><div style="margin-bottom: 20px">`;
+            let html = `<h3 style="margin: 0 0 20px 0; text-align: center; font-size: 1.25rem; color: var(--color-on-surface)">בחר הרגלים לממוצע</h3><div style="${HABIT_PICK_LIST_STYLE}">`;
 
-            if (activeHabits.length > 0) {
-                html += `<div style="margin-bottom: 16px; font-size: var(--text-body-sm); font-weight: 600; color: ${mutedColor}">הרגלים פעילים:</div>`;
-                activeHabits.forEach(habit => {
-                    const isChecked = avgHabitsSelectedHabits.has(habit.id);
-                    const themeColor = getThemeColor(habit.theme);
-                    html += `<label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface-panel); border: 1px solid var(--color-outline-variant); border-radius: var(--radius); margin-bottom: 8px; cursor: pointer" onmouseover="this.style.background='var(--color-surface-container)'" onmouseout="this.style.background='var(--surface-panel)'"><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleAvgHabit('${esc(habit.id)}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: ${themeColor}"><span style="width: 10px; height: 10px; border-radius: 50%; background: ${themeColor}; flex-shrink: 0"></span><span style="flex: 1; font-size: var(--text-body-sm); color: var(--color-on-surface); font-weight: 500">${esc(habit.title)}</span></label>`;
-                });
-            }
+            activeHabits.forEach(habit => {
+                html += habitPickRowHTML(habit, avgHabitsSelectedHabits.has(habit.id), `toggleAvgHabit('${esc(habit.id)}')`);
+            });
 
             if (archivedHabits.length > 0) {
-                html += `<div style="margin: 24px 0 16px 0; font-size: var(--text-body-sm); font-weight: 600; color: ${mutedColor}">ארכיון:</div>`;
+                html += HABIT_PICK_ARCHIVE_TITLE;
                 archivedHabits.forEach(habit => {
-                    const isChecked = avgHabitsSelectedHabits.has(habit.id);
-                    const themeColor = getThemeColor(habit.theme);
-                    html += `<label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface-panel); border: 1px solid var(--color-outline-variant); border-radius: var(--radius); margin-bottom: 8px; cursor: pointer; opacity: 0.85" onmouseover="this.style.background='var(--color-surface-container)'; this.style.opacity='1'" onmouseout="this.style.background='var(--surface-panel)'; this.style.opacity='0.85'"><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleAvgHabit('${esc(habit.id)}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: ${themeColor}"><span style="width: 10px; height: 10px; border-radius: 50%; background: ${themeColor}; flex-shrink: 0"></span><span style="flex: 1; font-size: var(--text-body-sm); color: var(--color-on-surface-variant); font-weight: 500">${esc(habit.title)}</span></label>`;
+                    html += habitPickRowHTML(habit, avgHabitsSelectedHabits.has(habit.id), `toggleAvgHabit('${esc(habit.id)}')`);
                 });
             }
 

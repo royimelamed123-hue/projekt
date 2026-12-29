@@ -209,17 +209,28 @@
             if (!modal || !list) return;
 
             list.innerHTML = '';
-            const allHabits = habits;
-            allHabits.forEach(h => {
-                const row = document.createElement('div');
-                row.style.cssText = 'display:flex; align-items:center; gap:8px; padding:6px 4px; border-bottom:1px solid var(--color-outline-variant)';
+            list.style.display = 'flex';
+            list.style.flexDirection = 'column';
+            list.style.gap = '6px';
+            list.style.textAlign = 'right';
+            const addRow = h => {
+                const row = document.createElement('label');
+                row.style.cssText = 'display:flex; align-items:center; gap:8px; cursor:pointer';
                 row.innerHTML = `
-                    <input type="checkbox" id="applyScore-${esc(h.id)}" value="${esc(h.id)}" style="cursor:pointer; width:16px; height:16px">
-                    <label for="applyScore-${esc(h.id)}" style="cursor:pointer; flex:1; font-size:0.8125rem">
-                        ${esc(h.title)}${h.archived ? ' <span style="color:var(--color-on-surface-variant); font-size:var(--text-micro)">(ארכיון)</span>' : ''}
-                    </label>`;
+                    <input type="checkbox" id="applyScore-${esc(h.id)}" value="${esc(h.id)}" style="cursor:pointer">
+                    <span style="width:10px; height:10px; border-radius:50%; background:${getThemeColor(h.theme)}; flex-shrink:0"></span>
+                    <span>${esc(h.title)}</span>`;
                 list.appendChild(row);
-            });
+            };
+            habits.filter(h => !h.archived).forEach(addRow);
+            const archivedHabits = habits.filter(h => h.archived);
+            if (archivedHabits.length) {
+                const title = document.createElement('div');
+                title.textContent = 'בארכיון';
+                title.style.cssText = 'font-weight:700; color:var(--color-on-surface-variant); margin-top:8px; padding-top:8px; border-top:1px solid var(--color-outline-variant)';
+                list.appendChild(title);
+                archivedHabits.forEach(addRow);
+            }
 
             // עדכן כפתור סמן הכל
             _updateApplyScoreToggleBtn();

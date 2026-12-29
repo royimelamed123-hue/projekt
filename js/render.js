@@ -168,9 +168,11 @@
                 box.checked = selected.has(habit.id);
                 box.onchange = () => { box.checked ? selected.add(habit.id) : selected.delete(habit.id); };
                 boxes.push({ habit, box });
+                const dot = document.createElement('span');
+                dot.style.cssText = `width:10px; height:10px; border-radius:50%; background:${getThemeColor(habit.theme)}; flex-shrink:0`;
                 const name = document.createElement('span');
                 name.textContent = habit.title;
-                row.append(box, name);
+                row.append(box, dot, name);
                 list.appendChild(row);
             };
             // קודם ההרגלים הפעילים, ואחריהם כותרת "בארכיון" וההרגלים שבארכיון
