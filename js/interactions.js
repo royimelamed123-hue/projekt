@@ -344,15 +344,15 @@
                     </div>
                     <div style="display:flex; gap:8px; margin-top:10px; justify-content:center">
                         <div class="stat-card" style="flex:1; text-align:center;">
-                            <div class="label">ציון לשבוע זה</div>
+                            <div class="label">ציון שבועי</div>
                             <div class="value" style="color:${getScoreColor(wStats ? wStats.pct : null, habit, wStats ? wStats.text : '-')};">${esc(wStats ? wStats.text : '-')}</div>
                         </div>
                         <div class="stat-card" style="flex:1; text-align:center;">
-                            <div class="label">ציון לחודש זה</div>
+                            <div class="label">ציון חודשי</div>
                             <div class="value" style="color:${getScoreColor(mStats.pct, habit, mStats.text)};">${esc(mStats.text)}</div>
                         </div>
                         <div class="stat-card" style="flex:1; text-align:center;">
-                            <div class="label">ציון להרגל זה</div>
+                            <div class="label">ציון להרגל</div>
                             <div class="value" style="color:${getScoreColor(totalPct, habit, totalText)};">${esc(totalText)}</div>
                         </div>
                     </div>
