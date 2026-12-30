@@ -102,6 +102,27 @@
         let scoreMethodDefaultMarked = false;
         let scoreMethodApplyAllMarked = false;
         let configSelectedScoreMethod = 'static';
+        // ההרגלים שנבחרו ל"עדכן הרגלים קיימים": רשימה נפרדת לציונים (קניין והגזמה) ורשימה נפרדת לשיטת החישוב
+        let _scoreApplyIds = null;
+        let _methodApplyIds = null;
+
+        // חלון בחירת הרגלים ל"עדכן הרגלים קיימים". הפעילים מסומנים מראש, ובפתיחה חוזרת הבחירה האחרונה
+        function _openApplyPicker(current, onDone) {
+            pickHabitsModal({
+                title: 'עדכון הרגלים קיימים',
+                note: 'ההרגלים שנבחרו יתעדכנו רק אחרי לחיצה על "שמור" בחלון ההגדרה',
+                confirmLabel: 'אישור',
+                emptyText: 'אין עדיין הרגלים קיימים לעדכן.',
+                initial: current || new Set(habits.filter(h => !h.archived).map(h => h.id)),
+                onConfirm: selected => { closeReportModal(); onDone(new Set(selected)); }
+            });
+        }
+
+        // חיווי על הכפתור: כמה הרגלים נבחרו
+        function _setApplyBtnLabel(id, count) {
+            const btn = document.getElementById(id);
+            if (btn) btn.textContent = count > 0 ? `עדכן הרגלים קיימים (${count})` : 'עדכן הרגלים קיימים';
+        }
 
         function setScoreMethod(method) {
             configSelectedScoreMethod = method;
@@ -122,23 +143,30 @@
         }
 
         function toggleScoreMethodApplyAllMark() {
-            scoreMethodApplyAllMarked = !scoreMethodApplyAllMarked;
-            _renderScoreToggleBtn('btnScoreMethodApplyAllToggle', scoreMethodApplyAllMarked);
+            _openApplyPicker(_methodApplyIds, ids => {
+                _methodApplyIds = ids.size ? ids : null;
+                scoreMethodApplyAllMarked = ids.size > 0;
+                _renderScoreToggleBtn('btnScoreMethodApplyAllToggle', scoreMethodApplyAllMarked);
+                _setApplyBtnLabel('btnScoreMethodApplyAllToggle', ids.size);
+            });
         }
 
         function executeScoreMethodExtras(scoreMethod) {
             if (scoreMethodDefaultMarked) {
                 storageSaveAsync(SCORE_METHOD_DEFAULTS_KEY, { scoreMethod });
             }
-            if (scoreMethodApplyAllMarked) {
-                habits.forEach(h => { h.scoreMethod = scoreMethod; invalidateStatsCache(h.id); });
+            if (scoreMethodApplyAllMarked && _methodApplyIds && _methodApplyIds.size) {
+                const chosen = habits.filter(h => _methodApplyIds.has(h.id));
+                chosen.forEach(h => { h.scoreMethod = scoreMethod; invalidateStatsCache(h.id); });
                 saveToStorage();
-                otzShowMessage('שיטת החישוב עודכנה לכל ההרגלים.', 'success');
+                otzShowMessage(`שיטת החישוב עודכנה ב-${chosen.length} הרגלים.`, 'success');
             }
             scoreMethodDefaultMarked = false;
             scoreMethodApplyAllMarked = false;
+            _methodApplyIds = null;
             _renderScoreToggleBtn('btnScoreMethodDefaultToggle', false);
             _renderScoreToggleBtn('btnScoreMethodApplyAllToggle', false);
+            _setApplyBtnLabel('btnScoreMethodApplyAllToggle', 0);
         }
 
         async function loadScoreDefaults() {
@@ -153,6 +181,10 @@
             scoreApplyAllMarked = false;
             scoreMethodDefaultMarked = false;
             scoreMethodApplyAllMarked = false;
+            _scoreApplyIds = null;
+            _methodApplyIds = null;
+            _setApplyBtnLabel('btnScoreApplyAllToggle', 0);
+            _setApplyBtnLabel('btnScoreMethodApplyAllToggle', 0);
             _renderScoreToggleBtn('btnScoreDefaultToggle', false);
             _renderScoreToggleBtn('btnScoreApplyAllToggle', false);
             _renderScoreToggleBtn('btnScoreMethodDefaultToggle', false);
@@ -182,8 +214,12 @@
         }
 
         function toggleScoreApplyAllMark() {
-            scoreApplyAllMarked = !scoreApplyAllMarked;
-            _renderScoreToggleBtn('btnScoreApplyAllToggle', scoreApplyAllMarked);
+            _openApplyPicker(_scoreApplyIds, ids => {
+                _scoreApplyIds = ids.size ? ids : null;
+                scoreApplyAllMarked = ids.size > 0;
+                _renderScoreToggleBtn('btnScoreApplyAllToggle', scoreApplyAllMarked);
+                _setApplyBtnLabel('btnScoreApplyAllToggle', ids.size);
+            });
         }
 
         function executeScoreExtras(passingScore, minScore) {
@@ -191,98 +227,23 @@
                 storageSaveAsync(SCORE_DEFAULTS_KEY, { passingScore, minScore });
                 otzShowMessage('הציונים נשמרו כברירת מחדל להרגלים הבאים.', 'success');
             }
-            if (scoreApplyAllMarked) {
-                // פתח מודאל בחירת הרגלים
-                window._pendingApplyPassingScore = passingScore;
-                window._pendingApplyMinScore = minScore;
-                openApplyScoreModal();
-                scoreDefaultMarked = false;
-                scoreApplyAllMarked = false;
-                return; // המשך ב-confirmApplyScoreToSelected
+            if (scoreApplyAllMarked && _scoreApplyIds && _scoreApplyIds.size) {
+                const chosen = habits.filter(h => _scoreApplyIds.has(h.id));
+                chosen.forEach(h => {
+                    h.passingScore = passingScore;
+                    h.minScore = minScore;
+                });
+                invalidateAllStatsCache();
+                saveToStorage();
+                otzShowMessage(`עודכנו ${chosen.length} הרגלים.`, 'success');
             }
             scoreDefaultMarked = false;
             scoreApplyAllMarked = false;
+            _scoreApplyIds = null;
+            _renderScoreToggleBtn('btnScoreDefaultToggle', false);
+            _renderScoreToggleBtn('btnScoreApplyAllToggle', false);
+            _setApplyBtnLabel('btnScoreApplyAllToggle', 0);
         }
-
-        function openApplyScoreModal() {
-            const modal = document.getElementById('applyScoreModal');
-            const list = document.getElementById('applyScoreList');
-            if (!modal || !list) return;
-
-            list.innerHTML = '';
-            list.style.display = 'flex';
-            list.style.flexDirection = 'column';
-            list.style.gap = '6px';
-            list.style.textAlign = 'right';
-            const addRow = h => {
-                const row = document.createElement('label');
-                row.style.cssText = 'display:flex; align-items:center; gap:8px; cursor:pointer';
-                row.innerHTML = `
-                    <input type="checkbox" id="applyScore-${esc(h.id)}" value="${esc(h.id)}" style="cursor:pointer">
-                    <span style="width:10px; height:10px; border-radius:50%; background:${getThemeColor(h.theme)}; flex-shrink:0"></span>
-                    <span>${esc(h.title)}</span>`;
-                list.appendChild(row);
-            };
-            habits.filter(h => !h.archived).forEach(addRow);
-            const archivedHabits = habits.filter(h => h.archived);
-            if (archivedHabits.length) {
-                const title = document.createElement('div');
-                title.textContent = 'בארכיון';
-                title.style.cssText = 'font-weight:700; color:var(--color-on-surface-variant); margin-top:8px; padding-top:8px; border-top:1px solid var(--color-outline-variant)';
-                list.appendChild(title);
-                archivedHabits.forEach(addRow);
-            }
-
-            // עדכן כפתור סמן הכל
-            _updateApplyScoreToggleBtn();
-            modal.style.display = 'flex';
-        }
-
-        function _updateApplyScoreToggleBtn() {
-            const list = document.getElementById('applyScoreList');
-            const btn = document.getElementById('applyScoreToggleAll');
-            if (!list || !btn) return;
-            const checkboxes = list.querySelectorAll('input[type="checkbox"]');
-            const allChecked = [...checkboxes].every(cb => cb.checked);
-            btn.textContent = allChecked ? 'בטל הכל' : 'סמן הכל';
-        }
-
-        function toggleApplyScoreAll() {
-            const list = document.getElementById('applyScoreList');
-            if (!list) return;
-            const checkboxes = list.querySelectorAll('input[type="checkbox"]');
-            const allChecked = [...checkboxes].every(cb => cb.checked);
-            checkboxes.forEach(cb => { cb.checked = !allChecked; });
-            _updateApplyScoreToggleBtn();
-        }
-
-        function confirmApplyScoreToSelected() {
-            const list = document.getElementById('applyScoreList');
-            if (!list) return;
-            const selectedIds = [...list.querySelectorAll('input[type="checkbox"]:checked')].map(cb => cb.value);
-            if (selectedIds.length === 0) {
-                alert('לא נבחרו הרגלים.');
-                return;
-            }
-            const passingScore = window._pendingApplyPassingScore;
-            const minScore = window._pendingApplyMinScore;
-
-            selectedIds.forEach(id => {
-                const h = habits.find(h => h.id === id);
-                if (!h) return;
-                h.passingScore = passingScore;
-                h.minScore = minScore;
-            });
-
-            invalidateAllStatsCache();
-            saveToStorage();
-            otzShowMessage(`עודכנו ${selectedIds.length} הרגלים.`, 'success');
-            document.getElementById('applyScoreModal').style.display = 'none';
-            window._pendingApplyPassingScore = null;
-            window._pendingApplyMinScore = null;
-        }
-
-
 
         const BOOKMARK_COLORS = ['#3b82f6', '#22c55e', '#8b5cf6', '#f97316', '#14b8a6', '#ec4899', '#eab308', '#ef4444'];
         let bookmarkLabels = {}; // יטען אסינכרונית ב-boot

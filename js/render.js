@@ -137,7 +137,7 @@
         }
 
         // חלון בחירת הרגלים כללי: הפעילים קודם, ואחריהם "בארכיון"
-        function pickHabitsModal({ initial, onConfirm }) {
+        function pickHabitsModal({ initial, onConfirm, title = 'בחר הרגלים', confirmLabel = 'המשך', emptyText = 'אין הרגלים. בדוח יופיעו רק הסיכומים היומיים.', note = '' }) {
             const selected = new Set(initial);
             closeReportModal();
             const modal = document.createElement('div');
@@ -149,15 +149,21 @@
             card.className = 'modal-card';
             card.style.cssText = 'max-width:340px; text-align:center';
             const heading = document.createElement('h3');
-            heading.textContent = 'בחר הרגלים';
+            heading.textContent = title;
             card.appendChild(heading);
+            if (note) {
+                const noteEl = document.createElement('div');
+                noteEl.textContent = note;
+                noteEl.style.cssText = 'font-size:var(--text-micro); color:var(--color-on-surface-variant); margin-top:4px';
+                card.appendChild(noteEl);
+            }
 
             const list = document.createElement('div');
             list.style.cssText = 'max-height:50vh; overflow-y:auto; text-align:right; display:flex; flex-direction:column; gap:6px; margin:10px 0';
             const boxes = []; // [{ habit, box }]
             if (!habits.length) {
                 const empty = document.createElement('div');
-                empty.textContent = 'אין הרגלים. בדוח יופיעו רק הסיכומים היומיים.';
+                empty.textContent = emptyText;
                 list.appendChild(empty);
             }
             const addRow = habit => {
@@ -199,7 +205,7 @@
             const tools = document.createElement('div');
             tools.style.cssText = 'display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px';
             tools.append(makeButton('בחר הכל', () => setAll(true)), makeButton('נקה הכל', () => setAll(false)));
-            card.append(tools, makeButton('המשך', () => onConfirm(new Set(selected))));
+            card.append(tools, makeButton(confirmLabel, () => onConfirm(new Set(selected))));
 
             const close = document.createElement('button');
             close.className = 'btn-back';

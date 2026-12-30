@@ -914,7 +914,6 @@
         const ESCAPE_CLOSERS = [
             ['confirmModal', () => document.getElementById('confirmModalCancel')?.click()],
             ['importChoiceModal', () => cancelImport()],
-            ['applyScoreModal', () => { document.getElementById('applyScoreModal').style.display = 'none'; }],
             ['addNoteModal', () => closeAddNoteModal()],
             ['habitConfigModal', () => closeHabitConfigModal()],
             ['comparisonModal', () => closeComparisonModal()],
