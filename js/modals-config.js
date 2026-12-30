@@ -118,12 +118,12 @@
 
         function toggleScoreMethodDefaultMark() {
             scoreMethodDefaultMarked = !scoreMethodDefaultMarked;
-            _renderScoreToggleBtn('btnScoreMethodDefaultToggle', scoreMethodDefaultMarked, 'var(--color-primary)', 'var(--color-primary-container)', 'var(--color-on-primary-container)');
+            _renderScoreToggleBtn('btnScoreMethodDefaultToggle', scoreMethodDefaultMarked);
         }
 
         function toggleScoreMethodApplyAllMark() {
             scoreMethodApplyAllMarked = !scoreMethodApplyAllMarked;
-            _renderScoreToggleBtn('btnScoreMethodApplyAllToggle', scoreMethodApplyAllMarked, 'var(--color-tertiary)', 'var(--color-tertiary-container)', 'var(--color-on-tertiary-container)');
+            _renderScoreToggleBtn('btnScoreMethodApplyAllToggle', scoreMethodApplyAllMarked);
         }
 
         function executeScoreMethodExtras(scoreMethod) {
@@ -137,8 +137,8 @@
             }
             scoreMethodDefaultMarked = false;
             scoreMethodApplyAllMarked = false;
-            _renderScoreToggleBtn('btnScoreMethodDefaultToggle', false, 'var(--color-primary)', 'var(--color-primary-container)', 'var(--color-on-primary-container)');
-            _renderScoreToggleBtn('btnScoreMethodApplyAllToggle', false, 'var(--color-tertiary)', 'var(--color-tertiary-container)', 'var(--color-on-tertiary-container)');
+            _renderScoreToggleBtn('btnScoreMethodDefaultToggle', false);
+            _renderScoreToggleBtn('btnScoreMethodApplyAllToggle', false);
         }
 
         async function loadScoreDefaults() {
@@ -153,36 +153,37 @@
             scoreApplyAllMarked = false;
             scoreMethodDefaultMarked = false;
             scoreMethodApplyAllMarked = false;
-            _renderScoreToggleBtn('btnScoreDefaultToggle', false, 'var(--color-primary)', 'var(--color-primary-container)', 'var(--color-on-primary-container)');
-            _renderScoreToggleBtn('btnScoreApplyAllToggle', false, 'var(--color-tertiary)', 'var(--color-tertiary-container)', 'var(--color-on-tertiary-container)');
-            _renderScoreToggleBtn('btnScoreMethodDefaultToggle', false, 'var(--color-primary)', 'var(--color-primary-container)', 'var(--color-on-primary-container)');
-            _renderScoreToggleBtn('btnScoreMethodApplyAllToggle', false, 'var(--color-tertiary)', 'var(--color-tertiary-container)', 'var(--color-on-tertiary-container)');
+            _renderScoreToggleBtn('btnScoreDefaultToggle', false);
+            _renderScoreToggleBtn('btnScoreApplyAllToggle', false);
+            _renderScoreToggleBtn('btnScoreMethodDefaultToggle', false);
+            _renderScoreToggleBtn('btnScoreMethodApplyAllToggle', false);
         }
 
-        function _renderScoreToggleBtn(id, active, borderColor, bgOff, colorOff) {
+        function _renderScoreToggleBtn(id, active) {
             const btn = document.getElementById(id);
             if (!btn) return;
             if (active) {
-                btn.style.background = borderColor;
-                btn.style.color = borderColor.includes('tertiary') ? 'var(--color-on-tertiary)' : 'var(--color-on-primary)';
-                btn.style.borderColor = borderColor;
-                btn.style.boxShadow = `0 0 0 3px color-mix(in srgb, ${borderColor} 20%, transparent)`;
+                // לחוץ: מראה בהיר בצבע הראשי, כמו שהכפתור "שמור להרגלים הבאים" נראה קודם כשלא היה לחוץ
+                btn.style.background = 'var(--color-primary-container)';
+                btn.style.color = 'var(--color-on-primary-container)';
+                btn.style.borderColor = 'var(--color-primary)';
             } else {
-                btn.style.background = bgOff;
-                btn.style.color = colorOff;
-                btn.style.borderColor = borderColor;
-                btn.style.boxShadow = '';
+                // לא לחוץ: אפור ניטרלי
+                btn.style.background = 'var(--surface-panel)';
+                btn.style.color = 'var(--color-on-surface-variant)';
+                btn.style.borderColor = 'var(--color-outline-variant)';
             }
+            btn.style.boxShadow = '';
         }
 
         function toggleScoreDefaultMark() {
             scoreDefaultMarked = !scoreDefaultMarked;
-            _renderScoreToggleBtn('btnScoreDefaultToggle', scoreDefaultMarked, 'var(--color-primary)', 'var(--color-primary-container)', 'var(--color-on-primary-container)');
+            _renderScoreToggleBtn('btnScoreDefaultToggle', scoreDefaultMarked);
         }
 
         function toggleScoreApplyAllMark() {
             scoreApplyAllMarked = !scoreApplyAllMarked;
-            _renderScoreToggleBtn('btnScoreApplyAllToggle', scoreApplyAllMarked, 'var(--color-tertiary)', 'var(--color-tertiary-container)', 'var(--color-on-tertiary-container)');
+            _renderScoreToggleBtn('btnScoreApplyAllToggle', scoreApplyAllMarked);
         }
 
         function executeScoreExtras(passingScore, minScore) {
