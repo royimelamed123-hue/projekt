@@ -94,7 +94,6 @@
         let accessLockUiReady = false;
 
         let isModalEditMode = false;
-        let configSelectedType = 'weekly'; 
         let configSelectedWeekdays = [true, true, true, true, true, true, true]; 
 
         // ---- מטמון סטטיסטיקות (תיקון 4: ביצועים) ----

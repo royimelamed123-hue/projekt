@@ -16,7 +16,6 @@
                 document.getElementById('configHabitTitle').value = habit.title;
                 document.getElementById('configHabitDesc').value = habit.description || "";
                 
-                configSelectedType = 'weekly';
                 configSelectedWeekdays = habit.workdays ? [...habit.workdays] : [true, true, true, true, true, true, true];
 
                 const activeWeeklyTargets = (habit.weeklyDayTargets || []).filter((_, i) => configSelectedWeekdays[i]);
@@ -34,7 +33,6 @@
                 setScoreMethod(habit.scoreMethod || 'static');
             } else {
                 // (כותרת הוסרה מה-UI)
-                configSelectedType = 'weekly';
                 configSelectedWeekdays = [true, true, true, true, true, true, true];
                 weeklyDayMode = 'uniform';
                 document.getElementById('weeklyUniformTargetInput').value = "1";

@@ -66,7 +66,6 @@
                 const editedHabitId = habit.id;
                 const habitSnapshot = JSON.parse(JSON.stringify(habit));
                 const oldWorkdays = habit.workdays ? [...habit.workdays] : null;
-                const isTypeChanged = habit.type !== configSelectedType;
 
                 const applyEdit = () => {
                     habit.title = title;
@@ -99,7 +98,7 @@
                     }
 
                     for (let monthKey in habit.history) {
-                        applyAutomaticOffDaysForMonth(habit, monthKey, isTypeChanged ? null : oldWorkdays);
+                        applyAutomaticOffDaysForMonth(habit, monthKey, oldWorkdays);
                     }
                     habit.passingScore = passingScore;
                     habit.minScore = minScore;
@@ -111,18 +110,6 @@
                     invalidateStatsCache(habit.id);
                     updateHabitDropdownDisplay();
                 };
-
-                if (isTypeChanged) {
-                    showConfirm(`שינוי סוג ההרגל יאפס לחלוטין את כל היסטוריית הסימונים של הרגל זה. האם להמשיך?`, () => {
-                        habit.history = {};
-                        applyEdit();
-                        closeHabitConfigModal();
-                        saveToStorage();
-                        executeScoreExtras(passingScore, minScore);
-                        applyHolidayExcuses();
-                    });
-                    return;
-                }
 
                 applyEdit();
                 invalidateStatsCache(habit.id);

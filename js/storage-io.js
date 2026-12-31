@@ -579,9 +579,10 @@ ${failBlock}
 
             importedHabits.forEach(h => {
                 h.id = Date.now().toString() + '-' + Math.random().toString(36).slice(2, 8);
-                migrateHabitToAllowedSkips(h);
-                habits.push(h);
             });
+            // אותן ההמרות שרצות בפתיחת האפליקציה, כדי שהרגל מגיבוי ישן יהיה שבועי כבר עכשיו
+            migrateAllHabits(importedHabits);
+            importedHabits.forEach(h => habits.push(h));
 
             // סיכומים יומיים: בהחלפה — מהקובץ; בשילוב — מוסיפים רק ימים שאין בהם סיכום
             const importedNotes = window._pendingImportDailyNotes;
